@@ -4,6 +4,40 @@ export interface Env {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[+\d][\d\s\-().]{5,29}$/;
+const BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+
+// The site resizes reference images to ~1600px JPEGs before sending, so
+// these caps are generous; they exist to stop abuse of the relay, not to
+// police normal use.
+const MAX_ATTACHMENTS = 3;
+const MAX_ATTACHMENT_B64 = 2_500_000; // ~1.8 MB decoded each
+const MAX_TOTAL_B64 = 6_000_000;
+
+interface Attachment {
+  filename: string;
+  content: string;
+}
+
+function cleanAttachments(raw: unknown): Attachment[] | null {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_ATTACHMENTS) return null;
+  const out: Attachment[] = [];
+  let total = 0;
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) return null;
+    const { filename, content } = item as { filename?: unknown; content?: unknown };
+    if (typeof content !== 'string' || !content || content.length > MAX_ATTACHMENT_B64 || !BASE64_RE.test(content)) {
+      return null;
+    }
+    total += content.length;
+    if (total > MAX_TOTAL_B64) return null;
+    const safe =
+      (typeof filename === 'string' ? filename : 'reference.jpg').replace(/[^\w.-]+/g, '_').slice(0, 60) || 'reference.jpg';
+    out.push({ filename: safe.endsWith('.jpg') ? safe : `${safe}.jpg`, content });
+  }
+  return out;
+}
 
 function cors(origin: string): HeadersInit {
   return {
@@ -25,7 +59,7 @@ export default {
       return new Response('Method not allowed', { status: 405, headers });
     }
 
-    let body: { name?: unknown; email?: unknown; message?: unknown };
+    let body: { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; attachments?: unknown };
     try {
       body = await request.json();
     } catch {
@@ -37,9 +71,11 @@ export default {
 
     const name = typeof body.name === 'string' ? body.name.trim().slice(0, 200) : '';
     const email = typeof body.email === 'string' ? body.email.trim().slice(0, 200) : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 30) : '';
     const message = typeof body.message === 'string' ? body.message.trim().slice(0, 5000) : '';
+    const attachments = cleanAttachments(body.attachments);
 
-    if (!name || !email || !message || !EMAIL_RE.test(email)) {
+    if (!name || !email || !message || !EMAIL_RE.test(email) || (phone && !PHONE_RE.test(phone)) || attachments === null) {
       return new Response(JSON.stringify({ error: 'Missing or invalid fields' }), {
         status: 400,
         headers: { ...headers, 'Content-Type': 'application/json' },
@@ -61,7 +97,10 @@ export default {
         to: ['omer3107@gmail.com'],
         reply_to: email,
         subject: `New commission inquiry — ${name}`,
-        text: `From: ${name} <${email}>\n\n${message}`,
+        text: `From: ${name} <${email}>${phone ? `\nPhone / WhatsApp: ${phone}` : ''}${
+          attachments.length ? `\nReference images attached: ${attachments.length}` : ''
+        }\n\n${message}`,
+        ...(attachments.length && { attachments }),
       }),
     });
 

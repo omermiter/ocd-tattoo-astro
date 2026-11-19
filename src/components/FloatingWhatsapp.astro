@@ -10,7 +10,7 @@ import { whatsappLink } from '../lib/contact';
 import { pixelArtExists, pixelArtPath } from '../lib/pixelArt';
 import { isAssetMissing, getAsset } from '../lib/placeholders';
 import PixelPlaceholder from './PixelPlaceholder.astro';
-import { t, type Locale } from '../i18n/ui';
+import { t, localePath, type Locale } from '../i18n/ui';
 
 interface Props {
   locale?: Locale;
@@ -22,7 +22,9 @@ const hasWhatsappIcon = pixelArtExists('icon-whatsapp.png');
 const whatsappAsset = getAsset('icon-whatsapp');
 ---
 
-<a class="floating-whatsapp data" href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label={ui.footer.whatsapp}>
+<div class="floating" data-floating>
+  <a class="pill book data" href={`${localePath(locale)}#contact`} data-book>{ui.nav.book}</a>
+  <a class="pill whatsapp data" href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label={ui.footer.whatsapp}>
   {
     hasWhatsappIcon ? (
       <img class="icon pixel-art" src={pixelArtPath('icon-whatsapp.png')} alt="" width={whatsappAsset.width} height={whatsappAsset.height} />
@@ -32,34 +34,75 @@ const whatsappAsset = getAsset('icon-whatsapp');
   }
   <span class="label">{ui.footer.whatsapp}</span>
 </a>
+</div>
+
+<script>
+  // The Book pill points at the contact form, so it's redundant (and just
+  // covers the form) once that section is on screen.
+  const book = document.querySelector<HTMLElement>('[data-book]');
+  const contact = document.getElementById('contact');
+  if (book && contact && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      book.toggleAttribute('data-hidden', entry.isIntersecting);
+    }).observe(contact);
+  }
+</script>
 
 <style>
   /* Same boxed-pill treatment as the site's other on-brand badges (sharp
-     corners — --radius stays 0 everywhere here), but --whatsapp, never
-     --claim: this link always means "you're leaving the site for a
-     different app," the same distinction Footer.astro draws. */
-  .floating-whatsapp {
+     corners — --radius stays 0 everywhere here). The WhatsApp pill is
+     --whatsapp, never --claim: it always means "you're leaving the site for
+     a different app," the same distinction Footer.astro draws. The Book
+     pill is --claim like every other on-site CTA. */
+  .floating {
     position: fixed;
     inset-block-end: var(--sp-3);
     inset-inline-end: var(--sp-3);
     z-index: 50;
+    display: flex;
+    gap: var(--sp-1);
+    /* Keep clear of the iOS home indicator. */
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pill {
     display: inline-flex;
     align-items: center;
     gap: var(--sp-1);
     padding: var(--sp-2) var(--sp-3);
     background: var(--ink);
-    border: 1px solid var(--whatsapp);
-    color: var(--whatsapp);
     text-decoration: none;
     text-transform: uppercase;
     transition:
       background var(--dur-base) var(--ease-precise),
-      color var(--dur-base) var(--ease-precise);
+      color var(--dur-base) var(--ease-precise),
+      opacity var(--dur-base) var(--ease-precise);
   }
 
-  .floating-whatsapp:hover {
+  .whatsapp {
+    border: 1px solid var(--whatsapp);
+    color: var(--whatsapp);
+  }
+
+  .whatsapp:hover {
     background: var(--whatsapp);
     color: var(--ink);
+  }
+
+  .book {
+    border: 1px solid var(--claim);
+    color: var(--claim);
+  }
+
+  .book:hover {
+    background: var(--claim);
+    color: var(--ink);
+  }
+
+  .book[data-hidden] {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
   }
 
   .icon {
@@ -67,10 +110,15 @@ const whatsappAsset = getAsset('icon-whatsapp');
     height: 16px;
   }
 
-  /* Icon-only on narrow screens — keeps it compact and out of the way of
-     the content underneath. */
+  /* On narrow screens WhatsApp collapses to icon-only; Book keeps its text
+     so the primary action stays readable. */
   @media (max-width: 640px) {
-    .label {
+    .floating {
+      inset-block-end: var(--sp-2);
+      inset-inline-end: var(--sp-2);
+    }
+
+    .whatsapp .label {
       display: none;
     }
   }

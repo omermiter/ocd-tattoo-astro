@@ -32,7 +32,15 @@ export function WorkCarousel({ items, locale = 'en' }: Props) {
   const [autoplayDelay, setAutoplayDelay] = useState<number | false>(3200);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setAutoplayDelay(false);
+    // No autoplay for reduced-motion users, nor on touch devices: slides
+    // advancing under a thumb mid-swipe is the fiddliest part of the 3D
+    // coverflow on a phone.
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      setAutoplayDelay(false);
+    }
   }, []);
 
   return (
