@@ -16,7 +16,7 @@ const label = { available: 'Available', reserved: 'Reserved', cleared: 'Cleared'
      {...(f.clearedPhoto ? { 'data-swap-src': '1' } : {})}>
     <span class="bt-no">{String(f.number).padStart(2, '0')}</span>
     <span class="bt-art" data-art style={`--n:${f.image.width};background-color:${f.dominant}1f`}>
-      <img class="px-img" src={f.image.src} width={f.image.width} height={f.image.height} alt="" loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+      <img class:list={['px-img', { big: f.image.width > 128 }]} src={f.image.src} width={f.image.width} height={f.image.height} alt="" loading={lazy ? 'lazy' : 'eager'} decoding="async" />
       {f.clearedPhoto && (
         <span class="swap" aria-hidden="true">
           <Image src={f.clearedPhoto} alt="" widths={[240, 480]} sizes="240px" width={480} height={480} loading="lazy" />

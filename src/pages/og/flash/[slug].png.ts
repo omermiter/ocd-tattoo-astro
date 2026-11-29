@@ -18,8 +18,13 @@ export const GET: APIRoute = async ({ props }) => {
   const base = sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#F5F5DC"/>${grid}<rect x="60" y="${H - 70}" width="${W - 120}" height="10" fill="#F4A460"/></svg>`));
   if (!fs) return new Response(new Uint8Array(await base.png().toBuffer()), { headers: { 'Content-Type': 'image/png' } });
   const meta = await sharp(fs).metadata();
-  const k = Math.max(1, Math.floor(420 / (meta.width ?? 16)));
-  const art = await sharp(fs).resize((meta.width ?? 16) * k, (meta.height ?? 16) * k, { kernel: 'nearest' }).png().toBuffer();
+  const w = meta.width ?? 16, h = meta.height ?? 16;
+  const BOX = 440; // art fits a 440px box, centered on the sheet
+  // Tiny pixel art: whole-number upscale, nearest neighbour, so pixels stay crisp. Photos and big images: plain fit.
+  const k = Math.max(1, Math.floor(BOX / Math.max(w, h)));
+  const art = w <= 128 && h <= 128
+    ? await sharp(fs).resize(w * k, h * k, { kernel: 'nearest' }).png().toBuffer()
+    : await sharp(fs).rotate().resize(BOX, BOX, { fit: 'inside', withoutEnlargement: false }).png().toBuffer();
   const out = await base.composite([{ input: art, gravity: 'center' }]).png().toBuffer();
   return new Response(new Uint8Array(out), { headers: { 'Content-Type': 'image/png' } });
 };

@@ -11,7 +11,7 @@
 @media (min-width: 768px) { .bt-hit { padding: 16px; } }
 .bt-no { font-family: var(--font-px-grid); font-size: var(--fs-4); line-height: 1; -webkit-font-smoothing: none; }
 .bt-art { position: relative; display: grid; place-items: center; flex: 1; min-height: 168px; margin-block: 8px; overflow: hidden; }
-.bt .px-img { width: var(--target); width: round(down, var(--target), calc(var(--n) * 1px)); height: auto; image-rendering: pixelated; }
+.bt .px-img { width: var(--target); width: max(round(down, var(--target), calc(var(--n) * 1px)), min(var(--target), calc(var(--n) * 1px))); height: auto; image-rendering: pixelated; }
 .bt-meta { display: grid; gap: 6px; }
 .bt-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .bt-price { font-weight: 400; font-size: var(--fs-3); letter-spacing: 0; line-height: 24px; }
@@ -35,7 +35,7 @@
 }
 .bt-hit:hover, .bt-hit:focus-visible, .wt-hit:hover, .wt-hit:focus-visible { background: var(--panel); outline: none; }
 .bt-hit:hover::after, .bt-hit:focus-visible::after, .wt-hit:hover::after, .wt-hit:focus-visible::after { opacity: 1; animation: snap 0.24s steps(1, end) backwards; }
-.bt-hit:hover .px-img, .bt-hit:focus-visible .px-img { width: calc(var(--target) + 16px); width: round(down, calc(var(--target) + 16px), calc(var(--n) * 1px)); }
+.bt-hit:hover .px-img, .bt-hit:focus-visible .px-img { width: calc(var(--target) + 16px); width: max(round(down, calc(var(--target) + 16px), calc(var(--n) * 1px)), min(calc(var(--target) + 16px), calc(var(--n) * 1px))); }
 
 /* cleared designs: tattoo photo dissolves in on hover (canvas, pixel squares) */
 .swap { position: absolute; inset: 0; pointer-events: none; }
@@ -59,7 +59,7 @@
 @media (min-width: 900px) { .d-grid { grid-template-columns: 7fr 5fr; gap: 64px; align-items: start; } }
 .d-hero { view-transition-name: hero-img; position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; background: var(--panel); border: 1px solid var(--line); overflow: hidden; --target: 288px; }
 @media (min-width: 768px) { .d-hero { --target: 416px; } }
-.d-hero .px-img { width: var(--target); width: round(down, var(--target), calc(var(--n) * 1px)); height: auto; image-rendering: pixelated; }
+.d-hero .px-img { width: var(--target); width: max(round(down, var(--target), calc(var(--n) * 1px)), min(var(--target), calc(var(--n) * 1px))); height: auto; image-rendering: pixelated; }
 .d-info { display: grid; gap: 20px; align-content: start; }
 .d-title { font-size: var(--fs-5); line-height: 1.1; }
 .d-facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; border-top: 1px solid var(--line); padding-top: 16px; }

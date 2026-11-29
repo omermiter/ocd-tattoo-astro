@@ -78,7 +78,7 @@ const aria = (f: Flash) =>
                         {d.status === 'cleared' && d.cleared_photo ? (
                           <Image src={d.cleared_photo} alt="" widths={[240, 480]} sizes="(min-width: 1200px) 20vw, 40vw" width={480} height={480} class="cleared-photo" loading="lazy" />
                         ) : (
-                          <img class="px-img" src={d.image.src} width={d.image.width} height={d.image.height} style={`--n:${d.image.width}`} alt="" loading="lazy" decoding="async" />
+                          <img class:list={['px-img', { big: d.image.width > 128 }]} src={d.image.src} width={d.image.width} height={d.image.height} style={`--n:${d.image.width}`} alt="" loading="lazy" decoding="async" />
                         )}
                       </span>
                       <span class="tile-meta mono">
@@ -100,7 +100,7 @@ const aria = (f: Flash) =>
               <ul class="retired-row">
                 {c.retired.slice(0, 8).map((f) => (
                   <li title={`${noLabel(f)} ${f.data.title}`}>
-                    <img class="px-img" src={f.data.image.src} width={f.data.image.width} height={f.data.image.height} style={`--n:${f.data.image.width}`} alt={`${noLabel(f)} ${f.data.title}, cleared`} loading="lazy" decoding="async" />
+                    <img class:list={['px-img', { big: f.data.image.width > 128 }]} src={f.data.image.src} width={f.data.image.width} height={f.data.image.height} style={`--n:${f.data.image.width}`} alt={`${noLabel(f)} ${f.data.title}, cleared`} loading="lazy" decoding="async" />
                     <span class="mono dim">{String(f.data.number).padStart(2, '0')}</span>
                   </li>
                 ))}
@@ -142,7 +142,7 @@ const aria = (f: Flash) =>
   .tile-no { font-family: var(--font-px-grid); font-size: var(--fs-4); line-height: 1; -webkit-font-smoothing: none; }
   .tile-art { display: grid; place-items: center; flex: 1; min-height: 160px; padding-block: 16px; }
   /* Whole-number upscale only: width is the target rounded down to a multiple of the native size. */
-  .px-img { width: var(--target); width: round(down, var(--target), calc(var(--n) * 1px)); height: auto; image-rendering: pixelated; }
+  .px-img { width: var(--target); width: max(round(down, var(--target), calc(var(--n) * 1px)), min(var(--target), calc(var(--n) * 1px))); height: auto; image-rendering: pixelated; }
   .cleared-photo { width: 100%; max-width: 192px; aspect-ratio: 1; object-fit: cover; image-rendering: auto; }
   .tile-meta { display: grid; gap: 8px; }
   .tile-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -166,7 +166,7 @@ const aria = (f: Flash) =>
   .is-available .tile-hit:hover, .is-available .tile-hit:focus-visible, .is-available .tile-hit[aria-pressed='true'] { background: var(--panel); outline: none; }
   .is-available .tile-hit:hover::after, .is-available .tile-hit:focus-visible::after, .is-available .tile-hit[aria-pressed='true']::after { opacity: 1; animation: snap 0.24s steps(1, end) backwards; }
   /* "Select" scales the art up by one whole step. */
-  .is-available .tile-hit:hover .px-img, .is-available .tile-hit:focus-visible .px-img { width: calc(var(--target) + 16px); width: round(down, calc(var(--target) + 16px), calc(var(--n) * 1px)); }
+  .is-available .tile-hit:hover .px-img, .is-available .tile-hit:focus-visible .px-img { width: calc(var(--target) + 16px); width: max(round(down, calc(var(--target) + 16px), calc(var(--n) * 1px)), min(calc(var(--target) + 16px), calc(var(--n) * 1px))); }
   .arrow { width: 8px; height: 8px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; }
   .tile-hit:hover .arrow, .tile-hit:focus-visible .arrow { opacity: 1; animation: blink 0.8s steps(1) infinite; }
 
@@ -180,7 +180,7 @@ const aria = (f: Flash) =>
   .retired { margin-top: 32px; display: grid; gap: 12px; }
   .retired-row { display: flex; flex-wrap: wrap; gap: 8px; }
   .retired-row li { display: grid; justify-items: center; gap: 4px; padding: 8px; border: 1px solid var(--line); --n: 16; }
-  .retired-row .px-img { width: 48px; width: round(down, 48px, calc(var(--n) * 1px)); opacity: 0.5; filter: grayscale(1); }
+  .retired-row .px-img { width: 48px; width: max(round(down, 48px, calc(var(--n) * 1px)), min(48px, calc(var(--n) * 1px))); opacity: 0.5; filter: grayscale(1); }
 
   .stage { display: block; }
   :global(#drop-stage[data-booking='open']) .grid-wrap { display: none; }

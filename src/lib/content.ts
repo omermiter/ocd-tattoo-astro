@@ -29,14 +29,11 @@ export async function getSiteContent() {
     getCollection('reviews'),
   ]);
 
-  // Exactly one current drop, unless there are no drops at all (designed empty state).
+  // At most one current drop. With none marked current the site simply has no drop open (past drops stay in the
+  // archive), so a forgotten switch never stops the build. Two or more is ambiguous, so that one fails loudly.
   const current = drops.filter((d) => d.data.is_current);
-  if (drops.length > 0 && current.length !== 1) {
-    throw new Error(
-      current.length === 0
-        ? `No drop is marked current. In Pages CMS → Drops, switch "Current drop" ON for exactly one drop (found ${drops.length} drops, 0 current).`
-        : `${current.length} drops are marked current (${current.map((d) => d.data.name).join(', ')}). Only one drop can be current. Switch "Current drop" OFF on the others.`,
-    );
+  if (current.length > 1) {
+    throw new Error(`${current.length} drops are marked current (${current.map((d) => d.data.name).join(', ')}). Only one drop can be current. Switch "Current drop" OFF on the others.`);
   }
   const drop = current[0] ?? null;
 

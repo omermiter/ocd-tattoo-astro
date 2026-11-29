@@ -36,7 +36,7 @@ const desc = `${f.noLabel}, ${f.title}. ${f.size_cm} cm, ₪${f.price_ils.toLoca
       <nav class="crumbs mono dim" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/flash/">Flash archive</a> / <span aria-current="page">{f.noLabel}</span></nav>
       <div class="d-grid">
         <div class="d-hero" style={`--n:${f.image.width}`}>
-          <img class="px-img" src={f.image.src} width={f.image.width} height={f.image.height} alt={`${f.title}, ${f.noLabel}: original pixel flash design`} fetchpriority="high" />
+          <img class:list={['px-img', { big: f.image.width > 128 }]} src={f.image.src} width={f.image.width} height={f.image.height} alt={`${f.title}, ${f.noLabel}: original pixel flash design`} fetchpriority="high" />
         </div>
         <div class="d-info">
           <p class="mono tag">{f.drop.name}{f.drop.current ? ' · current drop' : ''}</p>

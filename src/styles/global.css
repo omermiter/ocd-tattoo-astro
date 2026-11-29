@@ -238,6 +238,9 @@ h2 { font-size: var(--fs-4); }
 .btn[disabled] { opacity: 0.55; cursor: progress; }
 .btn:active { transform: translate(2px, 2px); }
 
+/* Big uploads (photos, large drawings) are scaled smoothly; only real pixel art stays crisp. */
+.px-img.big { image-rendering: auto !important; }
+
 /* Pixel cursor (desktop with a real pointer only). Original art, 2x. Data-URI hexes mirror --bg / --text (CSS vars can't reach into them). */
 @media (hover: hover) and (pointer: fine) {
   html {

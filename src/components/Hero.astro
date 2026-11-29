@@ -35,8 +35,14 @@ const caption = (c.settings.hero_video_caption || 'Now playing').trim();
 const slots = video ? SLOTS_V : SLOTS;
 const tiles = c.heroFlash.slice(0, slots.length).map((f, i) => {
   const s = slots[i];
-  const n = f.data.image.width;
-  return { f, s, kd: Math.max(1, Math.floor(s.td / n)), kt: Math.max(1, Math.floor((s.td * 0.66) / n)), km: s.tm ? Math.max(1, Math.floor(s.tm / n)) : 0 };
+  const n0 = f.data.image.width;
+  // Pixel art scales by whole numbers of its own pixels. Anything bigger (a photo or large drawing) is just fitted:
+  // n = 1 and the multipliers become the target widths in px.
+  const big = n0 > 128;
+  const n = big ? 1 : n0;
+  return big
+    ? { f, s, n, kd: s.td, kt: Math.round(s.td * 0.66), km: s.tm }
+    : { f, s, n, kd: Math.max(1, Math.floor(s.td / n)), kt: Math.max(1, Math.floor((s.td * 0.66) / n)), km: s.tm ? Math.max(1, Math.floor(s.tm / n)) : 0 };
 });
 
 const ticker = c.drop
@@ -56,13 +62,13 @@ const ticker = c.drop
     </div>
 
     <div class="field" data-field>
-      {tiles.map(({ f, s, kd, kt, km }, i) => (
+      {tiles.map(({ f, s, n, kd, kt, km }, i) => (
         <a
           class:list={['ht', 'is-select', video && `v${i}`]}
           href="#drop"
           data-ht
           data-depth={s.depth}
-          style={`--dx:${s.dx}%;--dy:${s.dy}%;--mx:${s.mx}%;--my:${s.my}%;--kd:${kd};--kt:${kt};--km:${km};--n:${f.data.image.width};--i:${i}`}
+          style={`--dx:${s.dx}%;--dy:${s.dy}%;--mx:${s.mx}%;--my:${s.my}%;--kd:${kd};--kt:${kt};--km:${km};--n:${n};--i:${i}`}
           aria-label={`${noLabel(f)}, ${f.data.title}, ${priceLabel(f)}. Go to the drop.`}
           data-mobile-hidden={km === 0 ? '' : undefined}
         >
@@ -71,7 +77,7 @@ const ticker = c.drop
               <span class="l-no">{noLabel(f)}</span>
               <span class="l-price"><Price value={f.data.price_ils} /></span>
             </span>
-            <img class="px-img" src={f.data.image.src} width={f.data.image.width} height={f.data.image.height} alt="" decoding="async" />
+            <img class:list={['px-img', { big: f.data.image.width > 128 }]} src={f.data.image.src} width={f.data.image.width} height={f.data.image.height} alt="" decoding="async" />
           </span>
         </a>
       ))}
