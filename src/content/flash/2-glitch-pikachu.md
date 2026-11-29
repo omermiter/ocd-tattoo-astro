@@ -1,7 +1,7 @@
 ---
 number: 2
 title: Glitch pikachu
-image: ../../assets/uploads/flash/53ee5964-7f4b-40ea-9ce3-2e3e4dc474401105c.jpeg
+image: ../../assets/uploads/flash/untitledartwork7.png
 size_cm: 5
 price_ils: 500
 status: cleared
