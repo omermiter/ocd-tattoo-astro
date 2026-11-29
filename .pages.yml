@@ -82,10 +82,11 @@ content:
         label: Drop
         type: reference
         required: true
-        description: "Which drop this design belongs to."
+        description: "Which drop this design belongs to. Every drop is listed, past ones too: pick an older drop to add a design to it. Type to search by name."
         options:
           collection: drops
-          label: "{primary}"
+          label: "{primary} ({fields.start_date})"
+          search: name
       - name: cleared_photo
         label: Tattoo photo (once it's done)
         type: image
