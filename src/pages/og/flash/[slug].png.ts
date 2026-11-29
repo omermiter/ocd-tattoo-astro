@@ -1,11 +1,11 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import sharp from 'sharp';
 import { getCatalog } from '../../../lib/catalog';
-import { fsPathOf } from '../../../lib/colors';
+import { cutoutFsPath } from '../../../lib/flashArt';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const { flash } = await getCatalog();
-  return flash.map((f) => ({ params: { slug: f.slug }, props: { fs: fsPathOf(f.image as any), name: f.title } }));
+  return flash.map((f) => ({ params: { slug: f.slug }, props: { fs: cutoutFsPath(f.imageFs), name: f.title } }));
 };
 
 // 1200x630 share image: the pixel design, upscaled by a whole number, on the paper grid.

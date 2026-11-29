@@ -74,9 +74,11 @@ export function bindSwaps(root: ParentNode, fine: boolean): () => void {
       const g = c.getContext('2d')!;
       g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || 'transparent';
       g.fillRect(0, 0, w, h);
-      g.imageSmoothingEnabled = false;
-      const k = Math.max(1, Math.floor((Math.min(w, h) * 0.7) / img.naturalWidth)); // whole-number upscale
-      const iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+      // Real pixel art: whole-number upscale, crisp. Bigger images (drawings, photos): smooth fit at the same 70% box.
+      const big = Math.max(img.naturalWidth, img.naturalHeight) > 128;
+      g.imageSmoothingEnabled = big;
+      const k = big ? (Math.min(w, h) * 0.7) / Math.max(img.naturalWidth, img.naturalHeight) : Math.max(1, Math.floor((Math.min(w, h) * 0.7) / img.naturalWidth));
+      const iw = Math.round(img.naturalWidth * k), ih = Math.round(img.naturalHeight * k);
       g.drawImage(img, Math.round((w - iw) / 2), Math.round((h - ih) / 2), iw, ih);
       return c;
     }, off);

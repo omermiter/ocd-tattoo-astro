@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { settings } from './settings';
+import { flashArt } from './flashArt';
 
 export type Flash = CollectionEntry<'flash'>;
 export type Drop = CollectionEntry<'drops'>;
@@ -22,12 +23,14 @@ export function daysUntil(date: Date | undefined, now = new Date()): number | nu
 }
 
 export async function getSiteContent() {
-  const [drops, flash, works, reviews] = await Promise.all([
+  const [drops, flashRaw, works, reviews] = await Promise.all([
     getCollection('drops'),
     getCollection('flash'),
     getCollection('works'),
     getCollection('reviews'),
   ]);
+  // Flash art with a transparent background where we have one (scripts/make-cutouts.mjs).
+  const flash = flashRaw.map((f) => ({ ...f, data: { ...f.data, image: flashArt(f.data.image) } })) as typeof flashRaw;
 
   // At most one current drop. With none marked current the site simply has no drop open (past drops stay in the
   // archive), so a forgotten switch never stops the build. Two or more is ambiguous, so that one fails loudly.

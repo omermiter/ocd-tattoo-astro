@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { flashArt } from './flashArt';
 import { extractColors, flushColorCache, fsPathOf } from './colors';
 import { sizeBucket, type ColorName } from '../data/taxonomy';
 
@@ -24,6 +25,8 @@ export interface FlashItem {
   dominant: string;
   drop: { id: string; name: string; current: boolean; start: Date; next: Date };
   image: ImageMetadata;
+  /** file path of the uploaded original (for build-time tools like the share image) */
+  imageFs?: string;
   clearedPhoto?: ImageMetadata;
   clearedDate?: Date;
   featured: boolean;
@@ -95,7 +98,7 @@ async function build() {
       colors: ((d.colors as ColorName[] | undefined)?.length ? (d.colors as ColorName[]) : auto.colors),
       dominant: auto.dominant,
       drop: { id: d.drop.id, name: drop?.data.name ?? d.drop.id, current: d.drop.id === current?.id, start: drop?.data.start_date ?? new Date(0), next: drop?.data.next_drop_date ?? new Date(0) },
-      image: d.image, clearedPhoto: d.cleared_photo, clearedDate: d.cleared_date, featured: d.featured, order: d.order ?? d.number, similar: [],
+      image: flashArt(d.image), imageFs: fs, clearedPhoto: d.cleared_photo, clearedDate: d.cleared_date, featured: d.featured, order: d.order ?? d.number, similar: [],
     });
   }
 

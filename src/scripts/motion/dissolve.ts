@@ -28,10 +28,12 @@ export function dissolve(env: Env) {
       const c = comp.getContext('2d')!;
       c.fillStyle = getComputedStyle(frame).getPropertyValue('--panel') || 'transparent';
       c.fillRect(0, 0, w, h);
-      c.imageSmoothingEnabled = false;
-      const n = img!.naturalWidth;
-      const k = Math.max(1, Math.floor((Math.min(w, h) * 0.7) / n)); // whole-number upscale only
-      const iw = n * k, ih = img!.naturalHeight * k;
+      const n = img!.naturalWidth, nh = img!.naturalHeight;
+      // Real pixel art: whole-number upscale, crisp. Bigger images (drawings, photos): smooth fit at the same 70% box.
+      const big = Math.max(n, nh) > 128;
+      c.imageSmoothingEnabled = big;
+      const k = big ? (Math.min(w, h) * 0.7) / Math.max(n, nh) : Math.max(1, Math.floor((Math.min(w, h) * 0.7) / n));
+      const iw = Math.round(n * k), ih = Math.round(nh * k);
       c.drawImage(img!, Math.round((w - iw) / 2), Math.round((h - ih) / 2), iw, ih);
     };
 
