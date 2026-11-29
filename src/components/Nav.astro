@@ -4,7 +4,7 @@ import { whatsappLink, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../lib/contact';
 interface Props { current: 'home' | 'flash' | 'work' | 'other' }
 const { current } = Astro.props;
 const c = await getSiteContent();
-const soldOut = !!c.drop && c.total > 0 && c.left === 0;
+const soldOut = !!c.drop && !c.archive && c.total > 0 && c.left === 0;
 const unit = c.days === 1 ? 'day' : 'days';
 const links = [
   { id: 'drop', label: 'Drop', href: '/#drop', page: 'flash' },
@@ -27,7 +27,7 @@ const links = [
       </nav>
 
       <div class="right">
-        {c.drop && (
+        {c.drop && !c.archive && (
           <a class:list={['pill mono', { low: c.left > 0 && c.left < 4, out: soldOut }]} href="/#drop" data-pill>
             {soldOut ? (
               <span>Sold out{c.days !== null ? <> · next drop in <b>{c.days}</b> {unit}</> : null}</span>

@@ -7,7 +7,7 @@ import { noLabel, priceLabel, sizeLabel } from '../lib/content';
 import { getCatalog } from '../lib/catalog';
 interface Props { c: SiteContent }
 const { c } = Astro.props;
-const open = c.settings.booking_open;
+const open = c.settings.booking_open && !c.archive;
 const slugById = new Map((await getCatalog()).flash.map((x) => [x.id, x.slug]));
 const sizeKey = (f: Flash) => `${f.data.size_cm} cm`;
 
@@ -24,10 +24,10 @@ const aria = (f: Flash) =>
 
   <div class="wrap drop-in" data-screen-in>
     <div class="section-head">
-      <h2 id="drop-h" data-split>{c.drop ? 'Choose your player' : 'Next drop loading…'}</h2>
+      <h2 id="drop-h" data-split>{c.archive ? 'Last drop' : c.drop ? 'Choose your player' : 'Next drop loading…'}</h2>
       <p class="mono tag" data-decode>
         {c.drop
-          ? `${c.drop.data.name} · ${c.total} designs · priced by size`
+          ? `${c.drop.data.name} · ${c.total} designs${c.archive ? ' · drop over' : ' · priced by size'}`
           : c.days !== null ? '' : 'New flash is on the way'}
       </p>
       <a class="browse-all mono" href="/flash/">Browse all flash &rarr;</a>
@@ -42,7 +42,10 @@ const aria = (f: Flash) =>
 
     {c.drop && c.drop.data.intro && <p class="intro dim">{c.drop.data.intro}</p>}
 
-    {c.drop && !open && (
+    {c.archive && (
+      <p class="closed mono">This drop is over. The next one is on the way. Tap a design to see it or ask about it.</p>
+    )}
+    {c.drop && !c.archive && !open && (
       <p class="closed mono">Booking is closed right now. {c.days !== null && <>Next drop in <b>{c.days}</b> {c.days === 1 ? 'day' : 'days'}.</>}</p>
     )}
 
@@ -54,7 +57,9 @@ const aria = (f: Flash) =>
             {c.designs.map((f) => {
               const d = f.data;
               const sel = d.status === 'available' && open;
-              const Tag = sel ? 'button' : 'div';
+              const slug = slugById.get(f.id);
+              const asLink = c.archive && !!slug;
+              const Tag = sel ? 'button' : asLink ? 'a' : 'div';
               return (
                 <li class={`tile is-${d.status}`} data-tile>
                   <Tag
@@ -70,7 +75,7 @@ const aria = (f: Flash) =>
                           'data-price': priceLabel(f),
                           'aria-label': aria(f),
                         }
-                      : { role: 'group', 'aria-label': aria(f) })}
+                      : asLink ? { href: `/flash/${slug}/`, 'aria-label': aria(f) } : { role: 'group', 'aria-label': aria(f) })}
                   >
                     <span class="tile-body">
                       <span class="tile-no" data-tile-no>{String(d.number).padStart(2, '0')}</span>
@@ -136,7 +141,7 @@ const aria = (f: Flash) =>
   @media (min-width: 768px) { .tiles { grid-template-columns: repeat(3, 1fr); --target: 160px; } }
   @media (min-width: 1200px) { .tiles { grid-template-columns: repeat(4, 1fr); --target: 192px; } }
   .tile { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; }
-  .tile-hit { display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: transparent; border: 0; text-align: left; color: inherit; position: relative; }
+  .tile-hit { display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: transparent; border: 0; text-align: left; color: inherit; text-decoration: none; position: relative; }
   .tile-body { display: flex; flex-direction: column; height: 100%; padding: 12px; position: relative; }
   @media (min-width: 768px) { .tile-body { padding: 16px; } }
   .tile-no { font-family: var(--font-px-grid); font-size: var(--fs-4); line-height: 1; -webkit-font-smoothing: none; }

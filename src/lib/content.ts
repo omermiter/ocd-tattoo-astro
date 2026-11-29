@@ -35,7 +35,10 @@ export async function getSiteContent() {
   if (current.length > 1) {
     throw new Error(`${current.length} drops are marked current (${current.map((d) => d.data.name).join(', ')}). Only one drop can be current. Switch "Current drop" OFF on the others.`);
   }
-  const drop = current[0] ?? null;
+  // No current drop: the home page shows the most recent drop as a read-only "Last drop" (booking closed).
+  const latest = [...drops].sort((a, b) => b.data.start_date.getTime() - a.data.start_date.getTime())[0] ?? null;
+  const drop = current[0] ?? latest;
+  const archive = !current[0] && !!drop;
 
   const designs = drop ? flash.filter((f) => f.data.drop.id === drop.id).sort(byOrder) : [];
   const left = designs.filter((d) => d.data.status === 'available').length;
@@ -91,7 +94,8 @@ export async function getSiteContent() {
     left,
     total: designs.length,
     nextDropDate: drop?.data.next_drop_date,
-    days: daysUntil(drop?.data.next_drop_date),
+    days: archive ? null : daysUntil(drop?.data.next_drop_date),
+    archive,
     heroFlash,
     retired,
     portfolio,
