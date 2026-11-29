@@ -7,5 +7,7 @@ date: 2026-10-09
 placement: Thigh
 size_cm: 8
 featured: true
-alt: pikachu pixel art tattoo full cp
+alt: pikachu pixel art tattoo full
+category: games
+body_part: leg
 ---
