@@ -1,32 +1,84 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { CATEGORIES, BODY_PARTS, COLOR_NAMES } from './data/taxonomy';
 
-// `photo` is a plain relative path string (not Astro's `image()` helper) on
-// purpose: only ~2 real pieces exist right now and neither has a photo file
-// yet. Astro's `image()` schema validates the file exists at build time and
-// fails the build if it doesn't — a plain string lets an entry ship today
-// with a considered "not photographed yet" panel (see PhotoOrPlaceholder.astro)
-// and pick up the real photo later with zero schema changes.
-const pieces = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/pieces' }),
+const category = z.enum(CATEGORIES).optional();
+const words = z.array(z.string()).default([]);
+
+/**
+ * Pages CMS stores a reference as the entry's file path (e.g. "src/content/drops/drop-04.md").
+ * Astro wants the entry id ("drop-04"). Normalise either form to the id.
+ */
+const refId = (v: unknown) =>
+  typeof v === 'string' ? v.split('/').pop()!.replace(/\.(md|json|ya?ml)$/i, '') : v;
+const ref = (collection: 'drops' | 'flash') => z.preprocess(refId, reference(collection));
+
+const entries = (dir: string) => glob({ pattern: '**/*.{md,json}', base: `./src/content/${dir}` });
+
+// One file per design: src/content/flash/{number}-{title}.md
+const flash = defineCollection({
+  loader: entries('flash'),
+  schema: ({ image }) =>
+    z.object({
+      number: z.number().int().positive(),
+      title: z.string(),
+      image: image(),
+      size_cm: z.number().positive(),
+      price_ils: z.number().nonnegative(),
+      status: z.enum(['available', 'reserved', 'cleared']).default('available'),
+      drop: ref('drops'),
+      cleared_photo: image().optional(),
+      cleared_date: z.coerce.date().optional(),
+      featured: z.boolean().default(false),
+      order: z.number().int().optional(),
+      category: category,
+      tags: words,
+      search_aliases: words, // extra search words, Hebrew is fine
+      colors: z.array(z.enum(COLOR_NAMES as [string, ...string[]])).optional(), // manual override of the auto colours
+      est_hours: z.number().positive().optional(),
+    }),
+});
+
+const drops = defineCollection({
+  loader: entries('drops'),
   schema: z.object({
-    serial: z.string(),
-    title: z.string(),
-    placement: z.string(),
-    size: z.string(),
-    sessions: z.number().int().positive(),
-    hours: z.number().nonnegative(),
-    date: z.string(),
-    note: z.string(),
-    photo: z.string().optional(),
+    name: z.string(),
+    start_date: z.coerce.date(),
+    next_drop_date: z.coerce.date(),
+    is_current: z.boolean().default(false),
+    intro: z.string().optional(),
   }),
 });
 
-// "More Work" (the gallery) used to live here too, one file per photo — moved
-// to a plain list field in site.json (`gallery`) so the admin panel's list
-// widget gives real drag-to-reorder, which a folder collection like this one
-// can't offer (its entry list only supports a fixed alphabetical/sort-field
-// order, not a persisted custom one). See git history for the old
-// `src/content/gallery/*.md` files this replaced.
+const works = defineCollection({
+  loader: entries('works'),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      images: z.array(image()).min(1),
+      stage: z.enum(['fresh', 'healed']).default('fresh'),
+      date: z.coerce.date(),
+      placement: z.string().optional(),
+      size_cm: z.number().positive().optional(),
+      flash: ref('flash').optional(),
+      featured: z.boolean().default(false),
+      alt: z.string().min(3),
+      category: category,
+      tags: words,
+      search_aliases: words,
+      body_part: z.enum(BODY_PARTS).optional(),
+    }),
+});
 
-export const collections = { pieces };
+const reviews = defineCollection({
+  loader: entries('reviews'),
+  schema: z.object({
+    name: z.string(),
+    text: z.string(),
+    rating: z.number().int().min(1).max(5).default(5),
+    date: z.coerce.date().optional(),
+    sample: z.boolean().default(false), // sample entries are never shown on the site
+  }),
+});
+
+export const collections = { flash, drops, works, reviews };

@@ -8,22 +8,22 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/check-contrast.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "check:cms": "node scripts/check-pages-yml.mjs",
+    "sample:generate": "node scripts/generate-sample-content.mjs",
+    "sample:clear": "node scripts/clear-sample-content.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "encode:hero": "node scripts/encode-hero-video.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^7.0.0",
     "@astrojs/sitemap": "^3.7.6",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
     "astro": "^5.18.2",
-    "gsap": "^3.15.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "sharp": "^0.33.5",
-    "swiper": "^14.3.0"
+    "gsap": "^3.15.1",
+    "minisearch": "^7.2.0",
+    "sharp": "^0.33.5"
   },
   "allowScripts": {
     "sharp@0.34.5": true,
@@ -35,6 +35,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/node": "^26.3.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "^2.8.0"
   }
 }

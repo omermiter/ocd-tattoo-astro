@@ -1,0 +1,107 @@
+---
+import '../../styles/browse.css';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Chrome from '../../components/Chrome.astro';
+import FlashTile from '../../components/FlashTile.astro';
+import WorkTile from '../../components/WorkTile.astro';
+import SiteFoot from '../../components/SiteFoot.astro';
+import { getCatalog } from '../../lib/catalog';
+
+export async function getStaticPaths() {
+  const { work } = await getCatalog();
+  return work.map((w) => ({ params: { slug: w.slug }, props: { slug: w.slug } }));
+}
+const { slug } = Astro.props;
+const { work, flash } = await getCatalog();
+const w = work.find((x) => x.slug === slug)!;
+const flashBySlug = new Map(flash.map((x) => [x.slug, x]));
+const linked = w.flashSlug ? flashBySlug.get(w.flashSlug) : undefined;
+const similar = w.similar.map((s) => work.find((x) => x.slug === s)!).slice(0, 6);
+const og = await getImage({ src: w.images[0], width: 1200, height: 630, fit: 'cover', format: 'jpeg' });
+const date = w.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+const desc = `${w.title}: ${w.stage === 'healed' ? 'healed' : 'fresh'} color pixel art tattoo${w.body_part ? ` on the ${w.body_part}` : ''}. ${w.alt}.`;
+---
+<BaseLayout title={`${w.title} | Tattoo work by OCD Tattoo`} description={desc} image={og.src}>
+  <Chrome current="work" />
+  <main id="main" class="detail">
+    <div class="wrap">
+      <nav class="crumbs mono dim" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/work/">Cleared levels</a> / <span aria-current="page">{w.title}</span></nav>
+      <div class="d-grid">
+        <div class="gallery" data-gallery role="group" aria-roledescription="carousel" aria-label={`Photos of ${w.title}`}>
+          <ul class="g-track" data-track tabindex="0" aria-label="Photos, swipe or use the arrow keys">
+            {w.images.map((im, i) => (
+              <li aria-label={`Photo ${i + 1} of ${w.images.length}`}>
+                <Image src={im} alt={w.alt} widths={[480, 720, 1080]} sizes="(min-width: 900px) 58vw, 100vw" width={1080} height={1350} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+              </li>
+            ))}
+          </ul>
+          {w.images.length > 1 && (
+            <div class="g-ctl mono">
+              <button type="button" data-prev aria-label="Previous photo">&larr; Prev</button>
+              <span aria-live="polite"><span data-cur>1</span> / {w.images.length}</span>
+              <button type="button" data-next aria-label="Next photo">Next &rarr;</button>
+            </div>
+          )}
+        </div>
+        <div class="d-info">
+          <p class="mono tag">{w.stage === 'healed' ? 'Healed' : 'Fresh'}</p>
+          <h1 class="d-title px">{w.title}</h1>
+          <dl class="d-facts mono">
+            <dt>Stage</dt><dd>{w.stage === 'healed' ? 'Healed' : 'Fresh'}</dd>
+            {w.body_part && <><dt>Body part</dt><dd>{w.body_part}</dd></>}
+            {w.size_cm && <><dt>Size</dt><dd>{w.size_cm} cm</dd></>}
+            {w.category && <><dt>Category</dt><dd>{w.category}</dd></>}
+            <dt>Date</dt><dd>{date}</dd>
+          </dl>
+          {linked && (
+            <div class="d-cleared">
+              <p class="mono">The flash it came from</p>
+              <ul class="strip one"><FlashTile f={linked} /></ul>
+            </div>
+          )}
+          <div class="d-cta">
+            <a class="btn btn-accent" href="/#drop">See the current drop</a>
+            <a class="btn" href="/work/">All work</a>
+          </div>
+        </div>
+      </div>
+
+      {similar.length > 0 && (
+        <section class="more-like" aria-labelledby="ml-h">
+          <h2 id="ml-h">More like this</h2>
+          <ul class="grid work">{similar.map((s) => <WorkTile w={s} flash={s.flashSlug ? flashBySlug.get(s.flashSlug) : undefined} />)}</ul>
+        </section>
+      )}
+    </div>
+    <SiteFoot />
+  </main>
+</BaseLayout>
+<script>
+  import { onPage } from '../../scripts/lifecycle';
+  onPage(() => {
+    const g = document.querySelector<HTMLElement>('[data-gallery]');
+    const track = g?.querySelector<HTMLElement>('[data-track]');
+    if (!g || !track) return;
+    const cur = g.querySelector<HTMLElement>('[data-cur]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = (d: number) => track.scrollBy({ left: d * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+    const upd = () => { if (cur) cur.textContent = String(Math.round(track.scrollLeft / track.clientWidth) + 1); };
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    };
+    const prev = () => go(-1), next = () => go(1);
+    g.querySelector('[data-prev]')?.addEventListener('click', prev);
+    g.querySelector('[data-next]')?.addEventListener('click', next);
+    track.addEventListener('scroll', upd, { passive: true });
+    document.addEventListener('keydown', key);
+    return () => {
+      g.querySelector('[data-prev]')?.removeEventListener('click', prev);
+      g.querySelector('[data-next]')?.removeEventListener('click', next);
+      track.removeEventListener('scroll', upd);
+      document.removeEventListener('keydown', key);
+    };
+  });
+</script>

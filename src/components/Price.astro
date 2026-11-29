@@ -1,0 +1,9 @@
+---
+// Departure Mono's ₪ reads like ₦ at small sizes, so the shekel sign is drawn in Geist Sans.
+interface Props { value: number }
+const { value } = Astro.props;
+---
+<span class="price"><span class="cur">₪</span>{value.toLocaleString('en-US')}</span>
+<style is:global>
+  .price .cur { font-family: var(--font-body); font-size: 0.82em; margin-right: 1px; -webkit-font-smoothing: auto; }
+</style>

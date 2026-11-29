@@ -1,0 +1,86 @@
+---
+export interface Opt { value: string; label: string; hex?: string; count?: number }
+export interface Group { key: string; label: string; attr: string; kind: 'chips' | 'colors' | 'price'; options?: Opt[]; min?: number; max?: number; step?: number }
+interface Props { groups: Group[]; sorts: { value: string; label: string }[]; total: number }
+const { groups, sorts, total } = Astro.props;
+---
+<div class="fp" data-filters hidden>
+  <div class="fp-sheet" id="filter-sheet" data-sheet>
+    <div class="fp-head">
+      <p class="px fp-title">Filters</p>
+      <button class="fp-close mono" type="button" data-sheet-close>Close</button>
+    </div>
+
+    <div class="fp-body">
+      <div class="fp-group">
+        <label class="mono dim" for="f-sort">Sort</label>
+        <select id="f-sort" class="sel-input" data-sort>
+          {sorts.map((s) => <option value={s.value}>{s.label}</option>)}
+        </select>
+      </div>
+
+      {groups.map((g) => (
+        <fieldset class="fp-group" data-group={g.key} data-attr={g.attr} data-kind={g.kind}>
+          <legend class="mono dim">{g.label}</legend>
+          {g.kind === 'price' ? (
+            <div class="price-range" data-price-range data-min={g.min} data-max={g.max}>
+              <p class="mono price-out" data-price-out aria-live="off"></p>
+              <input type="range" min={g.min} max={g.max} step={g.step} value={g.min} data-price-min aria-label="Minimum price" />
+              <input type="range" min={g.min} max={g.max} step={g.step} value={g.max} data-price-max aria-label="Maximum price" />
+            </div>
+          ) : (
+            <div class="chips">
+              {g.options!.map((o) => (
+                <button type="button" class:list={['chip', { swatch: g.kind === 'colors' }]} data-value={o.value} data-label={o.label} aria-pressed="false">
+                  {g.kind === 'colors' && <i class="sw" style={`background:${o.hex}`} aria-hidden="true"></i>}
+                  <span>{o.label}</span>
+                  {o.count != null && <em class="n">{o.count}</em>}
+                </button>
+              ))}
+            </div>
+          )}
+        </fieldset>
+      ))}
+    </div>
+
+    <div class="fp-foot">
+      <button class="show btn btn-accent" type="button" data-sheet-close>Show <span data-show-count>{total}</span> results</button>
+    </div>
+  </div>
+  <div class="fp-backdrop" data-sheet-close></div>
+</div>
+
+<style is:global>
+  .fp .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fp .chip { font-family: var(--font-ui); font-size: var(--fs-1); text-transform: uppercase; letter-spacing: 1px; line-height: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 8px 12px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+  .fp .chip:hover { border-color: var(--text); }
+  .fp .chip[aria-pressed='true'] { background: var(--bg); color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .fp .chip .n { font-style: normal; color: var(--text-dim); }
+  .fp .chip[aria-pressed='true'] .n { color: var(--text-dim); }
+  .fp .sw { width: 16px; height: 16px; border: 1px solid var(--text); flex: none; }
+  .fp .chip.swatch { padding: 8px 10px; }
+  .fp-group { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; display: grid; gap: 8px; }
+  .fp-group legend { padding: 0; margin-bottom: 8px; }
+  .sel-input { height: 44px; width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 0 12px; font-family: var(--font-ui); font-size: 13px; text-transform: uppercase; }
+  .price-range { display: grid; gap: 8px; }
+  .price-range input[type='range'] { width: 100%; accent-color: var(--text); height: 28px; margin: 0; }
+  .price-out { color: var(--text); }
+  .fp-head, .fp-foot { display: none; }
+  .fp-title { font-size: var(--fs-4); }
+  @media (max-width: 899px) {
+    .fp { position: fixed; inset: 0; z-index: 85; pointer-events: none; }
+    .fp[hidden] { display: none; }
+    .fp-backdrop { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity 0.2s steps(3); }
+    .fp.is-open { pointer-events: auto; }
+    .fp.is-open .fp-backdrop { opacity: 1; }
+    .fp-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88svh; display: flex; flex-direction: column; background: var(--bg); border-top: 2px solid var(--text); transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 1; }
+    .fp.is-open .fp-sheet { transform: none; }
+    .fp-head { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--line); }
+    .fp-close { background: none; border: 1px solid var(--line); min-height: 44px; padding: 0 16px; color: var(--text); }
+    .fp-body { overflow-y: auto; padding: 16px; flex: 1; }
+    .fp-foot { display: block; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); position: sticky; bottom: 0; }
+    .fp-foot .btn { width: 100%; justify-content: center; }
+  }
+  @media (min-width: 900px) { .fp-backdrop { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .fp-sheet, .fp-backdrop { transition: none; } }
+</style>

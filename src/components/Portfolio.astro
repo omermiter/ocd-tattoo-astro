@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import type { SiteContent } from '../lib/content';
+interface Props { c: SiteContent }
+const { c } = Astro.props;
+const items = c.portfolio;
+const dateLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+---
+<section class="section" id="cleared" aria-labelledby="cleared-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="cleared-h" data-split>Cleared levels</h2>
+      <p class="mono tag" data-decode>Fresh and healed. Full color, no filters.</p>
+    </div>
+
+    {items.length === 0 ? (
+      <p class="empty px">First tattoos from the new drop land here.</p>
+    ) : (
+      <ul class="shots">
+        {items.map((w, i) => (
+          <li class="shot">
+            <figure>
+              <div
+                class="frame"
+                data-frame
+                data-flash-src={w.flash?.data.image.src}
+                data-flash-n={w.flash?.data.image.width}
+              >
+                {w.images.length > 1 ? (
+                  <button class="open" type="button" data-gallery={w.key} aria-label={`Open ${w.images.length} photos of ${w.title}`}>
+                    <Image src={w.images[0]} alt={w.alt} widths={[360, 540, 720, 1080]} sizes="(min-width: 1200px) 25vw, (min-width: 768px) 33vw, 50vw" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  </button>
+                ) : (
+                  <Image src={w.images[0]} alt={w.alt} widths={[360, 540, 720, 1080]} sizes="(min-width: 1200px) 25vw, (min-width: 768px) 33vw, 50vw" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                )}
+                {w.stage === 'healed' && <span class="badge mono">Healed</span>}
+                {w.images.length > 1 && <span class="count mono" aria-hidden="true">1/{w.images.length}</span>}
+                <canvas class="dissolve" data-dissolve aria-hidden="true"></canvas>
+              </div>
+              <figcaption>
+                <span class="t">{w.title}</span>
+                <span class="mono dim">{[w.placement, w.size_cm ? `${w.size_cm} cm` : null, dateLabel(w.date)].filter(Boolean).join(' · ')}</span>
+              </figcaption>
+            </figure>
+            {w.images.length > 1 && (
+              <dialog class="lb" id={`lb-${w.key}`} aria-label={w.title}>
+                <form method="dialog"><button class="btn lb-close" aria-label="Close photos">Close</button></form>
+                <div class="lb-imgs">
+                  {w.images.map((im) => <Image src={im} alt={w.alt} widths={[640, 960, 1440]} sizes="(min-width: 768px) 50vw, 100vw" width={960} height={1200} loading="lazy" />)}
+                </div>
+              </dialog>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+    <p class="all"><a class="mono" href="/work/">Browse all work &rarr;</a></p>
+  </div>
+</section>
+
+<style>
+  .all { margin-top: 40px; }
+  .all a { color: var(--accent-strong); text-decoration: none; border-bottom: 1px solid var(--accent); padding-block: 8px; display: inline-block; }
+  .all a:hover { border-color: var(--text); }
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+  @media (min-width: 768px) { .shots { grid-template-columns: repeat(3, 1fr); gap: 32px 24px; } }
+  @media (min-width: 1200px) { .shots { grid-template-columns: repeat(4, 1fr); } }
+  .frame { position: relative; aspect-ratio: 4 / 5; background: var(--panel); overflow: hidden; }
+  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+  .open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; }
+  .badge { position: absolute; left: 8px; top: 8px; background: var(--bg); color: var(--detail-text); padding: 2px 8px; border: 1px solid var(--detail-text); }
+  .count { position: absolute; right: 8px; top: 8px; background: var(--bg); color: var(--text); padding: 2px 8px; }
+  .dissolve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+  figcaption { margin-top: 12px; display: grid; gap: 4px; }
+  .t { font-size: 16px; }
+  .empty { border: 1px dashed var(--line); padding: 48px 24px; font-size: var(--fs-4); }
+  .lb { max-width: min(960px, 94vw); max-height: 92svh; padding: 16px; border: 2px solid var(--text); background: var(--bg); color: var(--text); }
+  .lb::backdrop { background: var(--scrim); }
+  .lb-imgs { display: grid; gap: 16px; margin-top: 16px; }
+  .lb-imgs :global(img) { width: 100%; height: auto; }
+  .lb-close { min-height: 40px; font-size: var(--fs-1); padding: 0 16px; }
+</style>
+
+<script>
+  import { onPage } from '../scripts/lifecycle';
+  onPage(() => {
+    const off: Array<() => void> = [];
+    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((b) => {
+      const dlg = document.getElementById(`lb-${b.dataset.gallery}`) as HTMLDialogElement | null;
+      const h = () => dlg?.showModal();
+      b.addEventListener('click', h);
+      off.push(() => b.removeEventListener('click', h));
+    });
+    return () => off.forEach((f) => f());
+  });
+</script>

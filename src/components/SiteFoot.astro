@@ -1,0 +1,17 @@
+---
+---
+<div class="wrap foot mono dim">
+  <span>OCD Tattoo · {new Date().getFullYear()}</span>
+  <span class="tools">
+    <button class="tool mono" type="button" id="night" aria-pressed="false">Night mode</button>
+    <button class="tool mono" type="button" id="snd" aria-pressed="false">Sound <span id="snd-state">off</span></button>
+  </span>
+  <span>Single player. Drawn by hand.</span>
+</div>
+<style>
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--line); padding-bottom: 32px; }
+  .tools { display: flex; gap: 8px; }
+  .tool { background: none; border: 1px solid var(--line); padding: 6px 12px; min-height: 40px; color: var(--text-dim); }
+  .tool:hover { color: var(--text); border-color: var(--text); }
+  .tool[aria-pressed='true'] { color: var(--text); border-color: var(--accent); background: var(--panel); }
+</style>

@@ -1,0 +1,14 @@
+---
+/** Skip link + HUD nav + search palette + pause menu. Used by every page. */
+import Nav from './Nav.astro';
+import SearchPalette from './SearchPalette.astro';
+interface Props { current?: 'home' | 'flash' | 'work' | 'other' }
+const { current = 'home' } = Astro.props;
+---
+<a class="skip" href="#main">Skip to content</a>
+<Nav current={current} />
+<SearchPalette />
+<style is:global>
+  .skip { position: fixed; left: 8px; top: -64px; z-index: 100; background: var(--text); color: var(--bg); padding: 12px 16px; font-family: var(--font-ui); font-size: var(--fs-1); text-transform: uppercase; text-decoration: none; }
+  .skip:focus { top: 8px; }
+</style>

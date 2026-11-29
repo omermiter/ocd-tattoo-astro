@@ -59,7 +59,7 @@ export default {
       return new Response('Method not allowed', { status: 405, headers });
     }
 
-    let body: { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; attachments?: unknown };
+    let body: { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; subject?: unknown; attachments?: unknown };
     try {
       body = await request.json();
     } catch {
@@ -73,9 +73,13 @@ export default {
     const email = typeof body.email === 'string' ? body.email.trim().slice(0, 200) : '';
     const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 30) : '';
     const message = typeof body.message === 'string' ? body.message.trim().slice(0, 5000) : '';
+    // Booking requests ("Insert coin") have no email: phone/WhatsApp is the contact. Email stays
+    // required for the general contact form, which never sends a `subject`.
+    const subject = typeof body.subject === 'string' ? body.subject.replace(/[\r\n]+/g, ' ').trim().slice(0, 120) : '';
     const attachments = cleanAttachments(body.attachments);
+    const isBooking = subject !== '';
 
-    if (!name || !email || !message || !EMAIL_RE.test(email) || (phone && !PHONE_RE.test(phone)) || attachments === null) {
+    if (!name || !message || (isBooking ? !phone : !email) || (email && !EMAIL_RE.test(email)) || (phone && !PHONE_RE.test(phone)) || attachments === null) {
       return new Response(JSON.stringify({ error: 'Missing or invalid fields' }), {
         status: 400,
         headers: { ...headers, 'Content-Type': 'application/json' },
@@ -95,9 +99,9 @@ export default {
         // deliverability.
         from: 'OCD Tattoo Contact <onboarding@resend.dev>',
         to: ['omer3107@gmail.com'],
-        reply_to: email,
-        subject: `New commission inquiry — ${name}`,
-        text: `From: ${name} <${email}>${phone ? `\nPhone / WhatsApp: ${phone}` : ''}${
+        ...(email && { reply_to: email }),
+        subject: subject || `New commission inquiry — ${name}`,
+        text: `From: ${name}${email ? ` <${email}>` : ''}${phone ? `\nPhone / WhatsApp: ${phone}` : ''}${
           attachments.length ? `\nReference images attached: ${attachments.length}` : ''
         }\n\n${message}`,
         ...(attachments.length && { attachments }),

@@ -1,0 +1,193 @@
+---
+import { Image } from 'astro:assets';
+import Booking from './Booking.astro';
+import Price from './Price.astro';
+import type { SiteContent, Flash } from '../lib/content';
+import { noLabel, priceLabel, sizeLabel } from '../lib/content';
+import { getCatalog } from '../lib/catalog';
+interface Props { c: SiteContent }
+const { c } = Astro.props;
+const open = c.settings.booking_open;
+const slugById = new Map((await getCatalog()).flash.map((x) => [x.id, x.slug]));
+const sizeKey = (f: Flash) => `${f.data.size_cm} cm`;
+
+const statusText = { available: 'Available', reserved: 'Reserved', cleared: 'Cleared' } as const;
+const aria = (f: Flash) =>
+  `${noLabel(f)}, ${f.data.title}, ${sizeLabel(f)}, ${priceLabel(f)}. ` +
+  (f.data.status === 'available'
+    ? open ? 'Available. Select to book.' : 'Available. Booking is closed right now.'
+    : f.data.status === 'reserved' ? 'Reserved: deposit pending.' : 'Cleared: tattooed and retired.');
+---
+<section class="screen drop" id="drop" aria-labelledby="drop-h" data-screen>
+  <div class="screen-bg" data-screen-bg aria-hidden="true"><i class="crt-scan"></i></div>
+  <div class="crt" data-crt aria-hidden="true"><i class="crt-line"></i></div>
+
+  <div class="wrap drop-in" data-screen-in>
+    <div class="section-head">
+      <h2 id="drop-h" data-split>{c.drop ? 'Choose your player' : 'Next drop loading…'}</h2>
+      <p class="mono tag" data-decode>
+        {c.drop
+          ? `${c.drop.data.name} · ${c.total} designs · priced by size`
+          : c.days !== null ? '' : 'New flash is on the way'}
+      </p>
+      <a class="browse-all mono" href="/flash/">Browse all flash &rarr;</a>
+    </div>
+
+    {!c.drop && (
+      <div class="empty">
+        <p class="px empty-big">Insert patience.</p>
+        <p class="dim">The next set of flash is being drawn. Follow @ocd_tattoo to see it first.</p>
+      </div>
+    )}
+
+    {c.drop && c.drop.data.intro && <p class="intro dim">{c.drop.data.intro}</p>}
+
+    {c.drop && !open && (
+      <p class="closed mono">Booking is closed right now. {c.days !== null && <>Next drop in <b>{c.days}</b> {c.days === 1 ? 'day' : 'days'}.</>}</p>
+    )}
+
+    {c.drop && (
+      <div class="stage" id="drop-stage" data-booking-open={open ? 'yes' : 'no'}>
+        <div class="grid-wrap" id="grid-wrap">
+          <p class="sr-only" aria-live="polite" id="drop-live"><span data-left>{c.left}</span> of {c.total} designs left.</p>
+          <ul class="tiles" id="tiles" data-tiles>
+            {c.designs.map((f) => {
+              const d = f.data;
+              const sel = d.status === 'available' && open;
+              const Tag = sel ? 'button' : 'div';
+              return (
+                <li class={`tile is-${d.status}`} data-tile>
+                  <Tag
+                    class:list={['tile-hit', { 'is-select': sel }]}
+                    {...(sel
+                      ? {
+                          type: 'button',
+                          'data-design': '',
+                          'data-no': String(d.number).padStart(2, '0'),
+                          'data-slug': slugById.get(f.id) ?? '',
+                          'data-name': d.title,
+                          'data-size': `${d.size_cm} cm`,
+                          'data-price': priceLabel(f),
+                          'aria-label': aria(f),
+                        }
+                      : { role: 'group', 'aria-label': aria(f) })}
+                  >
+                    <span class="tile-body">
+                      <span class="tile-no" data-tile-no>{String(d.number).padStart(2, '0')}</span>
+                      <span class="tile-art">
+                        {d.status === 'cleared' && d.cleared_photo ? (
+                          <Image src={d.cleared_photo} alt="" widths={[240, 480]} sizes="(min-width: 1200px) 20vw, 40vw" width={480} height={480} class="cleared-photo" loading="lazy" />
+                        ) : (
+                          <img class="px-img" src={d.image.src} width={d.image.width} height={d.image.height} style={`--n:${d.image.width}`} alt="" loading="lazy" decoding="async" />
+                        )}
+                      </span>
+                      <span class="tile-meta mono">
+                        <span class="tile-name">{d.title}</span>
+                        <span class="tile-row"><span class="dim">{sizeKey(f)}</span><b class="tile-price"><Price value={d.price_ils} /></b></span>
+                        <span class="tile-status">{statusText[d.status]}<i class="arrow" aria-hidden="true"></i></span>
+                      </span>
+                      {d.status === 'cleared' && <span class="stamp mono" aria-hidden="true" data-stamp>Cleared</span>}
+                    </span>
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+
+          {c.retired.length > 0 && (
+            <div class="retired">
+              <p class="mono dim">Already retired</p>
+              <ul class="retired-row">
+                {c.retired.slice(0, 8).map((f) => (
+                  <li title={`${noLabel(f)} ${f.data.title}`}>
+                    <img class="px-img" src={f.data.image.src} width={f.data.image.width} height={f.data.image.height} style={`--n:${f.data.image.width}`} alt={`${noLabel(f)} ${f.data.title}, cleared`} loading="lazy" decoding="async" />
+                    <span class="mono dim">{String(f.data.number).padStart(2, '0')}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        {open && <Booking />}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .screen { position: relative; color: var(--text); padding-block: 64px; border-top: 1px solid var(--line); overflow: clip; }
+  @media (min-width: 768px) { .screen { padding-block: 96px; } }
+  @media (min-width: 1200px) { .screen { padding-block: 128px; } }
+  .screen-bg { position: absolute; inset: 0; background: var(--bg); z-index: 0; }
+  .drop-in { position: relative; z-index: 2; }
+  .crt { position: absolute; inset: 0; z-index: 3; pointer-events: none; visibility: hidden; }
+  .crt-line { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: var(--accent); }
+  .crt-scan { position: absolute; inset: 0; opacity: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='2' fill='%233A2219' fill-opacity='.35'/%3E%3C/svg%3E"); }
+
+  .browse-all { color: var(--accent-strong); text-decoration: none; border-bottom: 1px solid var(--accent); justify-self: start; padding-block: 8px; }
+  .browse-all:hover { border-color: var(--text); }
+  .intro { max-width: 56ch; margin-bottom: 24px; }
+  .closed { border: 1px dashed var(--text-dim); padding: 12px 16px; margin-bottom: 24px; color: var(--text); }
+  .closed b { font-weight: 400; color: var(--detail-text); }
+  .empty { border: 1px dashed var(--line); padding: 48px 24px; display: grid; gap: 16px; }
+  .empty-big { font-size: var(--fs-4); }
+
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); --target: 128px; }
+  @media (min-width: 768px) { .tiles { grid-template-columns: repeat(3, 1fr); --target: 160px; } }
+  @media (min-width: 1200px) { .tiles { grid-template-columns: repeat(4, 1fr); --target: 192px; } }
+  .tile { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; }
+  .tile-hit { display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: transparent; border: 0; text-align: left; color: inherit; position: relative; }
+  .tile-body { display: flex; flex-direction: column; height: 100%; padding: 12px; position: relative; }
+  @media (min-width: 768px) { .tile-body { padding: 16px; } }
+  .tile-no { font-family: var(--font-px-grid); font-size: var(--fs-4); line-height: 1; -webkit-font-smoothing: none; }
+  .tile-art { display: grid; place-items: center; flex: 1; min-height: 160px; padding-block: 16px; }
+  /* Whole-number upscale only: width is the target rounded down to a multiple of the native size. */
+  .px-img { width: var(--target); width: round(down, var(--target), calc(var(--n) * 1px)); height: auto; image-rendering: pixelated; }
+  .cleared-photo { width: 100%; max-width: 192px; aspect-ratio: 1; object-fit: cover; image-rendering: auto; }
+  .tile-meta { display: grid; gap: 8px; }
+  .tile-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .tile-price { font-weight: 400; font-size: var(--fs-3); letter-spacing: 0; line-height: 24px; }
+  .tile-status { color: var(--text-dim); display: flex; align-items: center; gap: 8px; }
+  .is-available .tile-status { color: var(--text); border: 1px solid var(--accent); padding: 0 8px; align-self: flex-start; justify-self: start; width: fit-content; }
+
+  .is-available .tile-hit::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    --b: 4px; --l: 16px; --c: var(--accent);
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) var(--b) no-repeat,
+      linear-gradient(var(--c), var(--c)) top left / var(--b) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / var(--l) var(--b) no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / var(--b) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--b) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / var(--b) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--b) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / var(--b) var(--l) no-repeat;
+  }
+  .is-available .tile-hit:hover, .is-available .tile-hit:focus-visible, .is-available .tile-hit[aria-pressed='true'] { background: var(--panel); outline: none; }
+  .is-available .tile-hit:hover::after, .is-available .tile-hit:focus-visible::after, .is-available .tile-hit[aria-pressed='true']::after { opacity: 1; animation: snap 0.24s steps(1, end) backwards; }
+  /* "Select" scales the art up by one whole step. */
+  .is-available .tile-hit:hover .px-img, .is-available .tile-hit:focus-visible .px-img { width: calc(var(--target) + 16px); width: round(down, calc(var(--target) + 16px), calc(var(--n) * 1px)); }
+  .arrow { width: 8px; height: 8px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; }
+  .tile-hit:hover .arrow, .tile-hit:focus-visible .arrow { opacity: 1; animation: blink 0.8s steps(1) infinite; }
+
+  .is-reserved .tile-art { opacity: 0.5; }
+  .is-reserved .px-img, .is-cleared .px-img { filter: grayscale(1); }
+  .is-cleared .px-img { opacity: 0.45; }
+  .is-reserved .tile-status { color: var(--detail-text); border: 1px solid var(--detail-text); padding: 0 8px; align-self: flex-start; justify-self: start; width: fit-content; }
+  .is-reserved .tile-status::before { content: ''; width: 8px; height: 8px; border: 1px solid var(--detail-text); }
+  .stamp { position: absolute; left: 50%; top: 50%; translate: -50% -50%; border: 2px solid var(--detail-text); background: var(--bg); color: var(--detail-text); padding: 4px 12px; }
+
+  .retired { margin-top: 32px; display: grid; gap: 12px; }
+  .retired-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .retired-row li { display: grid; justify-items: center; gap: 4px; padding: 8px; border: 1px solid var(--line); --n: 16; }
+  .retired-row .px-img { width: 48px; width: round(down, 48px, calc(var(--n) * 1px)); opacity: 0.5; filter: grayscale(1); }
+
+  .stage { display: block; }
+  :global(#drop-stage[data-booking='open']) .grid-wrap { display: none; }
+  @media (min-width: 1024px) {
+    :global(#drop-stage[data-booking='open']) { display: grid; grid-template-columns: 1fr 480px; gap: 32px; }
+    :global(#drop-stage[data-booking='open']) .grid-wrap { display: block; }
+    :global(#drop-stage[data-booking='open']) .tiles { grid-template-columns: repeat(3, 1fr); --target: 128px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .is-available .tile-hit:hover::after { animation: none; } }
+</style>

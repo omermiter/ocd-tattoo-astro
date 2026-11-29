@@ -1,374 +1,160 @@
 ---
-import { isAssetMissing, getAsset } from '../lib/placeholders';
-import PixelPlaceholder from './PixelPlaceholder.astro';
-import { pixelArtExists, pixelArtPath } from '../lib/pixelArt';
-import { t, localePath, type Locale } from '../i18n/ui';
-
-interface Props {
-  locale?: Locale;
-}
-
-const { locale = 'en' } = Astro.props;
-const ui = t(locale);
-const otherLocale: Locale = locale === 'en' ? 'he' : 'en';
-const home = localePath(locale);
-
-// Modeled on kameralnie.com/polanki: a framed box with the brand sitting on
-// its top edge, section links pipe-divided in the middle, Contact + the
-// language switch set apart at the end. Hrefs carry the locale root so the
-// links also work from the 404 page, not just the homepage.
-const mainLinks = [
-  { key: 'pieces', label: ui.nav.pieces, href: `${home}#pieces` },
-  { key: 'gallery', label: ui.nav.gallery, href: `${home}#gallery` },
-  { key: 'reviews', label: ui.nav.reviews, href: `${home}#reviews` },
-] as const;
-
-const markMissing = isAssetMissing('mark');
-const markAsset = getAsset('mark');
-const hasMark = pixelArtExists('mark.png');
+import { getSiteContent } from '../lib/content';
+import { whatsappLink, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../lib/contact';
+interface Props { current: 'home' | 'flash' | 'work' | 'other' }
+const { current } = Astro.props;
+const c = await getSiteContent();
+const soldOut = !!c.drop && c.total > 0 && c.left === 0;
+const unit = c.days === 1 ? 'day' : 'days';
+const links = [
+  { id: 'drop', label: 'Drop', href: '/#drop', page: 'flash' },
+  { id: 'cleared', label: 'Work', href: '/#cleared', page: 'work' },
+  { id: 'rules', label: 'Rules', href: '/#rules' },
+  { id: 'reviews', label: 'Reviews', href: '/#reviews' },
+  { id: 'continue', label: 'Contact', href: '/#continue' },
+];
 ---
+<header class="hud" data-hud data-current={current}>
+  <div class="hud-bar" data-bar>
+    <div class="hud-in wrap">
+      <a class="mark px" href="/#top" aria-label="OCD Tattoo, back to top" data-mark><span data-mark-text>OCD</span></a>
 
-<nav class="nav" data-nav>
-  <div class="frame">
-    <div class="frame-top">
-      <span class="frame-edge" aria-hidden="true"></span>
-      <a class="brand" href={home}>
-        {
-          hasMark ? (
-            <img class="brand-mark pixel-art" src={pixelArtPath('mark.png')} alt="" width={markAsset.width} height={markAsset.height} />
-          ) : (
-            markMissing && <PixelPlaceholder id="mark" width={markAsset.width} height={markAsset.height} label="mark" />
-          )
-        }
-        <span class="data">OCD·TATTOO</span>
-      </a>
-      <span class="frame-edge frame-edge--fill" aria-hidden="true"></span>
+      <nav class="links mono" aria-label="Main" data-links>
+        <i class="sel" data-sel aria-hidden="true"></i>
+        {links.map((l) => (
+          <a href={l.href} data-link={l.id} aria-current={l.page && l.page === current ? 'page' : undefined}><span data-label>{l.label}</span></a>
+        ))}
+      </nav>
+
+      <div class="right">
+        {c.drop && (
+          <a class:list={['pill mono', { low: c.left > 0 && c.left < 4, out: soldOut }]} href="/#drop" data-pill>
+            {soldOut ? (
+              <span>Sold out{c.days !== null ? <> · next drop in <b>{c.days}</b> {unit}</> : null}</span>
+            ) : (
+              <><span class="pill-name">{c.drop.data.name} · </span><b data-pill-left>{c.left}</b> left</>
+            )}
+          </a>
+        )}
+        <button class="srch mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">
+          <span>Search</span><kbd aria-hidden="true">/</kbd>
+        </button>
+        <button class="srch-ic" type="button" data-open-search aria-label="Search" aria-keyshortcuts="/ Control+K Meta+K">
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 1h6v1h2v1h1v6h-1v1h-1v1h-1l3 3v1h-1l-3-3H4v-1H2v-1H1V3h1V2h2zM4 3v1H3v4h1v1h4V8h1V4H8V3z"/></svg>
+        </button>
+        <a class="cta btn btn-accent" href="/#drop">Press start</a>
+        <button class="menu-btn mono" type="button" data-menu aria-haspopup="dialog" aria-controls="pause">Menu</button>
+      </div>
     </div>
+    <div class="xp" data-xp aria-hidden="true">{Array.from({ length: 40 }, () => <i></i>)}</div>
+  </div>
+</header>
 
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label={ui.nav.menu}>
-      <span></span>
-    </button>
-
-    <div class="panel" id="nav-panel">
-      <ul class="links links-main data">
-        {
-          mainLinks.map((l) => (
-            <li>
-              <a class="underline" href={l.href} data-section={l.key}>
-                {l.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <ul class="links links-end data">
-        <li>
-          <a class="underline contact" href={`${home}#contact`} data-section="contact">
-            {ui.nav.contact}
-          </a>
-        </li>
-        <li>
-          <a class="underline lang-switch" href={localePath(otherLocale)} hreflang={otherLocale} lang={otherLocale} dir={otherLocale === 'he' ? 'rtl' : 'ltr'}>
-            {ui.nav.switchTo}
-          </a>
-        </li>
-      </ul>
+<div class="pause screen" id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-h" hidden data-pause>
+  <div class="pause-in wrap">
+    <div class="pause-top">
+      <p class="px pause-title" id="pause-h">Paused</p>
+      <button class="resume btn" type="button" data-resume>Resume</button>
+    </div>
+    <ul class="opts" data-opts>
+      <li><a href="/#drop"><i aria-hidden="true"></i>Drop</a></li>
+      <li><a href="/flash/"><i aria-hidden="true"></i>Flash archive</a></li>
+      <li><a href="/work/"><i aria-hidden="true"></i>Work</a></li>
+      <li><a href="/#rules"><i aria-hidden="true"></i>Rules</a></li>
+      <li><a href="/#reviews"><i aria-hidden="true"></i>Reviews</a></li>
+      <li><a href="/#continue"><i aria-hidden="true"></i>Contact</a></li>
+    </ul>
+    <div class="pause-bot">
+      <a class="mono" href={whatsappLink()} target="_blank" rel="noopener">WhatsApp</a>
+      <a class="mono" href={INSTAGRAM_URL} target="_blank" rel="noopener">Instagram {INSTAGRAM_HANDLE}</a>
+      <a class="btn btn-accent" href="/#drop" data-pause-cta>Press start</a>
     </div>
   </div>
-</nav>
-
-<script>
-  const nav = document.querySelector<HTMLElement>('[data-nav]');
-  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
-  const panel = document.querySelector<HTMLElement>('#nav-panel');
-
-  if (nav && toggle && panel) {
-    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
-    const close = () => {
-      toggle.setAttribute('aria-expanded', 'false');
-      panel.removeAttribute('data-open');
-    };
-    toggle.addEventListener('click', () => {
-      const open = isOpen();
-      toggle.setAttribute('aria-expanded', String(!open));
-      if (open) panel.removeAttribute('data-open');
-      else panel.setAttribute('data-open', 'true');
-    });
-    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
-    });
-
-    // Transparent over the hero, solid once scrolled; slides away while
-    // scrolling down and returns on any scroll up. Keyboard focus inside the
-    // nav always brings it back so it's never tabbed into while hidden.
-    let lastY = window.scrollY;
-    let ticking = false;
-    const update = () => {
-      const y = window.scrollY;
-      nav.classList.toggle('is-solid', y > 8);
-      const goingDown = y > lastY;
-      const hide = goingDown && y > nav.offsetHeight && !isOpen() && !nav.contains(document.activeElement);
-      nav.classList.toggle('is-hidden', hide);
-      lastY = y;
-      ticking = false;
-    };
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(update);
-        }
-      },
-      { passive: true },
-    );
-    nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
-    update();
-
-    // Current-section highlight — the one-page equivalent of the
-    // reference's bold current-page item.
-    const links = new Map<string, HTMLElement>();
-    nav.querySelectorAll<HTMLElement>('[data-section]').forEach((a) => links.set(a.dataset.section!, a));
-    const sections = [...links.keys()].map((id) => document.getElementById(id)).filter((s): s is HTMLElement => !!s);
-    if (sections.length) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            const link = links.get(entry.target.id);
-            if (!link) return;
-            if (entry.isIntersecting) {
-              links.forEach((l) => l.removeAttribute('aria-current'));
-              link.setAttribute('aria-current', 'location');
-            } else if (link.getAttribute('aria-current')) {
-              link.removeAttribute('aria-current');
-            }
-          });
-        },
-        { rootMargin: '-45% 0px -50% 0px' },
-      );
-      sections.forEach((s) => observer.observe(s));
-    }
-  }
-</script>
+</div>
 
 <style>
-  .nav {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline: 0;
-    z-index: 30;
-    padding: var(--sp-3) var(--sp-4) var(--sp-2);
-    background: transparent;
-    transition:
-      transform var(--dur-base) var(--ease-precise),
-      background-color var(--dur-base) var(--ease-precise);
+  .hud { position: sticky; top: 0; z-index: 30; height: var(--nav-h); transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hud.is-hidden { transform: translateY(-110%); }
+  .hud-bar { position: relative; height: 100%; padding-top: 8px; transform-origin: 50% 0; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hud-bar::before {
+    content: ''; position: absolute; inset: 8px var(--bar-gutter, 0) 0 var(--bar-gutter, 0); z-index: -1; opacity: 0;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: 4px 4px 0 var(--shadow);
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hud.is-compact .hud-bar { transform: translateY(4px) scale(0.97); }
+  .hud.is-compact .hud-bar::before { opacity: 1; }
+  .hud.on-screen { animation: flicker 0.16s steps(2) 1; }
+  @keyframes flicker { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
+  @keyframes flicker2 { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 1; } }
+
+  .hud-in { display: flex; align-items: center; gap: 16px; height: calc(var(--nav-h) - 12px); }
+  .mark { font-size: var(--fs-4); line-height: 1; text-decoration: none; color: var(--text); margin-right: auto; display: inline-block; min-width: 3.4ch; }
+  .links { display: none; position: relative; gap: 28px; }
+  .links a { position: relative; text-decoration: none; color: var(--text-dim); padding: 12px 0 12px 0; display: inline-block; }
+  .links a:hover, .links a:focus-visible { color: var(--text); }
+  .links a[aria-current] { color: var(--accent-strong); }
+  .links a[data-link][aria-current='true'], .links a.is-active { color: var(--accent-strong); }
+  .sel { position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translateX(var(--sx, 0px)); opacity: var(--so, 0); transition: transform 0.24s steps(4), opacity 0.1s steps(1); pointer-events: none; }
+  .links a { padding-left: 14px; }
+
+  .right { display: flex; align-items: center; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; border: 1px solid var(--detail); background: var(--detail); color: var(--detail-ink); padding: 0 10px; height: 32px; white-space: nowrap; }
+  .pill b { font-weight: 400; }
+  .pill:hover { background: var(--detail-text); color: var(--bg); }
+  .pill-name { display: none; }
+  .pill.low b { animation: pulse 3s steps(1) infinite; }
+  @keyframes pulse { 0%, 88% { opacity: 1; } 90% { opacity: 0.3; } 92% { opacity: 1; } 94% { opacity: 0.3; } 96%, 100% { opacity: 1; } }
+  .srch { display: none; align-items: center; gap: 12px; height: 32px; padding: 0 10px; background: none; border: 1px solid var(--line); color: var(--text-dim); }
+  .srch:hover { color: var(--text); border-color: var(--text); }
+  .srch kbd { font-family: var(--font-ui); border: 1px solid var(--line); padding: 0 6px; color: var(--text); }
+  .srch-ic, .menu-btn { display: inline-flex; align-items: center; justify-content: center; height: 32px; min-width: 32px; padding: 0 8px; background: none; border: 1px solid var(--line); color: var(--text); }
+  .srch-ic:hover, .menu-btn:hover { border-color: var(--text); }
+  .cta { display: none; min-height: 40px; padding: 0 16px; font-size: var(--fs-1); box-shadow: 3px 3px 0 var(--shadow); letter-spacing: 1px; }
+  .cta:hover { box-shadow: 1px 1px 0 var(--shadow); }
+
+  .xp { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 2px; height: 4px; padding-inline: var(--gutter); pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+  .hud.is-compact .xp { opacity: 1; }
+  .xp i { flex: 1; background: var(--line); }
+  .xp i.on { background: var(--detail); }
+
+  @media (min-width: 900px) {
+    .links { display: flex; margin-inline: auto; }
+    .mark { margin-right: 0; }
+    .srch { display: inline-flex; }
+    .srch-ic, .menu-btn { display: none; }
+    .pill-name { display: inline; }
+    .cta { display: inline-flex; }
+    .hud-in { gap: 32px; }
   }
 
-  .nav.is-solid {
-    background: var(--ink);
-  }
+  /* Mark blink on hover: 4 stepped frames (dark → inverse → dark → inverse). */
+  .mark:hover [data-mark-text], .mark:focus-visible [data-mark-text] { animation: blink4 0.36s steps(1) 1; }
+  @keyframes blink4 { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } 75%, 100% { opacity: 1; } }
 
-  .nav.is-hidden {
-    transform: translateY(-100%);
-  }
+  /* Pause menu */
+  .pause { position: fixed; inset: 0; z-index: 90; background: var(--bg); color: var(--text); overflow-y: auto; }
+  .pause:not([hidden]) { animation: dim 0.3s steps(3) both; }
+  @keyframes dim { from { opacity: 0; } to { opacity: 1; } }
+  .pause-in { min-height: 100%; display: flex; flex-direction: column; padding-block: 16px 24px; }
+  .pause-top { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+  .pause-title { font-size: var(--fs-4); animation: blink 1s steps(1) 0.3s infinite; }
+  .resume { min-height: 40px; padding: 0 16px; font-size: var(--fs-1); }
+  .opts { display: grid; margin-block: 24px auto; }
+  .opts a { display: flex; align-items: center; gap: 16px; min-height: 64px; border-top: 1px solid var(--line); text-decoration: none; font-family: var(--font-px); font-size: var(--fs-5); line-height: 1; -webkit-font-smoothing: none; }
+  .opts li:last-child a { border-bottom: 1px solid var(--line); }
+  .opts i { width: 12px; height: 12px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); visibility: hidden; flex: none; }
+  .opts a:hover i, .opts a:focus-visible i { visibility: visible; animation: blink 0.8s steps(1) infinite; }
+  .opts li { animation: opt-in 0.2s steps(3) backwards; }
+  .opts li:nth-child(1) { animation-delay: 0.35s; } .opts li:nth-child(2) { animation-delay: 0.42s; } .opts li:nth-child(3) { animation-delay: 0.49s; }
+  .opts li:nth-child(4) { animation-delay: 0.56s; } .opts li:nth-child(5) { animation-delay: 0.63s; } .opts li:nth-child(6) { animation-delay: 0.7s; }
+  @keyframes opt-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+  .pause-bot { display: grid; gap: 12px; margin-top: 24px; }
+  .pause-bot .mono { text-decoration: none; border: 1px solid var(--line); padding: 14px 16px; min-height: 48px; display: flex; align-items: center; }
+  .pause-bot .btn { justify-content: center; width: 100%; }
 
-  /* The box: three sides are a plain border; the top edge is drawn as
-     line segments either side of the brand, so the brand breaks the line
-     without needing a background knockout (the nav is transparent over
-     the hero photo). */
-  .frame {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-block-size: 3.5rem;
-    padding-inline: var(--sp-3);
-    border: 1px solid var(--line-light);
-    border-block-start: none;
-  }
-
-  .frame-top {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: -1px;
-    display: flex;
-    align-items: center;
-    transform: translateY(-50%);
-  }
-
-  .frame-edge {
-    block-size: 1px;
-    inline-size: var(--sp-4);
-    background: var(--line-light);
-  }
-
-  .frame-edge--fill {
-    flex: 1;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-1);
-    padding-inline: var(--sp-2);
-    text-decoration: none;
-    letter-spacing: 0.1em;
-    color: var(--paper);
-  }
-
-  /* 20x40 = 1x mark.png's actual source canvas — integer scale, per
-     ASSETS-TO-DRAW.md. Never display this smaller/larger at a fraction. */
-  .brand-mark {
-    width: 20px;
-    height: 40px;
-  }
-
-  .brand :global([data-placeholder]) {
-    width: 20px;
-    height: 40px;
-  }
-
-  .menu-toggle {
-    display: none;
-    width: 20px;
-    height: 14px;
-    position: relative;
-    cursor: pointer;
-    margin-inline-start: auto;
-  }
-
-  .menu-toggle span,
-  .menu-toggle span::before,
-  .menu-toggle span::after {
-    content: '';
-    position: absolute;
-    inset-inline-start: 0;
-    width: 100%;
-    height: 1px;
-    background: var(--paper);
-  }
-
-  .menu-toggle span {
-    top: 6px;
-  }
-
-  .menu-toggle span::before {
-    top: -6px;
-  }
-
-  .menu-toggle span::after {
-    top: 6px;
-  }
-
-  .panel {
-    display: contents;
-  }
-
-  .links {
-    display: flex;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    text-transform: uppercase;
-  }
-
-  /* Section links centered in the box, the end cluster pinned to the far
-     edge — the reference's layout. */
-  .links-main {
-    margin-inline: auto;
-  }
-
-  .links li {
-    padding-inline: var(--sp-3);
-    border-inline-start: var(--border-hairline);
-  }
-
-  .links li:first-child {
-    padding-inline-start: 0;
-    border-inline-start: none;
-  }
-
-  .links a {
-    text-decoration: none;
-    color: var(--dust);
-    transition: color var(--dur-base) var(--ease-precise);
-  }
-
-  .links a:hover {
-    color: var(--paper);
-  }
-
-  /* Current section: weight + full-strength color, the reference's bold
-     current item. Contact keeps its --claim color either way. */
-  .links a[aria-current] {
-    color: var(--paper);
-    font-weight: 500;
-  }
-
-  .links a.contact,
-  .links a.contact[aria-current] {
-    color: var(--claim);
-  }
-
-  .links a.contact:hover {
-    color: var(--paper);
-  }
-
-  @media (max-width: 640px) {
-    .nav {
-      padding-inline: var(--sp-2);
-    }
-
-    .frame-edge {
-      inline-size: var(--sp-2);
-    }
-
-    .menu-toggle {
-      display: block;
-    }
-
-    .panel {
-      display: block;
-      position: absolute;
-      inset-inline: -1px;
-      top: 100%;
-      background: var(--ink);
-      border: 1px solid var(--line-light);
-      border-block-start: none;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-0.5rem);
-      transform-origin: top;
-      transition:
-        opacity var(--dur-base) var(--ease-precise),
-        transform var(--dur-base) var(--ease-precise),
-        visibility var(--dur-base) var(--ease-precise);
-      z-index: 20;
-    }
-
-    .panel[data-open] {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-
-    .links {
-      flex-direction: column;
-    }
-
-    .links-main {
-      margin-inline: 0;
-    }
-
-    .links li {
-      padding-inline: 0;
-      border-inline-start: none;
-    }
-
-    .links a {
-      display: block;
-      padding: var(--sp-2) var(--sp-3);
-      border-block-end: var(--border-hairline);
-    }
+  @media (prefers-reduced-motion: reduce) {
+    .hud, .hud-bar, .hud-bar::before { transition: none; }
+    .hud.on-screen, .pill.low b, .mark:hover [data-mark-text], .pause:not([hidden]), .pause-title, .opts li { animation: none; }
+    .sel { transition: none; }
   }
 </style>

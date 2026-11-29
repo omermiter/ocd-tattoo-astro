@@ -1,0 +1,49 @@
+---
+import { fetchGoogleReviews } from '../lib/googleReviews';
+import { MAPS_URL } from '../lib/contact';
+import type { SiteContent } from '../lib/content';
+interface Props { c: SiteContent }
+const { c } = Astro.props;
+
+// Priority: reviews added in the CMS → live Google fetch (needs the build secret) → marked placeholders.
+const manual = c.reviews.map((r) => ({ text: r.data.text, by: r.data.name }));
+const live = manual.length === 0 && c.settings.google_place_id ? await fetchGoogleReviews(c.settings.google_place_id) : null;
+const liveItems = (live?.reviews ?? []).slice(0, 3).map((r) => ({
+  text: r.text.length > 220 ? `${r.text.slice(0, 217).trimEnd()}...` : r.text,
+  by: r.authorName,
+}));
+const items = manual.length ? manual.slice(0, 3) : liveItems;
+const isPlaceholder = items.length === 0;
+const shown = isPlaceholder
+  ? [1, 2, 3].map(() => ({ text: 'PLACEHOLDER. Add a short real review excerpt in the CMS under Reviews.', by: 'Reviewer name' }))
+  : items;
+---
+<section class="section" id="reviews" aria-labelledby="reviews-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="reviews-h" data-split>Player reviews</h2>
+      <p class="mono tag" data-decode>{live ? `${live.rating.toFixed(1)} / 5 · ${live.reviewCount} on Google` : 'Google Reviews'}</p>
+    </div>
+    <ul class="quotes">
+      {shown.map((q) => (
+        <li class:list={['quote', { ph: isPlaceholder }]} data-rule>
+          {isPlaceholder && <span class="mono tag-ph">Placeholder</span>}
+          <blockquote><p>{q.text}</p></blockquote>
+          <p class="mono dim">{q.by}</p>
+        </li>
+      ))}
+    </ul>
+    <a class="mono link" href={MAPS_URL} target="_blank" rel="noopener">Read all reviews on Google &rarr;</a>
+  </div>
+</section>
+
+<style>
+  .quotes { display: grid; gap: 16px; margin-bottom: 32px; }
+  .quote { border: 1px solid var(--line); background: var(--panel); padding: 24px; display: grid; gap: 16px; align-content: space-between; }
+  .quote.ph { border-style: dashed; border-color: var(--text-dim); background: transparent; }
+  .tag-ph { color: var(--text); border: 1px solid var(--text-dim); justify-self: start; padding: 0 8px; }
+  blockquote { margin: 0; }
+  .link { text-decoration: none; border-bottom: 1px solid var(--text-dim); padding-block: 8px; display: inline-block; }
+  .link:hover { border-color: var(--text); }
+  @media (min-width: 768px) { .quotes { grid-template-columns: repeat(3, 1fr); } }
+</style>

@@ -1,0 +1,286 @@
+---
+---
+<section class="book" id="book" hidden tabindex="-1" aria-labelledby="book-h">
+  <button type="button" class="back mono" id="book-back">&larr; Back to designs</button>
+
+  <div class="state" id="book-form-state">
+    <p class="mono dim">Save file · slot 1 of 1</p>
+    <h3 id="book-h" class="px">Player 2 ready</h3>
+
+    <div class="slot">
+      <div class="slot-art" id="slot-art" aria-hidden="true"></div>
+      <div class="slot-info mono">
+        <span class="slot-no px" id="slot-no"></span>
+        <span id="slot-name"></span>
+        <span class="dim" id="slot-spec"></span>
+        <a class="slot-more" id="slot-more" href="/flash/">View details</a>
+      </div>
+    </div>
+
+    <form id="book-form" novalidate>
+      <div class="field">
+        <label class="mono" for="b-name">Name</label>
+        <input id="b-name" name="name" autocomplete="name" required aria-describedby="e-name" />
+        <p class="err mono" id="e-name" data-err="name" role="alert"></p>
+      </div>
+      <div class="field">
+        <label class="mono" for="b-phone">Phone / WhatsApp</label>
+        <input id="b-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone" />
+        <p class="err mono" id="e-phone" data-err="phone" role="alert"></p>
+      </div>
+      <div class="field">
+        <label class="mono" for="b-ig">Instagram <span class="dim">(optional)</span></label>
+        <input id="b-ig" name="instagram" autocomplete="off" autocapitalize="none" placeholder="@handle" aria-describedby="e-ig" />
+        <p class="err mono" id="e-ig" data-err="instagram" role="alert"></p>
+      </div>
+      <div class="field">
+        <label class="mono" for="b-place">Placement</label>
+        <input id="b-place" name="placement" list="places" required placeholder="e.g. forearm, calf, ribs" aria-describedby="e-place" />
+        <datalist id="places">
+          <option value="Forearm"></option><option value="Upper arm"></option><option value="Calf"></option>
+          <option value="Thigh"></option><option value="Shoulder"></option><option value="Ribs"></option>
+          <option value="Chest"></option><option value="Ankle"></option>
+        </datalist>
+        <p class="err mono" id="e-place" data-err="placement" role="alert"></p>
+      </div>
+      <div class="field">
+        <label class="mono" for="b-dates">Preferred dates</label>
+        <input id="b-dates" name="dates" required placeholder="e.g. any Tuesday in January" aria-describedby="e-dates" />
+        <p class="err mono" id="e-dates" data-err="dates" role="alert"></p>
+      </div>
+      <div class="field">
+        <label class="mono" for="b-notes">Notes <span class="dim">(optional)</span></label>
+        <textarea id="b-notes" name="notes" rows="3"></textarea>
+      </div>
+
+      <button class="btn btn-accent coin-btn" type="submit" id="book-submit">
+        <i class="coin-ico" aria-hidden="true"></i><span>Insert coin</span>
+      </button>
+      <p class="help">
+        This reserves the design for you. Omer will follow up on WhatsApp about the deposit. Nothing is charged on this site.
+      </p>
+    </form>
+
+    <div class="fallback" id="book-fallback" hidden role="alert">
+      <p class="mono">Couldn't reach the server</p>
+      <p>Your details are still here. Send the same request on WhatsApp instead and Omer gets it straight away.</p>
+      <a class="btn" id="book-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="state done" id="book-done" hidden tabindex="-1">
+    <p class="mono tag">Slot reserved</p>
+    <h3 class="px" id="done-h">Saved. Player 1 slot reserved.</h3>
+    <p class="lede-s" id="done-sub"></p>
+    <ol class="steps">
+      <li><span class="px">1</span><p>Omer messages you about the deposit. That is what locks the slot in.</p></li>
+      <li><span class="px">2</span><p>You pick a date together and talk placement.</p></li>
+      <li><span class="px">3</span><p>You get tattooed. The design is cleared for good.</p></li>
+    </ol>
+    <button class="btn" type="button" id="done-back">Back to designs</button>
+  </div>
+</section>
+
+<style>
+  .book { border: 1px solid var(--line); background: var(--panel); padding: 24px; align-self: start; color: var(--text); }
+  @media (min-width: 1024px) { .book { position: sticky; top: 80px; padding: 32px; } }
+  .back { background: none; border: 0; padding: 8px 0; color: var(--text-dim); margin-bottom: 24px; }
+  .back:hover { color: var(--text); }
+  h3 { font-size: var(--fs-4); font-weight: 400; line-height: 1.15; margin: 8px 0 24px; -webkit-font-smoothing: none; }
+  .slot { display: flex; gap: 16px; align-items: center; border-block: 1px solid var(--line); padding-block: 16px; margin-bottom: 24px; }
+  .slot-art { --target: 64px; width: 64px; height: 64px; flex: none; display: grid; place-items: center; }
+  .slot-art :global(img) { max-width: 64px; }
+  .slot-info { display: grid; gap: 4px; }
+  .slot-no { font-size: var(--fs-4); line-height: 1; text-transform: none; letter-spacing: 0; }
+  .slot-more { color: var(--text); border-bottom: 1px solid var(--text-dim); text-decoration: none; justify-self: start; }
+  form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 8px; }
+  input, textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 0;
+    padding: 12px; min-height: 48px; font-size: 16px; color: var(--text);
+  }
+  input::placeholder, textarea::placeholder { color: var(--text-dim); }
+  input:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--focus); }
+  input[aria-invalid], textarea[aria-invalid] { border-color: var(--danger); border-style: dashed; }
+  .err { color: var(--danger); min-height: 0; text-transform: none; letter-spacing: 0; font-size: var(--fs-1); }
+  .err:not(:empty)::before { content: '! '; }
+  .coin-btn { justify-content: center; margin-top: 8px; width: 100%; }
+  .coin-ico { width: 16px; height: 16px; background: var(--accent-ink); clip-path: polygon(25% 0, 75% 0, 75% 12.5%, 100% 12.5%, 100% 87.5%, 75% 87.5%, 75% 100%, 25% 100%, 25% 87.5%, 0 87.5%, 0 12.5%, 25% 12.5%); }
+  .help { color: var(--text-dim); font-size: 16px; }
+  .fallback { margin-top: 24px; border: 2px solid var(--text); padding: 16px; display: grid; gap: 16px; }
+  .lede-s { color: var(--text-dim); margin-bottom: 24px; }
+  .steps { display: grid; gap: 16px; margin-bottom: 32px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .steps li { display: grid; grid-template-columns: 32px 1fr; gap: 8px; }
+  .steps .px { font-family: var(--font-px-grid); font-size: var(--fs-4); line-height: 1; }
+  .state:focus { outline: none; }
+  .coin-btn.is-down { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow); }
+  .coin-fall { position: absolute; width: 24px; height: 24px; background: var(--detail); border: 2px solid var(--text); animation: fall 0.5s steps(8) forwards; z-index: 4; pointer-events: none; }
+  @keyframes fall { from { transform: translateY(0); } to { transform: translateY(var(--fall)); } }
+  .book { position: relative; }
+</style>
+
+<script>
+  import { whatsappLink } from '../lib/contact';
+  import { attachValidation, required, pattern, sendToWorker, PHONE_RE, IG_RE } from '../lib/form';
+  import { coin, tick } from '../scripts/sound';
+  import { onPage } from '../scripts/lifecycle';
+
+  onPage(() => {
+    const stage = document.getElementById('drop-stage');
+    const panel = document.getElementById('book');
+    if (!stage || !panel) return;
+    const form = document.getElementById('book-form') as HTMLFormElement;
+    const formState = document.getElementById('book-form-state')!;
+    const done = document.getElementById('book-done')!;
+    const fallback = document.getElementById('book-fallback')!;
+    const submit = document.getElementById('book-submit') as HTMLButtonElement;
+    const wa = document.getElementById('book-wa') as HTMLAnchorElement;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    type Pick = { no: string; name: string; size: string; price: string };
+    let pick: Pick | null = null;
+    let lastTile: HTMLElement | null = null;
+    const off: Array<() => void> = [];
+    const on = <T extends EventTarget>(t: T, ev: string, fn: (e: any) => void) => {
+      t.addEventListener(ev, fn);
+      off.push(() => t.removeEventListener(ev, fn));
+    };
+
+    const validate = attachValidation(form, {
+      name: [required('Enter your name.')],
+      phone: [required('Enter a phone or WhatsApp number.'), pattern(PHONE_RE, 'Use digits, e.g. +972 54 123 4567.')],
+      instagram: [pattern(IG_RE, 'Use letters, numbers, dots or underscores.')],
+      placement: [required('Where on the body?')],
+      dates: [required('Give us a rough window.')],
+    });
+    const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+
+    function message() {
+      const p = pick!;
+      return [
+        `Insert coin: No. ${p.no} "${p.name}" (${p.size} · ${p.price})`,
+        `Name: ${val('name')}`,
+        `Phone / WhatsApp: ${val('phone')}`,
+        val('instagram') && `Instagram: ${val('instagram')}`,
+        `Placement: ${val('placement')}`,
+        `Preferred dates: ${val('dates')}`,
+        val('notes') && `Notes: ${val('notes')}`,
+      ].filter(Boolean).join('\n');
+    }
+
+    function open(btn: HTMLElement) {
+      const d = btn.dataset;
+      pick = { no: d.no!, name: d.name!, size: d.size!, price: d.price! };
+      lastTile = btn;
+      tick();
+      btn.setAttribute('aria-pressed', 'true');
+      document.getElementById('slot-no')!.textContent = `No. ${pick.no}`;
+      document.getElementById('slot-name')!.textContent = pick.name;
+      document.getElementById('slot-spec')!.textContent = `${pick.size} · ${pick.price}`;
+      if (d.slug) (document.getElementById('slot-more') as HTMLAnchorElement).href = `/flash/${d.slug}/`;
+      document.getElementById('slot-art')!.innerHTML = btn.querySelector('.tile-art')?.innerHTML ?? '';
+      fallback.hidden = true;
+      done.hidden = true;
+      formState.hidden = false;
+      panel!.hidden = false;
+      stage!.dataset.booking = 'open';
+      panel!.scrollIntoView({ block: 'start' });
+      const h = document.getElementById('book-h') as HTMLElement;
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+    }
+
+    function close() {
+      panel!.hidden = true;
+      delete stage!.dataset.booking;
+      document.querySelectorAll('[data-design][aria-pressed]').forEach((b) => b.removeAttribute('aria-pressed'));
+      if (lastTile && document.contains(lastTile)) { lastTile.focus(); lastTile.scrollIntoView({ block: 'center' }); }
+      else document.getElementById('drop')!.scrollIntoView();
+    }
+
+    const tiles = () => [...document.querySelectorAll<HTMLElement>('[data-design]')];
+    tiles().forEach((b) => on(b, 'click', () => open(b)));
+    on(document.getElementById('book-back')!, 'click', close);
+    on(document.getElementById('done-back')!, 'click', close);
+    on(document, 'keydown', (e: KeyboardEvent) => { if (e.key === 'Escape' && !panel!.hidden) close(); });
+
+    // Arrow keys move across the character-select grid.
+    on(document.getElementById('tiles')!, 'keydown', (e: KeyboardEvent) => {
+      const list = tiles();
+      const i = list.indexOf(document.activeElement as HTMLElement);
+      if (i < 0 || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+      e.preventDefault();
+      list[(i + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length].focus();
+    });
+
+    // Press-down state on the coin button.
+    on(submit, 'pointerdown', () => submit.classList.add('is-down'));
+    ['pointerup', 'pointerleave', 'blur'].forEach((ev) => on(submit, ev, () => submit.classList.remove('is-down')));
+
+    const coinDrop = () =>
+      new Promise<void>((resolve) => {
+        if (reduced) return resolve();
+        const c = document.createElement('i');
+        c.className = 'coin-fall';
+        c.setAttribute('aria-hidden', 'true');
+        panel!.append(c);
+        const r = submit.getBoundingClientRect();
+        const p = panel!.getBoundingClientRect();
+        c.style.left = `${Math.round(r.left - p.left + r.width / 2 - 12)}px`;
+        c.style.top = `${Math.round(r.top - p.top - 8)}px`;
+        c.style.setProperty('--fall', `${Math.round(p.height - (r.top - p.top) - 40)}px`);
+        c.addEventListener('animationend', () => { c.remove(); resolve(); }, { once: true });
+      });
+
+    on(form, 'submit', async (e: Event) => {
+      e.preventDefault();
+      if (!pick || !validate()) return;
+      submit.disabled = true;
+      fallback.hidden = true;
+      const [ok] = await Promise.all([
+        sendToWorker({
+          name: val('name'),
+          phone: val('phone'),
+          message: message(),
+          subject: `Insert coin: No. ${pick.no} ${pick.name} (${val('name')})`,
+        }),
+      ]);
+      submit.disabled = false;
+      if (!ok) {
+        // Keep everything typed; offer the same request, with the design number, on WhatsApp.
+        wa.href = whatsappLink(`Hi Omer, I want to reserve a design.\n\n${message()}`);
+        fallback.hidden = false;
+        fallback.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      coin();
+      await coinDrop();
+      (window as any).gtag?.('event', 'generate_lead', { method: 'booking', design: pick.no });
+      document.getElementById('done-sub')!.textContent = `No. ${pick.no} · ${pick.name} is held for you until Omer follows up.`;
+      formState.hidden = true;
+      done.hidden = false;
+      done.focus();
+      // Mark the tile reserved locally (UI only; the CMS stays the source of truth).
+      const li = lastTile?.closest('.tile');
+      if (li && lastTile) {
+        li.classList.replace('is-available', 'is-reserved');
+        const flat = Object.assign(document.createElement('div'), { className: 'tile-hit', innerHTML: lastTile.innerHTML.replace('Available', 'Reserved') });
+        lastTile.replaceWith(flat);
+        lastTile = null;
+        document.querySelectorAll('[data-left]').forEach((n) => (n.textContent = String(tiles().length)));
+      }
+      form.reset();
+    });
+
+    // Arriving from a detail page ("Choose this design"): open that design straight away.
+    const pickSlug = new URLSearchParams(location.search).get('pick');
+    if (pickSlug) {
+      const btn = tiles().find((b) => b.dataset.slug === pickSlug);
+      if (btn) setTimeout(() => open(btn), 400);
+      const u = new URL(location.href); u.searchParams.delete('pick');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    }
+
+    return () => off.forEach((f) => f());
+  });
+</script>

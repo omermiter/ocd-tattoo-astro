@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import type { WorkItem, FlashItem } from '../lib/catalog';
+interface Props { w: WorkItem; flash?: FlashItem; lazy?: boolean }
+const { w, flash, lazy = true } = Astro.props;
+const date = w.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+---
+<li
+  class="wt" data-tile data-uid={`work:${w.slug}`} data-slug={w.slug}
+  data-stage={w.stage} data-cat={w.category ?? ''} data-body={w.body_part ?? ''} data-colors={w.colors.join('|')} data-linked={w.flashSlug ? 'yes' : 'no'} data-date={w.date.getTime()}
+>
+  <a class="wt-hit is-select" href={w.url} data-hit>
+    <span class="wt-frame" data-art {...(flash ? { 'data-flash-src': flash.image.src, 'data-flash-n': flash.image.width } : {})} style={`background-color:${w.dominant}33`}>
+      <Image src={w.images[0]} alt="" widths={[360, 540, 720]} sizes="(min-width: 1200px) 22vw, (min-width: 768px) 30vw, 46vw" width={720} height={900} loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+      {w.stage === 'healed' && <span class="badge mono">Healed</span>}
+      <canvas data-dissolve aria-hidden="true"></canvas>
+    </span>
+    <span class="wt-cap">
+      <span class="t">{w.title}</span>
+      <span class="mono dim">{[w.body_part ?? w.placement, date].filter(Boolean).join(' · ')}</span>
+    </span>
+  </a>
+</li>

@@ -1,215 +1,309 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* ──────────────────────────────────────────────────────────
+   OCD Tattoo: "Burnt sienna". Tokens live right here.
+   Source colors: terracotta #E35336, soft beige #F5F5DC, sandy orange
+   #F4A460, sienna brown #A0522D. Everything else is derived from those four
+   (the palette has no dark of its own, so text and screen browns come from sienna).
+   Principles:
+   - ~85% beige paper and dark brown text, ~10% terracotta (ACTIONS AND
+     ACTIVE STATES ONLY), ~5% sandy and sienna (details and status).
+   - Tattoo photos and flash designs must stay the most colorful thing on
+     screen. The palette is all warm, so keep accent areas small. Never put
+     photos on terracotta or sandy backgrounds: they sit on beige or a
+     neutral panel.
+   - No pure white, no pure black, no gradients, no glows.
+   - Terracotta #E35336 is NOT readable behind normal-size text. Use it for
+     borders, outlines, selected states, focus rings, and as a fill only
+     behind large bold text. Normal buttons use --accent-strong.
+   - Sandy #F4A460 is never text on beige: it is a fill (with --detail-ink
+     text) or a decorative mark.
+   - Danger red = inline form errors only, always with an icon + message.
+   Everything snaps to an 8px unit. Pixel fonts only at whole multiples
+   of their native grid: Geist Pixel = 14px, Departure Mono = 11px.
+   Contrast is enforced by scripts/check-contrast.mjs (runs in npm run build).
+   ────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: 'Geist Pixel Square';
+  src: url('/fonts/GeistPixel-Square.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Pixel Grid';
+  src: url('/fonts/GeistPixel-Grid.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('/fonts/DepartureMono-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-html {
-  background: var(--ink);
+:root {
+  /* Paper */
+  --bg:            #F5F5DC; /* soft beige: page background */
+  --panel:         #F5EBCD; /* derived: beige + 12% sandy, for tiles, cards, form fields */
+  --line:          #E0CCB0; /* derived: beige + 25% sienna, borders, hairlines, grid lines */
+  --text:          #3A2219; /* derived: deep sienna-brown, primary body text */
+  --text-dim:      #A0522D; /* sienna: secondary text, metadata, small headings */
+  --accent:        #E35336; /* terracotta: selected borders, active nav, ▶, focus ring, non-text UI */
+  --accent-strong: #B8402A; /* derived: FILL for buttons with normal-size text; body-link text */
+  --accent-hover:  #9E3523; /* derived: hover/pressed */
+  --accent-ink:    #F5F5DC; /* text on --accent-strong / --accent-hover */
+  --detail:        #F4A460; /* sandy: status pills, XP bar, ticker separators, decorative marks */
+  --detail-ink:    #3A2219; /* text ON sandy fills */
+  --detail-text:   #A0522D; /* a detail that must be TEXT on paper is sienna */
+  --danger:        #8E1B1B; /* derived deep red: form errors ONLY (with an icon + message) */
+  --focus:         #E35336;
+  --shadow:        var(--line); /* hard pixel offset shadows: --line on paper */
+  --scrim:         rgb(58 34 25 / 0.6); /* brown veil behind overlays */
+
+  --u: 8px;
+  --gutter: 16px;
+  --font-body: 'Geist Sans', system-ui, sans-serif;
+  --font-ui: 'Departure Mono', ui-monospace, monospace;
+  --font-px: 'Geist Pixel Square', 'Departure Mono', monospace;
+  --font-px-grid: 'Geist Pixel Grid', 'Geist Pixel Square', monospace;
+
+  /* Type scale: five steps. Pixel fonts at whole multiples (Geist Pixel 14px, Departure 11px). */
+  --fs-1: 11px;
+  --fs-2: 18px;
+  --fs-3: 22px;
+  --fs-4: 28px;
+  --fs-5: 42px; /* Geist Pixel x3: hero tagline, big numbers */
+
+  --cell: 16px;
+  --nav-h: 72px;
+  color-scheme: light;
+}
+
+/* Dark "game screen": the current drop and booking section, night mode, and the nav over them */
+.screen,
+html[data-theme='night'],
+.hud.on-screen {
+  --bg:            #2A1A14; /* derived: darkest sienna */
+  --panel:         #3A2219;
+  --line:          #4E2F22;
+  --text:          #F5F5DC; /* beige */
+  --text-dim:      #E0CCB0;
+  --accent:        #F4A460; /* sandy becomes the action color on dark ("coin gold") */
+  --accent-strong: #F4A460;
+  --accent-hover:  #F7B87F;
+  --accent-ink:    #2A1A14; /* dark text on sandy buttons */
+  --detail:        #E35336; /* terracotta for details on dark */
+  --detail-ink:    #1F120D; /* dark text on terracotta pills (beige only reached 3.4:1) */
+  --detail-text:   #F4A460;
+  --danger:        #F08A78;
+  --focus:         #F4A460;
+  --shadow:        var(--panel); /* inside the screen */
   color-scheme: dark;
-  scroll-behavior: auto;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 24px; --cell: 32px; }
+}
+@media (min-width: 1200px) {
+  :root { --gutter: 32px; --cell: 48px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--bg) url('/paper.png');
+  background-size: 128px 128px;
+  color: var(--text);
   font-family: var(--font-body);
+  font-size: var(--fs-2);
+  line-height: 1.5;
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* Pixel type: crisp edges, no smoothing. Body copy never uses these. */
+.px, .mono, h1, h2, .tile-no {
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeSpeed;
+}
+.px { font-family: var(--font-px); font-weight: 400; }
+.mono {
+  font-family: var(--font-ui);
   font-size: var(--fs-1);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  font-weight: 300;
-  color: var(--paper);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  margin: 0;
-  text-wrap: balance;
-}
-
-em {
-  font-style: italic;
-  color: var(--violet-display);
-}
-
-p {
-  margin: 0;
-}
-
-a {
-  color: inherit;
-}
-
-img {
-  max-width: 100%;
-  display: block;
-  border-radius: var(--radius);
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-}
-
-/* Utility: mono metadata label — the "precision/register" typographic
-   signature that recurs across every section (serials, counters, tags). */
-.data {
-  font-family: var(--font-data);
-  font-size: var(--fs-00);
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--dust);
-}
-
-.data strong {
-  color: var(--paper);
-  font-weight: 500;
-}
-
-/* Section eyebrows are real <h2>s for the document outline; undo the global
-   heading weight/leading so they look exactly like the <p> they replaced. */
-h2.eyebrow {
-  font-weight: inherit;
-  line-height: inherit;
-  text-wrap: wrap;
-}
-
-.eyebrow {
-  font-family: var(--font-data);
-  font-size: var(--fs-00);
-  letter-spacing: 0.14em;
+  line-height: 16px;
+  letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--dust);
+  font-weight: 400;
+}
+.dim { color: var(--text-dim); }
+.tag { color: var(--detail-text); }
+
+/* Links inside body copy: green AND underlined, so color is never the only signal. */
+p a:not(.btn), .copy-link { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+p a:not(.btn):hover { color: var(--accent-hover); }
+
+::selection { background: var(--accent-strong); color: var(--accent-ink); }
+html { scrollbar-color: var(--line) var(--bg); }
+
+h1, h2 { font-family: var(--font-px); font-weight: 400; line-height: 1.15; }
+h2 { font-size: var(--fs-4); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+/* Focus: hard, square, always visible. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
-/* The literal "every square" motif — a faint, precise grid used sparingly as
-   a structural backdrop (hero, placeholder panels), never as general texture. */
-.grid-texture {
-  background-image:
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size: var(--grid-unit) var(--grid-unit);
+/* Layout ─────────────────────────────────────────────── */
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
-/* Scroll-reveal: elements fade/rise in once, the moment they cross into
-   view — see the observer script in BaseLayout.astro. Every section on
-   every page opts in via data-reveal so entrances feel considered rather
-   than everything just appearing on load. Deliberately quiet (short
-   distance, --dur-reveal not --dur-slow) — see REDESIGN-PLAN.md §6. */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity var(--dur-reveal) var(--ease-precise),
-    transform var(--dur-reveal) var(--ease-precise);
+.section {
+  border-top: 1px solid var(--line);
+  padding-block: 64px;
+}
+@media (min-width: 768px) { .section { padding-block: 96px; } }
+@media (min-width: 1200px) { .section { padding-block: 128px; } }
+
+.section-head {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.section-head .mono { color: var(--text-dim); }
+@media (min-width: 768px) {
+  .section-head { grid-template-columns: 1fr auto; align-items: end; margin-bottom: 56px; }
+}
+@media (min-width: 1200px) { h2 { font-size: 42px; } }
+
+/* Buttons ────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 2px solid var(--text);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-3);
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  -webkit-font-smoothing: none;
+  text-rendering: optimizeSpeed;
+  border-radius: 0;
+}
+.btn:hover { background: var(--text); color: var(--bg); }
+/* Primary action: terracotta fill (--accent-strong). Actions only. */
+.btn-accent {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+.btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-ink); transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
+.btn-accent:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow); }
+.btn[disabled] { opacity: 0.55; cursor: progress; }
+.btn:active { transform: translate(2px, 2px); }
+
+/* Pixel cursor (desktop with a real pointer only). Original art, 2x. Data-URI hexes mirror --bg / --text (CSS vars can't reach into them). */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%23F5F5DC' d='M0 0h6v2h2v2h2v2h2v2h2v2h2v4h-6v2h-2v-2h-2v-2h-2v-2h-2v-2h-2z'/%3E%3Cpath fill='%233A2219' d='M2 2h2v2h2v2h2v2h2v2h-4v2h-2v-2h-2z'/%3E%3C/svg%3E") 0 0, auto;
+  }
+  a, button, [role='button'], summary, label[for], select {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%23F5F5DC' d='M0 0h6v2h2v2h2v2h2v2h2v2h2v4h-6v2h-2v-2h-2v-2h-2v-2h-2v-2h-2z'/%3E%3Cpath fill='%233A2219' d='M2 2h2v2h2v2h2v2h2v2h-4v2h-2v-2h-2z'/%3E%3C/svg%3E") 0 0, pointer;
+  }
+  /* "Select" frame cursor over flash tiles and portfolio. */
+  .is-select, .is-select * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%233A2219' d='M2 2h8v2h-6v6h-2zM22 2h8v8h-2v-6h-6zM2 22h2v6h6v2h-8zM28 22h2v8h-8v-2h6z'/%3E%3C/svg%3E") 16 16, pointer;
+  }
+  input, textarea { cursor: text; }
 }
 
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
+/* Pixel trail behind the cursor (JS, desktop only). */
+.trail { position: fixed; left: 0; top: 0; width: 8px; height: 8px; background: var(--line); pointer-events: none; z-index: 60; opacity: 0; will-change: transform, opacity; }
+
+/* Motion ─────────────────────────────────────────────── */
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes pop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes snap {
+  0% { inset: 24px; opacity: 0; }
+  34% { inset: 16px; opacity: 1; }
+  67% { inset: 8px; }
+  100% { inset: 0; }
 }
 
-/* Letter-by-letter text built by src/scripts/motion.ts. */
-.split-word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.split-char {
-  display: inline-block;
-  will-change: transform, opacity;
-}
-
-/* The hero title stays hidden until motion.ts has split it and set each
-   letter's start position, so it never flashes whole first. The delayed
-   animation is a safety net: if the script never runs, the title still
-   appears after 2.5s. */
-.motion [data-split='hero'] {
-  opacity: 0;
-  animation: split-fallback 0s 2.5s forwards;
-}
-
-@keyframes split-fallback {
-  to {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
   }
 }
 
-/* Animated underline — a hairline that grows on hover/focus rather than a
-   static border, used for every text link in the system (nav, footer,
-   CTAs, ledger actions) so the whole site shares one hover language. */
-.underline {
-  position: relative;
-  text-decoration: none;
-}
-
-.underline::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: -2px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-base) var(--ease-precise);
-}
-
-.underline:hover::after,
-.underline:focus-visible::after {
-  transform: scaleX(1);
-}
-
-:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 3px;
-}
-
-::selection {
-  background: var(--violet);
-  color: var(--paper);
-}
-
-hr {
-  border: none;
-  border-block-start: var(--border-hairline);
-  margin: 0;
-}
-
-/* Sitewide film-grain — tactility to match an ink/paper subject, and an
-   on-trend texture pass that costs nothing (SVG noise, no image asset).
-   Fixed + pointer-events:none so it never affects layout, scrolling or
-   hit-testing; kept well under the cursor (z-index 9999 in pixel-art.css)
-   and the preloader (100), but above the nav/WhatsApp button (30/50) so
-   the texture reads across the whole viewport, not just the page body. */
-body::after {
-  content: '';
+/* Toast (easter egg + sound state) */
+.toast {
   position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.035;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  left: 50%;
+  bottom: 24px;
+  translate: -50% 0;
+  z-index: 50;
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 16px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-1);
+  line-height: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 2px solid var(--bg);
+  outline: 2px solid var(--text);
 }
+
+
+/* Page transition: pixel wipe (grid of squares: --panel on paper, --line in the screen). Cells are created by JS. */
+.wipe { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: grid; }
+.wipe i { background: var(--panel); opacity: 0; }
+html[data-theme='night'] .wipe i { background: var(--line); }
+
+/* Night-mode paper grain stays off on the dark palette. */
+html[data-theme='night'] body { background-image: none; }
+
+/* Portfolio pixel-dissolve cover (cells created by JS) */
+.px-cover { position: absolute; inset: 0; display: grid; z-index: 2; pointer-events: none; }
+.px-cover i { background: var(--panel); }
+.screen .px-cover i, html[data-theme='night'] .px-cover i { background: var(--line); }

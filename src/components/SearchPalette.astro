@@ -1,0 +1,86 @@
+---
+import { getCatalog } from '../lib/catalog';
+const { flash, work, current } = await getCatalog();
+// Top categories across flash + work, most used first.
+const counts = new Map<string, number>();
+for (const i of [...flash, ...work]) if (i.category) counts.set(i.category, (counts.get(i.category) ?? 0) + 1);
+const cats = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
+const q = (obj: Record<string, string>) => '?' + new URLSearchParams(obj).toString();
+---
+<div class="pal" id="palette" role="dialog" aria-modal="true" aria-label="Search flash and tattoo work" hidden data-pal data-cats={JSON.stringify(cats)}>
+  <div class="pal-backdrop" data-pal-close></div>
+  <div class="pal-panel">
+    <div class="pal-head">
+      <i class="arr" aria-hidden="true"></i>
+      <input id="pal-input" class="pal-input" type="text" role="combobox" aria-expanded="false" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search" dir="auto" placeholder="Search flash, work, or a number like 07" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+      <button class="pal-esc mono" type="button" data-pal-close aria-label="Close search">Esc</button>
+    </div>
+
+    <div class="pal-body" data-pal-body>
+      <div data-quick>
+        <p class="mono dim">Quick picks</p>
+        <div class="chips">
+          {current && <a class="chip" href={`/flash/${q({ drop: current.id })}`}>Current drop</a>}
+          <a class="chip" href={`/flash/${q({ status: 'available' })}`}>Available now</a>
+          <a class="chip" href={`/work/${q({ stage: 'healed' })}`}>Healed work</a>
+          {cats.map((c) => <a class="chip" href={`/flash/${q({ cat: c })}`}>{c}</a>)}
+        </div>
+        <div data-recent hidden>
+          <p class="mono dim recent-h"><span>Recent</span><button type="button" class="clear mono" data-clear>Clear</button></p>
+          <div class="chips" data-recent-list></div>
+        </div>
+      </div>
+
+      <div data-results hidden>
+        <ul id="pal-list" class="list" role="listbox" aria-label="Results" data-list></ul>
+      </div>
+
+      <div data-empty hidden class="empty">
+        <p class="px empty-t">Nothing like that yet.</p>
+        <p class="dim">Try a category, a color, or a number.</p>
+        <div class="chips" data-empty-chips></div>
+        <a class="btn" data-custom href="#" target="_blank" rel="noopener">Want something custom? Message me</a>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-pal-live></p>
+  </div>
+</div>
+
+<style is:global>
+  .pal { position: fixed; inset: 0; z-index: 95; display: grid; align-items: start; justify-items: center; padding: 12vh 16px 16px; }
+  .pal[hidden] { display: none; }
+  .pal-backdrop { position: absolute; inset: 0; background: var(--scrim); animation: dim 0.24s steps(3) both; }
+  .pal-panel { position: relative; width: min(640px, 100%); max-height: 76vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); border: 2px solid var(--text); box-shadow: 8px 8px 0 var(--text); }
+  .pal-head { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); height: 64px; }
+  .pal .arr { width: 12px; height: 12px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); flex: none; animation: blink 0.8s steps(1) infinite; }
+  .pal-input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; color: var(--text); font-size: 18px; outline: none; }
+  .pal-input::placeholder { color: var(--text-dim); }
+  .pal-esc { background: none; border: 1px solid var(--line); color: var(--text-dim); padding: 4px 8px; min-height: 32px; }
+  .pal-body { overflow-y: auto; padding: 16px; display: grid; gap: 16px; }
+  .pal .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pal .chip { font-family: var(--font-ui); font-size: var(--fs-1); text-transform: uppercase; letter-spacing: 1px; line-height: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 8px 12px; min-height: 40px; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
+  .pal .chip:hover, .pal .chip:focus-visible { border-color: var(--text); }
+  .pal .recent-h { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .pal .clear { background: none; border: 0; color: var(--text-dim); text-decoration: underline; min-height: 32px; }
+  .pal .group { margin: 0; }
+  .pal .group > .mono { margin: 8px 0 4px; display: block; }
+  .pal .opt { display: grid; grid-template-columns: 16px 56px 1fr auto; align-items: center; gap: 12px; padding: 8px; text-decoration: none; border: 1px solid transparent; min-height: 64px; }
+  .pal .opt .sel { width: 8px; height: 8px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); visibility: hidden; }
+  .pal .opt[aria-selected='true'] { background: var(--panel); border-color: var(--line); }
+  .pal .opt[aria-selected='true'] .sel { visibility: visible; animation: blink 0.8s steps(1) infinite; }
+  .pal .thumb { width: 56px; height: 56px; object-fit: cover; background: var(--panel); }
+  .pal .thumb.px { object-fit: contain; image-rendering: pixelated; padding: 4px; }
+  .pal .t { display: block; }
+  .pal .t mark { background: var(--text); color: var(--bg); }
+  .pal .meta { display: block; color: var(--text-dim); font-family: var(--font-ui); font-size: var(--fs-1); text-transform: uppercase; letter-spacing: 1px; line-height: 16px; }
+  .pal .badge { font-family: var(--font-ui); font-size: var(--fs-1); text-transform: uppercase; letter-spacing: 1px; border: 1px solid var(--line); padding: 2px 8px; line-height: 16px; }
+  .pal .badge.hot { border-color: var(--detail-text); color: var(--detail-text); }
+  .pal .empty { display: grid; gap: 12px; justify-items: start; }
+  .pal .empty-t { font-size: var(--fs-4); }
+  @media (max-width: 767px) {
+    .pal { padding: 0; align-items: stretch; }
+    .pal-panel { width: 100%; max-height: none; height: 100%; border: 0; box-shadow: none; }
+    .pal-body { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pal-backdrop, .pal .arr, .pal .opt[aria-selected='true'] .sel { animation: none; } }
+</style>

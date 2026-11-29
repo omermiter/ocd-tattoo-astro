@@ -1,0 +1,104 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { settings } from './settings';
+
+export type Flash = CollectionEntry<'flash'>;
+export type Drop = CollectionEntry<'drops'>;
+export type Work = CollectionEntry<'works'>;
+
+const fmtIls = (n: number) => `₪${n.toLocaleString('en-US')}`;
+export const priceLabel = (f: Flash) => fmtIls(f.data.price_ils);
+export const noLabel = (f: Flash) => `No. ${String(f.data.number).padStart(2, '0')}`;
+export const sizeLabel = (f: Flash) => `${f.data.size_cm} cm`;
+
+const byOrder = (a: Flash, b: Flash) =>
+  (a.data.order ?? a.data.number) - (b.data.order ?? b.data.number) || a.data.number - b.data.number;
+
+/** Whole days from `now` to `date` (never negative). */
+export function daysUntil(date: Date | undefined, now = new Date()): number | null {
+  if (!date) return null;
+  const end = new Date(date); end.setHours(0, 0, 0, 0);
+  const start = new Date(now); start.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((end.getTime() - start.getTime()) / 86_400_000));
+}
+
+export async function getSiteContent() {
+  const [drops, flash, works, reviews] = await Promise.all([
+    getCollection('drops'),
+    getCollection('flash'),
+    getCollection('works'),
+    getCollection('reviews'),
+  ]);
+
+  // Exactly one current drop, unless there are no drops at all (designed empty state).
+  const current = drops.filter((d) => d.data.is_current);
+  if (drops.length > 0 && current.length !== 1) {
+    throw new Error(
+      current.length === 0
+        ? `No drop is marked current. In Pages CMS → Drops, switch "Current drop" ON for exactly one drop (found ${drops.length} drops, 0 current).`
+        : `${current.length} drops are marked current (${current.map((d) => d.data.name).join(', ')}). Only one drop can be current. Switch "Current drop" OFF on the others.`,
+    );
+  }
+  const drop = current[0] ?? null;
+
+  const designs = drop ? flash.filter((f) => f.data.drop.id === drop.id).sort(byOrder) : [];
+  const left = designs.filter((d) => d.data.status === 'available').length;
+
+  // Hero tiles: featured designs of the current drop (3–6). Fall back to the first available ones.
+  let heroFlash = designs.filter((d) => d.data.featured);
+  if (heroFlash.length < 3) {
+    heroFlash = [...heroFlash, ...designs.filter((d) => !d.data.featured && d.data.status !== 'cleared')].slice(0, 3);
+  }
+  heroFlash = heroFlash.slice(0, 6);
+
+  // Earlier drops' cleared designs prove scarcity.
+  const retired = flash
+    .filter((f) => f.data.status === 'cleared' && (!drop || f.data.drop.id !== drop.id))
+    .sort((a, b) => (b.data.cleared_date?.getTime() ?? 0) - (a.data.cleared_date?.getTime() ?? 0) || b.data.number - a.data.number);
+
+  // Portfolio: works (healed first, then newest), plus cleared designs that have a photo but no work entry yet.
+  const linked = new Set(works.map((w) => w.data.flash?.id).filter(Boolean));
+  const flashById = new Map(flash.map((f) => [f.id, f]));
+  const portfolio = [
+    ...works.map((w) => ({
+      key: w.id,
+      title: w.data.title,
+      images: w.data.images,
+      alt: w.data.alt,
+      stage: w.data.stage,
+      date: w.data.date,
+      placement: w.data.placement,
+      size_cm: w.data.size_cm,
+      featured: w.data.featured,
+      flash: w.data.flash ? flashById.get(w.data.flash.id) : undefined,
+    })),
+    ...flash
+      .filter((f) => f.data.cleared_photo && !linked.has(f.id) && f.data.status === 'cleared')
+      .map((f) => ({
+        key: `flash-${f.id}`,
+        title: `${f.data.title} (${noLabel(f)})`,
+        images: [f.data.cleared_photo!],
+        alt: `Tattoo of ${f.data.title}, flash ${noLabel(f)}`,
+        stage: 'fresh' as const,
+        date: f.data.cleared_date ?? new Date(0),
+        placement: undefined as string | undefined,
+        size_cm: f.data.size_cm,
+        featured: false,
+        flash: f,
+      })),
+  ].sort((a, b) => Number(b.stage === 'healed') - Number(a.stage === 'healed') || b.date.getTime() - a.date.getTime());
+
+  return {
+    settings,
+    drop,
+    designs,
+    left,
+    total: designs.length,
+    nextDropDate: drop?.data.next_drop_date,
+    days: daysUntil(drop?.data.next_drop_date),
+    heroFlash,
+    retired,
+    portfolio,
+    reviews: reviews.filter((r) => !r.data.sample).sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0)),
+  };
+}
+export type SiteContent = Awaited<ReturnType<typeof getSiteContent>>;

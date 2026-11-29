@@ -1,0 +1,36 @@
+---
+import '../../styles/browse.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Chrome from '../../components/Chrome.astro';
+import BrowseShell from '../../components/BrowseShell.astro';
+import FlashTile from '../../components/FlashTile.astro';
+import SiteFoot from '../../components/SiteFoot.astro';
+import { getCatalog } from '../../lib/catalog';
+import { flashGroups, FLASH_SORTS } from '../../lib/facets';
+
+const { flash } = await getCatalog();
+// Default order (also what no-JS visitors and crawlers see): current drop on top, available first; then newer drops.
+const rank = (s: string) => ({ available: 0, reserved: 1, cleared: 2 })[s as 'available'] ?? 3;
+const items = [...flash].sort((a, b) =>
+  Number(b.drop.current) - Number(a.drop.current) ||
+  b.drop.start.getTime() - a.drop.start.getTime() ||
+  (a.drop.current ? rank(a.status) - rank(b.status) : 0) ||
+  a.number - b.number);
+---
+<BaseLayout
+  title="Flash archive | OCD Tattoo"
+  description="Every original pixel flash design from every drop. Each is tattooed once, then retired. Filter by status, category, color, size and price."
+>
+  <Chrome current="flash" />
+  <main id="main">
+    <BrowseShell kind="flash" title="Flash archive" intro="Every design from every drop. Each one is tattooed once, so the cleared ones stay up as proof." total={items.length} groups={flashGroups(items)} sorts={FLASH_SORTS} home="/#drop">
+      <ul class="grid" data-grid>
+        {items.map((f, i) => <FlashTile f={f} lazy={i > 7} />)}
+      </ul>
+    </BrowseShell>
+    <SiteFoot />
+  </main>
+</BaseLayout>
+<script>
+  import '../../scripts/browse';
+</script>

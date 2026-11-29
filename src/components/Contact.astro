@@ -1,0 +1,102 @@
+---
+import SiteFoot from './SiteFoot.astro';
+import { whatsappLink, INSTAGRAM_URL, INSTAGRAM_HANDLE, STUDIO_NAME, ADDRESS, MAPS_URL } from '../lib/contact';
+---
+<section class="section" id="continue" aria-labelledby="cont-h">
+  <div class="wrap cont">
+    <div>
+      <h2 id="cont-h" data-split>Continue?</h2>
+      <ul class="menu">
+        <li><a href={whatsappLink()} target="_blank" rel="noopener"><i aria-hidden="true"></i>WhatsApp</a></li>
+        <li><a href={INSTAGRAM_URL} target="_blank" rel="noopener"><i aria-hidden="true"></i>Instagram {INSTAGRAM_HANDLE}</a></li>
+        <li><a href={MAPS_URL} target="_blank" rel="noopener"><i aria-hidden="true"></i>{STUDIO_NAME}, Kfar Saba</a></li>
+      </ul>
+      <p class="mono dim addr">{ADDRESS}</p>
+    </div>
+
+    <div class="gen">
+      <p class="mono dim">Not about a drop design? Send a message.</p>
+      <form id="contact-form" novalidate>
+        <div class="field"><label class="mono" for="c-name">Name</label>
+          <input id="c-name" name="name" autocomplete="name" required aria-describedby="ce-name" />
+          <p class="err mono" id="ce-name" data-err="name" role="alert"></p></div>
+        <div class="field"><label class="mono" for="c-email">Email</label>
+          <input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="ce-email" />
+          <p class="err mono" id="ce-email" data-err="email" role="alert"></p></div>
+        <div class="field"><label class="mono" for="c-msg">Message</label>
+          <textarea id="c-msg" name="message" rows="4" required aria-describedby="ce-msg"></textarea>
+          <p class="err mono" id="ce-msg" data-err="message" role="alert"></p></div>
+        <button class="btn" type="submit" id="c-submit">Send</button>
+      </form>
+      <p class="status" id="c-status" role="status" hidden></p>
+      <a class="btn" id="c-wa" href="#" target="_blank" rel="noopener" hidden>Send on WhatsApp instead</a>
+    </div>
+  </div>
+  <SiteFoot />
+</section>
+
+<style>
+  .cont { display: grid; gap: 56px; }
+  .menu { margin-top: 32px; display: grid; }
+  .menu a {
+    display: flex; align-items: center; gap: 16px; min-height: 64px; padding-inline: 8px;
+    border-top: 1px solid var(--line); text-decoration: none;
+    font-family: var(--font-ui); font-size: var(--fs-3); text-transform: uppercase;
+    -webkit-font-smoothing: none;
+  }
+  .menu li:last-child a { border-bottom: 1px solid var(--line); }
+  .menu i { width: 8px; height: 8px; background: var(--text); clip-path: polygon(0 0, 100% 50%, 0 100%); visibility: hidden; flex: none; }
+  .menu a:hover, .menu a:focus-visible { background: var(--panel); outline-offset: -2px; }
+  .menu a:hover i, .menu a:focus-visible i { visibility: visible; animation: blink 0.8s steps(1) infinite; }
+  .addr { margin-top: 16px; }
+  .gen { display: grid; gap: 16px; align-content: start; }
+  form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 8px; }
+  input, textarea { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 0; padding: 12px; min-height: 48px; font-size: 16px; }
+  input:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-color: var(--focus); }
+  input[aria-invalid], textarea[aria-invalid] { border-style: dashed; border-color: var(--danger); }
+  .err { color: var(--danger); text-transform: none; letter-spacing: 0; }
+  .err:not(:empty)::before { content: '! '; }
+  .status { border: 1px solid var(--text); padding: 16px; background: var(--panel); }
+  #c-submit { justify-self: start; }
+  @media (min-width: 1024px) { .cont { grid-template-columns: 1fr 1fr; gap: 96px; } }
+</style>
+
+<script>
+  import { attachValidation, required, pattern, sendToWorker, EMAIL_RE } from '../lib/form';
+  import { whatsappLink } from '../lib/contact';
+  import { onPage } from '../scripts/lifecycle';
+
+  onPage(() => {
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    if (!form) return;
+    const status = document.getElementById('c-status')!;
+    const wa = document.getElementById('c-wa') as HTMLAnchorElement;
+    const btn = document.getElementById('c-submit') as HTMLButtonElement;
+    const validate = attachValidation(form, {
+      name: [required('Enter your name.')],
+      email: [required('Enter your email.'), pattern(EMAIL_RE, 'That email looks off.')],
+      message: [required('Write a message.')],
+    });
+    const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+    const submit = async (e: Event) => {
+      e.preventDefault();
+      if (!validate()) return;
+      btn.disabled = true;
+      status.hidden = true; wa.hidden = true;
+      const ok = await sendToWorker({ name: v('name'), email: v('email'), message: v('message') });
+      btn.disabled = false;
+      status.hidden = false;
+      if (ok) {
+        status.textContent = 'Sent. Omer reads every message himself.';
+        form.reset();
+      } else {
+        status.textContent = "Couldn't reach the server. Your message is still in the form. Send it on WhatsApp instead.";
+        wa.href = whatsappLink(`Hi Omer, it's ${v('name')} (${v('email')}).\n\n${v('message')}`);
+        wa.hidden = false;
+      }
+    };
+    form.addEventListener('submit', submit);
+    return () => form.removeEventListener('submit', submit);
+  });
+</script>
