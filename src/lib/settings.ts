@@ -19,6 +19,19 @@ const schema = z.object({
   booking_open: z.boolean(),
   hero_video: z.boolean().default(true),
   hero_video_caption: z.string().default(''),
+  // Legal details: fill the Terms and Privacy Policy. The production build fails while a required one is empty.
+  contact_email: z.string().default(''),
+  legal_name: z.string().default(''),
+  legal_name_he: z.string().default(''),
+  business_number: z.string().default(''),
+  payment_provider: z.string().default(''),
+  jurisdiction_district_en: z.string().default(''),
+  jurisdiction_district_he: z.string().default(''),
+  analytics_tool: z.string().default(''),
+  reschedule_window_days: z.number().int().positive().default(60),
+  contact_retention_months: z.number().int().positive().default(12),
+  records_retention_years: z.number().int().positive().default(3),
+  meta_pixel_id: z.string().regex(/^\d{8,20}$|^$/, 'meta_pixel_id must be digits only (or empty)').default(''),
 });
 
 // Fails the build with a readable message if a CMS edit breaks the settings.

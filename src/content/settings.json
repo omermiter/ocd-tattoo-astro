@@ -15,5 +15,17 @@
   "seo_title_he": "OCD Tattoo | קעקועי פיקסל ארט בכפר סבא",
   "seo_description_he": "קעקועי פיקסל ארט צבעוניים בכפר סבא והשרון. פלאש מקורי, כל עיצוב מקועקע פעם אחת ואז יוצא מהמשחק. המחירים גלויים.",
   "hero_video_caption_he": "",
-  "address_he": "רחוב ויצמן 42, כפר סבא"
+  "address_he": "רחוב ויצמן 42, כפר סבא",
+  "contact_email": "omer3107@gmail.com",
+  "legal_name": "Omer Mitran",
+  "legal_name_he": "עומר מיטרן",
+  "business_number": "323915231",
+  "payment_provider": "Cardcom",
+  "jurisdiction_district_en": "the Central District and the Tel Aviv District",
+  "jurisdiction_district_he": "מחוז מרכז ובמחוז תל אביב",
+  "analytics_tool": "Google Analytics, Cloudflare Web Analytics",
+  "reschedule_window_days": 60,
+  "contact_retention_months": 12,
+  "records_retention_years": 3,
+  "meta_pixel_id": ""
 }

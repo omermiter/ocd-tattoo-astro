@@ -1,6 +1,6 @@
 ---
 import { useI18n, stripLocale, lp } from '../i18n';
-const { t, locale } = useI18n(Astro);
+const { t, l, locale } = useI18n(Astro);
 const curPath = stripLocale(Astro.url.pathname);
 const switcher = [
   { code: 'en' as const, label: t('lang.en'), href: lp('en', curPath), name: 'English' },
@@ -19,10 +19,19 @@ const switcher = [
     </span>
   </span>
   <span>{t('foot.tagline')}</span>
+  <nav class="legal mono" aria-label={t('foot.legal.aria')}>
+    <a href={l('/terms/')}>{t('foot.terms')}</a>
+    <a href={l('/privacy/')}>{t('foot.privacy')}</a>
+    <button type="button" class="linkbtn mono" data-consent-open>{t('foot.cookies')}</button>
+    <a href={l('/accessibility/')}>{t('foot.access')}</a>
+  </nav>
 </div>
 <style>
   .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--line); padding-bottom: 32px; }
   .tools { display: flex; gap: 8px; }
+  .legal { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .legal a, .linkbtn { color: var(--text-dim); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 8px 0; min-height: 40px; display: inline-flex; align-items: center; }
+  .legal a:hover, .linkbtn:hover { color: var(--text); }
   .tool { background: none; border: 1px solid var(--line); padding: 6px 12px; min-height: 40px; color: var(--text-dim); }
   .tool:hover { color: var(--text); border-color: var(--text); }
   .tool[aria-pressed='true'] { color: var(--text); border-color: var(--accent); background: var(--panel); }

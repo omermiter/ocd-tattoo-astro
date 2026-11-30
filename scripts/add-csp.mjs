@@ -27,15 +27,18 @@ for (const f of files) {
 const worker = readFileSync('src/lib/contact.ts', 'utf8').match(/CONTACT_ENDPOINT\s*=\s*'([^']+)'/)?.[1];
 if (!worker) { console.error('CSP: could not find CONTACT_ENDPOINT in src/lib/contact.ts'); process.exit(1); }
 
+// Meta Pixel domains are allowed only when a Pixel ID is set in the settings; the pixel itself only loads after consent.
+const settings = JSON.parse(readFileSync('src/content/settings.json', 'utf8'));
+const META = settings.meta_pixel_id ? ['https://connect.facebook.net', 'https://www.facebook.com'] : [];
 const GA = ['https://www.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.g.doubleclick.net'];
 const policy = [
   `default-src 'self'`,
-  `script-src 'self' ${[...hashes].map((h) => `'sha256-${h}'`).join(' ')} https://www.googletagmanager.com https://static.cloudflareinsights.com`,
+  `script-src 'self' ${[...hashes].map((h) => `'sha256-${h}'`).join(' ')} https://www.googletagmanager.com https://static.cloudflareinsights.com ${META.filter((m) => m.includes('connect')).join(' ')}`.trim(),
   `style-src 'self' 'unsafe-inline'`, // Astro writes style attributes; styles cannot run code
-  `img-src 'self' data: blob: ${GA.join(' ')}`,
+  `img-src 'self' data: blob: ${[...GA, ...META].join(' ')}`,
   `font-src 'self'`,
   `media-src 'self'`,
-  `connect-src 'self' ${new URL(worker).origin} ${GA.join(' ')} https://cloudflareinsights.com`,
+  `connect-src 'self' ${new URL(worker).origin} ${GA.join(' ')} https://cloudflareinsights.com ${META.join(' ')}`.trim(),
   `object-src 'none'`,
   `frame-src 'none'`,
   `base-uri 'self'`,

@@ -9,7 +9,7 @@ export const required = (msg: string): Rule => (v) => (v.trim() ? null : msg);
 export const pattern = (re: RegExp, msg: string): Rule => (v) => (!v.trim() || re.test(v.trim()) ? null : msg);
 
 /** Posts to the Cloudflare Worker (→ Resend). Resolves false on ANY failure so the caller can fall back to WhatsApp. */
-export async function sendToWorker(payload: Record<string, string>, timeoutMs = 10000): Promise<boolean> {
+export async function sendToWorker(payload: Record<string, unknown>, timeoutMs = 10000): Promise<boolean> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {

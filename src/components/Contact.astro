@@ -3,7 +3,8 @@ import { useI18n } from '../i18n';
 import { settings } from '../lib/settings';
 import SiteFoot from './SiteFoot.astro';
 import { whatsappLink, INSTAGRAM_URL, INSTAGRAM_HANDLE, STUDIO_NAME, ADDRESS, MAPS_URL } from '../lib/contact';
-const { t, isHe } = useI18n(Astro);
+const { t, l, isHe } = useI18n(Astro);
+const privacyLink = `<a href="${l('/privacy/')}">${t('legal.privacy.link')}</a>`;
 const address = isHe && settings.address_he.trim() ? settings.address_he.trim() : ADDRESS;
 ---
 <section class="section" id="continue" aria-labelledby="cont-h">
@@ -32,6 +33,7 @@ const address = isHe && settings.address_he.trim() ? settings.address_he.trim() 
           <textarea id="c-msg" name="message" dir="auto" rows="4" required aria-describedby="ce-msg"></textarea>
           <p class="err mono" id="ce-msg" data-err="message" role="alert"></p></div>
         <button class="btn" type="submit" id="c-submit">{t('contact.send')}</button>
+        <p class="agree-line" set:html={t('contact.consent', { privacy: privacyLink })}></p>
       </form>
       <p class="status" id="c-status" role="status" hidden></p>
       <a class="btn" id="c-wa" href="#" target="_blank" rel="noopener" hidden>{t('contact.wa')}</a>
@@ -64,6 +66,8 @@ const address = isHe && settings.address_he.trim() ? settings.address_he.trim() 
   .err:not(:empty)::before { content: '! '; }
   .status { border: 1px solid var(--text); padding: 16px; background: var(--panel); }
   #c-submit { justify-self: start; }
+  .agree-line { font-size: 16px; color: var(--text-dim); }
+  .agree-line :global(a) { color: var(--text); text-underline-offset: 3px; }
   @media (min-width: 1024px) { .cont { grid-template-columns: 1fr 1fr; gap: 96px; } }
 </style>
 

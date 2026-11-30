@@ -1,6 +1,14 @@
 ---
 import { useI18n } from '../i18n';
+import { legalVersion } from '../lib/legal';
 const { t, l } = useI18n(Astro);
+// Links inside the consent sentences (opened in a new tab so nothing typed in the form is lost).
+const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+const termsLink = link(l('/terms/'), t('legal.terms.link'));
+const cancelLink = link(l('/terms/#s5'), t('legal.cancel.link'));
+const privacyLink = link(l('/privacy/'), t('legal.privacy.link'));
+const termsV = await legalVersion('terms');
+const privacyV = await legalVersion('privacy');
 ---
 <section class="book" id="book" hidden tabindex="-1" aria-labelledby="book-h">
   <button type="button" class="back mono" id="book-back">{t('book.back')}</button>
@@ -19,7 +27,7 @@ const { t, l } = useI18n(Astro);
       </div>
     </div>
 
-    <form id="book-form" novalidate>
+    <form id="book-form" novalidate data-terms-v={termsV} data-privacy-v={privacyV}>
         <div class="hp" aria-hidden="true"><label>{t('contact.hp')}<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
       <div class="field">
         <label class="mono" for="b-name">{t('book.name')}</label>
@@ -53,6 +61,16 @@ const { t, l } = useI18n(Astro);
         <label class="mono" for="b-notes">{t('book.notes')} <span class="dim">{t('book.optional')}</span></label>
         <textarea id="b-notes" name="notes" dir="auto" rows="3"></textarea>
       </div>
+
+      <fieldset class="agree">
+        <legend class="mono">{t('book.consent.legend')}</legend>
+        <p class="cancel-sum">{t('book.cancel.summary')}</p>
+        <label class="chk"><input type="checkbox" name="consent_age" aria-describedby="e-consent" /><span>{t('book.consent.age')}</span></label>
+        <label class="chk"><input type="checkbox" name="consent_terms" aria-describedby="e-consent" /><span set:html={t('book.consent.terms', { terms: termsLink, cancel: cancelLink })}></span></label>
+        <label class="chk"><input type="checkbox" name="consent_privacy" aria-describedby="e-consent" /><span set:html={t('book.consent.privacy', { privacy: privacyLink })}></span></label>
+        <p class="err mono" id="e-consent" data-err="consent" role="alert"></p>
+        <label class="chk chk-opt"><input type="checkbox" name="marketing" /><span>{t('book.consent.marketing')} <span class="dim mono">{t('book.optional')}</span></span></label>
+      </fieldset>
 
       <button class="btn btn-accent coin-btn" type="submit" id="book-submit">
         <i class="coin-ico" aria-hidden="true"></i><span>{t('book.coin')}</span>
@@ -106,6 +124,14 @@ const { t, l } = useI18n(Astro);
   input[aria-invalid], textarea[aria-invalid] { border-color: var(--danger); border-style: dashed; }
   .err { color: var(--danger); min-height: 0; text-transform: none; letter-spacing: 0; font-size: var(--fs-1); }
   .err:not(:empty)::before { content: '! '; }
+  .agree { border: 1px solid var(--line); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+  .agree legend { padding-inline: 8px; color: var(--text-dim); }
+  .cancel-sum { font-size: 16px; line-height: 1.5; color: var(--text); }
+  .chk { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.45; min-height: 44px; padding-block: 4px; }
+  .chk input { width: 24px; height: 24px; min-height: 0; margin: 0; flex: none; accent-color: var(--text); }
+  .chk :global(a) { color: var(--text); text-underline-offset: 3px; }
+  .chk-opt { border-top: 1px solid var(--line); padding-top: 12px; }
+  .agree .err { margin: 0; }
   .coin-btn { justify-content: center; margin-top: 8px; width: 100%; }
   .coin-ico { width: 16px; height: 16px; background: var(--accent-ink); clip-path: polygon(25% 0, 75% 0, 75% 12.5%, 100% 12.5%, 100% 87.5%, 75% 87.5%, 75% 100%, 25% 100%, 25% 87.5%, 0 87.5%, 0 12.5%, 25% 12.5%); }
   .help { color: var(--text-dim); font-size: 16px; }
@@ -157,6 +183,17 @@ const { t, l } = useI18n(Astro);
       dates: [required(ct('c.v.dates'))],
     });
     const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+    // The three confirmations are required and start unticked. The optional WhatsApp box is never required or pre-ticked.
+    const box = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const consentErr = document.getElementById('e-consent')!;
+    const required3 = ['consent_age', 'consent_terms', 'consent_privacy'];
+    const checkConsent = () => {
+      const missing = required3.find((n) => !box(n).checked);
+      consentErr.textContent = missing ? ct('c.v.consent') : '';
+      required3.forEach((n) => (box(n).checked ? box(n).removeAttribute('aria-invalid') : box(n).setAttribute('aria-invalid', 'true')));
+      return missing;
+    };
+    required3.forEach((n) => on(box(n), 'change', () => { if (consentErr.textContent) checkConsent(); }));
 
     function message() {
       const p = pick!;
@@ -238,7 +275,11 @@ const { t, l } = useI18n(Astro);
 
     on(form, 'submit', async (e: Event) => {
       e.preventDefault();
-      if (!pick || !validate()) return;
+      if (!pick) return;
+      const fieldsOk = validate();
+      const missing = checkConsent();
+      if (!fieldsOk) return;
+      if (missing) { box(missing).focus(); return; }
       submit.disabled = true;
       fallback.hidden = true;
       const [ok] = await Promise.all([
@@ -248,6 +289,15 @@ const { t, l } = useI18n(Astro);
           message: message(),
           subject: `Insert coin: No. ${pick.no} ${pick.name} (${val('name')})`,
           lang: pageLang(),
+          // Record of what was confirmed, kept in the booking email (not in the browser).
+          consent: {
+            age18: box('consent_age').checked,
+            terms: box('consent_terms').checked,
+            privacy: box('consent_privacy').checked,
+            marketing_whatsapp: box('marketing').checked,
+            terms_version: form.dataset.termsV ?? '',
+            privacy_version: form.dataset.privacyV ?? '',
+          },
         }),
       ]);
       submit.disabled = false;
@@ -274,7 +324,7 @@ const { t, l } = useI18n(Astro);
         lastTile = null;
         document.querySelectorAll('[data-left]').forEach((n) => (n.textContent = String(tiles().length)));
       }
-      form.reset();
+      form.reset(); // also clears the confirmations: the next booking asks again
     });
 
     // Arriving from a detail page ("Choose this design"): open that design straight away.

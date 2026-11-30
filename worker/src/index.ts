@@ -45,6 +45,28 @@ function cleanAttachments(raw: unknown): Attachment[] | null {
   return out;
 }
 
+const VERSION_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The record of what a visitor confirmed when booking (18+, Terms and cancellation policy, Privacy Policy, optional
+ * WhatsApp marketing). Lives in the booking email, with the time the worker received it, not in the browser.
+ * A booking without these is still delivered, but the email says the confirmations are missing.
+ */
+function consentLines(raw: unknown, isBooking: boolean): string {
+  if (!isBooking) return '';
+  const c = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
+  const yes = (v: unknown) => (v === true ? 'yes' : 'NO');
+  const ver = (v: unknown) => (typeof v === 'string' && VERSION_RE.test(v) ? v : 'unknown');
+  const all = c.age18 === true && c.terms === true && c.privacy === true;
+  return [
+    `\n\nConsent recorded ${new Date().toISOString()}${all ? '' : ' (INCOMPLETE: do not treat as accepted)'}`,
+    `- 18 or older: ${yes(c.age18)}`,
+    `- Terms of Use incl. cancellation policy (version ${ver(c.terms_version)}): ${yes(c.terms)}`,
+    `- Privacy Policy (version ${ver(c.privacy_version)}): ${yes(c.privacy)}`,
+    `- Marketing on WhatsApp (optional): ${yes(c.marketing_whatsapp) === 'yes' ? 'yes' : 'no'}`,
+  ].join('\n');
+}
+
 function baseHeaders(origin: string): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin,
@@ -91,7 +113,7 @@ export default {
       if (!success) return json({ error: 'Too many requests' }, 429, { ...headers, 'Retry-After': '60' });
     }
 
-    let body: { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; subject?: unknown; attachments?: unknown; website?: unknown; lang?: unknown };
+    let body: { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; subject?: unknown; attachments?: unknown; website?: unknown; lang?: unknown; consent?: unknown };
     try {
       const text = await request.text();
       if (text.length > MAX_BODY_BYTES) return json({ error: 'Too large' }, 413, headers);
@@ -113,6 +135,7 @@ export default {
     const subject = typeof body.subject === 'string' ? body.subject.replace(/[\r\n]+/g, ' ').trim().slice(0, 120) : '';
     // The language of the page the visitor wrote from, so you know which language to reply in.
     const lang = body.lang === 'he' ? 'he' : 'en';
+    const consentNote = consentLines(body.consent, subject !== '');
     const attachments = cleanAttachments(body.attachments);
     const isBooking = subject !== '';
 
@@ -137,7 +160,7 @@ export default {
         subject: `${subject || `New commission inquiry — ${name}`}${lang === 'he' ? ' [עברית]' : ''}`,
         text: `From: ${name}${email ? ` <${email}>` : ''}${phone ? `\nPhone / WhatsApp: ${phone}` : ''}\nLanguage: ${lang === 'he' ? 'Hebrew (עברית): reply in Hebrew' : 'English'}${
           attachments.length ? `\nReference images attached: ${attachments.length}` : ''
-        }\n\n${message}`,
+        }\n\n${message}${consentNote}`,
         ...(attachments.length && { attachments }),
       }),
     });
