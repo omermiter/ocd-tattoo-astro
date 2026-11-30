@@ -39,10 +39,10 @@
     "fsevents@2.3.3": true
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@types/node": "^26.3.0",
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
     "typescript": "^5.9.3",
-    "yaml": "^2.8.0"
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "sharp": "^0.35.6"
