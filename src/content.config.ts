@@ -88,4 +88,16 @@ const reviews = defineCollection({
   }),
 });
 
-export const collections = { flash, drops, works, reviews };
+// Terms of Use, Privacy Policy and Accessibility Statement: src/content/legal/{terms,privacy,accessibility}.{en,he}.md.
+// Placeholders in bold brackets (like [FULL LEGAL NAME]) are filled from settings.json by src/lib/legal.ts.
+const legal = defineCollection({
+  loader: entries('legal'),
+  schema: z.object({
+    title: z.string(),
+    lang: z.enum(['en', 'he']),
+    updated: z.coerce.date(),
+    draft: z.boolean().default(false), // shows a "needs review" note in dev
+  }),
+});
+
+export const collections = { flash, drops, works, reviews, legal };

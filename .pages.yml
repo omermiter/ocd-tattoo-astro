@@ -504,3 +504,64 @@ content:
         type: text
         required: false
         description: "Hebrew Google search description for the home page (about 150 characters)."
+      # ── Legal details (used by the Terms of Use and Privacy Policy, both languages) ──
+      - name: legal_name
+        label: "Legal · Full legal name"
+        type: string
+        required: false
+        description: "Your full name exactly as registered as a business. The production build stops until this is filled in."
+      - name: legal_name_he
+        label: "עברית · Legal · שם מלא"
+        type: string
+        required: false
+        description: "Your full name in Hebrew, for the Hebrew Terms and Privacy Policy."
+      - name: business_number
+        label: "Legal · Business number (Osek)"
+        type: string
+        required: false
+        description: "Your עוסק מורשה / פטור number."
+      - name: contact_email
+        label: "Legal · Contact email"
+        type: string
+        required: false
+        description: "The public email for privacy and cancellation requests. It is printed on the Terms and Privacy pages."
+      - name: payment_provider
+        label: "Legal · Payment provider"
+        type: string
+        required: false
+        description: "The licensed Israeli company that charges deposits, for example Grow."
+      - name: jurisdiction_district_en
+        label: "Legal · Court district"
+        type: string
+        required: false
+        description: "For example: the Central District."
+      - name: jurisdiction_district_he
+        label: "עברית · Legal · מחוז"
+        type: string
+        required: false
+        description: "For example: מחוז מרכז."
+      - name: analytics_tool
+        label: "Legal · Analytics tools"
+        type: string
+        required: false
+        description: "Names the Privacy Policy lists next to the Meta Pixel. Leave empty if you use none; the policy text adjusts."
+      - name: reschedule_window_days
+        label: "Legal · Days allowed to reschedule"
+        type: number
+        required: false
+        description: "The new date must be within this many days (Terms, section 5). Confirm with your lawyer."
+      - name: contact_retention_months
+        label: "Legal · Months to keep enquiries"
+        type: number
+        required: false
+        description: "How long messages that did not lead to a booking are kept (Privacy Policy, section 4)."
+      - name: records_retention_years
+        label: "Legal · Years to keep tattoo records"
+        type: number
+        required: false
+        description: "How long records of completed tattoos are kept after the last appointment (Privacy Policy, section 4)."
+      - name: meta_pixel_id
+        label: "Ads · Meta Pixel ID"
+        type: string
+        required: false
+        description: "Digits only. Leave empty until you run ads. The Pixel loads only for visitors who accept the cookie banner."

@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import { useI18n, stripLocale, absoluteUrl, clientDict } from '../i18n';
+import { legalVersion } from '../lib/legal';
+import Consent from '../components/Consent.astro';
 
 interface Props {
   title: string;
@@ -10,8 +12,12 @@ interface Props {
   noindex?: boolean;
   /** Path or absolute URL of a page-specific share image (defaults to the site OG). */
   image?: string;
+  /** Calm document pages (terms, privacy): no intro animation, cursor trail or parallax. */
+  calm?: boolean;
 }
-const { title, description, structuredData, noindex, image } = Astro.props;
+const { title, description, structuredData, noindex, image, calm } = Astro.props;
+// Consent is tied to the Privacy Policy's date: when the policy changes, visitors are asked again.
+const privacyV = await legalVersion('privacy');
 const { locale, dir, isHe } = useI18n(Astro);
 const site = 'https://ocdtattoo.com';
 // The page's path without the language prefix ("/flash/07-x/"); every language version of a page is built from it.
@@ -28,7 +34,7 @@ const ldBlocks = structuredData ? (Array.isArray(structuredData) ? structuredDat
 ---
 
 <!doctype html>
-<html lang={locale} dir={dir}>
+<html lang={locale} dir={dir} data-privacy-v={privacyV} data-calm={calm ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -73,7 +79,7 @@ const ldBlocks = structuredData ? (Array.isArray(structuredData) ? structuredDat
             if (localStorage.getItem('ocd-theme') === 'night') d.setAttribute('data-theme', 'night');
             else d.removeAttribute('data-theme');
             var booted = !!localStorage.getItem('ocd-booted');
-            if (!reduced && !booted && !d.classList.contains('intro-done')) {
+            if (!reduced && !booted && !d.classList.contains('intro-done') && !d.hasAttribute('data-calm')) {
               d.classList.add('intro');
               // Failsafe: never leave content hidden if the animation code fails to load.
               setTimeout(function () { d.classList.remove('intro'); }, 4000);
@@ -85,45 +91,11 @@ const ldBlocks = structuredData ? (Array.isArray(structuredData) ? structuredDat
         document.addEventListener('astro:after-swap', apply);
       })();
     </script>
-    <link rel="preconnect" href="https://www.googletagmanager.com" />
-    <script is:inline>
-      // Analytics never competes with the page: the gtag stub queues events right away, the real scripts load after
-      // `load` + idle (or on the first touch / key / scroll), whichever comes first.
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
-      gtag('js', new Date());
-      gtag('config', 'G-L9DVDZ3Q3F');
-      document.addEventListener('click', function (e) {
-        var a = e.target instanceof Element ? e.target.closest('a') : null;
-        if (!a) return;
-        var h = a.getAttribute('href') || '';
-        if (h.indexOf('wa.me') > -1) gtag('event', 'whatsapp_click', { page_path: location.pathname });
-        else if (h.indexOf('instagram.com') > -1) gtag('event', 'instagram_click', { page_path: location.pathname });
-      });
-      (function () {
-        var loaded = false;
-        function load() {
-          if (loaded) return;
-          loaded = true;
-          ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { removeEventListener(t, load); });
-          var g = document.createElement('script');
-          g.async = true;
-          g.src = 'https://www.googletagmanager.com/gtag/js?id=G-L9DVDZ3Q3F';
-          document.head.appendChild(g);
-          var c = document.createElement('script');
-          c.defer = true;
-          c.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-          c.setAttribute('data-cf-beacon', '{"token": "34c31e0adcca4b61b893e5ae41a28f17"}');
-          document.head.appendChild(c);
-        }
-        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { addEventListener(t, load, { passive: true, once: true }); });
-        function later() { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(load, { timeout: 4000 }); }
-        if (document.readyState === 'complete') later(); else addEventListener('load', later);
-      })();
-    </script>
+    <!-- Analytics and advertising are started by src/scripts/tracking.ts, and only after the visitor accepts the cookie panel. -->
     <ClientRouter fallback="none" />
   </head>
   <body>
+    <Consent />
     <slot />
     <div class="wipe" id="wipe" aria-hidden="true"></div>
     <script>

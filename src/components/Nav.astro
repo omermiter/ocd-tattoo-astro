@@ -92,6 +92,12 @@ const bold = (s: string, n: number) => s.replace('{n}', `<b>${n}</b>`);
         ))}
       </div>
       <a class="btn btn-accent" href={l('/#drop')} data-pause-cta>{t('nav.press')}</a>
+      <nav class="pause-legal" aria-label={t('foot.legal.aria')}>
+        <a class="mono" href={l('/terms/')}>{t('foot.terms')}</a>
+        <a class="mono" href={l('/privacy/')}>{t('foot.privacy')}</a>
+        <button type="button" class="mono" data-consent-open>{t('foot.cookies')}</button>
+        <a class="mono" href={l('/accessibility/')}>{t('foot.access')}</a>
+      </nav>
     </div>
   </div>
 </div>
@@ -179,6 +185,8 @@ const bold = (s: string, n: number) => s.replace('{n}', `<b>${n}</b>`);
   .pause-bot { display: grid; gap: 12px; margin-top: 24px; }
   .pause-bot .mono { text-decoration: none; border: 1px solid var(--line); padding: 14px 16px; min-height: 48px; display: flex; align-items: center; }
   .pause-bot .btn { justify-content: center; width: 100%; }
+  .pause-legal { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .pause-bot .pause-legal a.mono, .pause-legal button { border: 0; padding: 8px 0; min-height: 44px; font-size: var(--fs-1); color: var(--text-dim); text-decoration: underline; text-underline-offset: 3px; background: none; display: inline-flex; align-items: center; }
 
   @media (prefers-reduced-motion: reduce) {
     .hud, .hud-bar, .hud-bar::before { transition: none; }

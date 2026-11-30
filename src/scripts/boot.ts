@@ -1,6 +1,7 @@
 import { onPage } from './lifecycle';
 import { setSound, soundOn, coin } from './sound';
 import { ct } from './i18n';
+import './consent';
 import './langbar';
 import './nav';
 import './search';
@@ -63,7 +64,8 @@ let cleanupMotion: (() => void) | null = null;
 let seq = 0;
 onPage(() => {
   const mine = ++seq;
-  if (reduced()) { document.documentElement.classList.remove('intro'); return; }
+  // Reduced motion, and the calm document pages (terms, privacy, accessibility): no intro, cursor trail or parallax.
+  if (reduced() || document.documentElement.hasAttribute('data-calm')) { document.documentElement.classList.remove('intro'); return; }
   import('./motion/index').then(async (m) => {
     const c = await m.initMotion();
     if (mine !== seq) { c(); return; } // navigated away while loading
