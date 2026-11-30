@@ -38,10 +38,15 @@ export async function getSiteContent() {
   if (current.length > 1) {
     throw new Error(`${current.length} drops are marked current (${current.map((d) => d.data.name).join(', ')}). Only one drop can be current. Switch "Current drop" OFF on the others.`);
   }
-  // No current drop: the home page shows the most recent drop as a read-only "Last drop" (booking closed).
-  const latest = [...drops].sort((a, b) => b.data.start_date.getTime() - a.data.start_date.getTime())[0] ?? null;
-  const drop = current[0] ?? latest;
-  const archive = !current[0] && !!drop;
+  // The drop shown on the home page is the current one when it has designs. Otherwise (no current drop, or the current
+  // drop has no designs yet) it is the most recent drop that has designs, as a read-only "Last drop" with booking closed.
+  const hasDesigns = (id: string) => flash.some((f) => f.data.drop.id === id);
+  const newest = [...drops].sort((a, b) => b.data.start_date.getTime() - a.data.start_date.getTime());
+  const cur = current[0] ?? null;
+  const drop = cur && hasDesigns(cur.id) ? cur : newest.find((d) => d.id !== cur?.id && hasDesigns(d.id)) ?? cur ?? newest[0] ?? null;
+  const archive = !!drop && drop.id !== cur?.id;
+  // A current drop that has no designs yet: the page says it is on the way instead of showing an empty grid.
+  const pending = cur && !hasDesigns(cur.id) ? cur : null;
 
   const designs = drop ? flash.filter((f) => f.data.drop.id === drop.id).sort(byOrder) : [];
   const left = designs.filter((d) => d.data.status === 'available').length;
@@ -99,6 +104,8 @@ export async function getSiteContent() {
     nextDropDate: drop?.data.next_drop_date,
     days: archive ? null : daysUntil(drop?.data.next_drop_date),
     archive,
+    pending,
+    pendingDays: pending ? daysUntil(pending.data.next_drop_date) : null,
     heroFlash,
     retired,
     portfolio,

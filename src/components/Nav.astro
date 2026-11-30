@@ -27,6 +27,9 @@ const links = [
       </nav>
 
       <div class="right">
+        {c.pending && (
+          <a class="pill mono" href="/#drop" data-pill><span class="pill-name">{c.pending.data.name} · </span>soon</a>
+        )}
         {c.drop && !c.archive && (
           <a class:list={['pill mono', { low: c.left > 0 && c.left < 4, out: soldOut }]} href="/#drop" data-pill>
             {soldOut ? (

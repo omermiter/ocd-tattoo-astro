@@ -43,8 +43,14 @@ const aria = (f: Flash) =>
 
     {c.drop && c.drop.data.intro && <p class="intro dim">{c.drop.data.intro}</p>}
 
+    {c.pending && (
+      <div class="pending">
+        <p class="px pending-big">{c.pending.data.name} is loading…</p>
+        <p class="dim">The {c.pending.data.name} designs are being drawn. Follow @ocd_tattoo to see them first.{c.pendingDays ? <> Next drop in <b>{c.pendingDays}</b> {c.pendingDays === 1 ? 'day' : 'days'}.</> : null}</p>
+      </div>
+    )}
     {c.archive && (
-      <p class="closed mono">This drop is over. The next one is on the way. Tap a design to see it or ask about it.</p>
+      <p class="closed mono">{c.pending ? 'Booking is closed until the new drop lands. ' : 'This drop is over. The next one is on the way. '}Tap a design to see it or ask about it.</p>
     )}
     {c.drop && !c.archive && !open && (
       <p class="closed mono">Booking is closed right now. {c.days !== null && <>Next drop in <b>{c.days}</b> {c.days === 1 ? 'day' : 'days'}.</>}</p>
@@ -134,7 +140,9 @@ const aria = (f: Flash) =>
   .browse-all:hover { border-color: var(--text); }
   .intro { max-width: 56ch; margin-bottom: 24px; }
   .closed { border: 1px dashed var(--text-dim); padding: 12px 16px; margin-bottom: 24px; color: var(--text); }
-  .closed b { font-weight: 400; color: var(--detail-text); }
+  .closed b, .pending b { font-weight: 400; color: var(--detail-text); }
+  .pending { display: grid; gap: 8px; padding: 24px; margin-bottom: 24px; border: 2px solid var(--accent); }
+  .pending-big { font-size: var(--fs-4); line-height: 1.15; }
   .empty { border: 1px dashed var(--line); padding: 48px 24px; display: grid; gap: 16px; }
   .empty-big { font-size: var(--fs-4); }
 
