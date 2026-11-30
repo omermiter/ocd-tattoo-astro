@@ -6,6 +6,7 @@ stage: fresh
 date: 2026-11-27
 placement: Tricep
 size_cm: 5
+flash: src/content/flash/15-totoro.md
 featured: false
 alt: Totoro pixel art color tattoo
 category: anime
