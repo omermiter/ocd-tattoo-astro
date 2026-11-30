@@ -31,10 +31,10 @@ const dateLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', y
               >
                 {w.images.length > 1 ? (
                   <button class="open" type="button" data-gallery={w.key} aria-label={`Open ${w.images.length} photos of ${w.title}`}>
-                    <Image quality={72} src={w.images[0]} alt={w.alt} widths={[360, 540, 720, 1080]} sizes="(min-width: 1200px) 25vw, (min-width: 768px) 33vw, 50vw" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                    <Image quality={72} src={w.images[0]} alt={w.alt} widths={[320, 480, 640, 960]} sizes="(min-width: 1200px) calc((min(100vw, 1440px) - 136px) / 4), (min-width: 768px) calc((100vw - 96px) / 3), calc((100vw - 48px) / 2)" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
                   </button>
                 ) : (
-                  <Image quality={72} src={w.images[0]} alt={w.alt} widths={[360, 540, 720, 1080]} sizes="(min-width: 1200px) 25vw, (min-width: 768px) 33vw, 50vw" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  <Image quality={72} src={w.images[0]} alt={w.alt} widths={[320, 480, 640, 960]} sizes="(min-width: 1200px) calc((min(100vw, 1440px) - 136px) / 4), (min-width: 768px) calc((100vw - 96px) / 3), calc((100vw - 48px) / 2)" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
                 )}
                 {w.stage === 'healed' && <span class="badge mono">Healed</span>}
                 {w.images.length > 1 && <span class="count mono" aria-hidden="true">1/{w.images.length}</span>}

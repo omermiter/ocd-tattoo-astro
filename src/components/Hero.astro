@@ -78,7 +78,7 @@ const ticker = c.drop
               <span class="l-no">{noLabel(f)}</span>
               <span class="l-price"><Price value={f.data.price_ils} /></span>
             </span>
-            <FlashImg img={f.data.image} widths={[192, 384]} sizes="192px" loading="eager" />
+            <FlashImg img={f.data.image} widths={[160, 256, 384]} sizes="(min-width: 1200px) 192px, (min-width: 768px) 127px, 80px" loading="eager" />
           </span>
         </a>
       ))}
