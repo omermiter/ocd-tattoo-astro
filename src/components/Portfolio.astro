@@ -1,9 +1,12 @@
 ---
 import { Image } from 'astro:assets';
+import { flashSized } from '../lib/flashArt';
 import type { SiteContent } from '../lib/content';
 interface Props { c: SiteContent }
 const { c } = Astro.props;
 const items = c.portfolio;
+// The hover swap draws the flash art on a canvas: a 720px WebP is plenty and much lighter than the original.
+const hoverSrc = new Map(await Promise.all(items.map(async (w) => [w.key, w.flash ? (await flashSized(w.flash.data.image, 720)).src : undefined] as const)));
 const dateLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 ---
 <section class="section" id="cleared" aria-labelledby="cleared-h">
@@ -23,7 +26,7 @@ const dateLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', y
               <div
                 class="frame"
                 data-frame
-                data-flash-src={w.flash?.data.image.src}
+                data-flash-src={hoverSrc.get(w.key)}
                 data-flash-n={w.flash?.data.image.width}
               >
                 {w.images.length > 1 ? (

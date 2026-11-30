@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { flashSized } from '../lib/flashArt';
 import { getImage } from 'astro:assets';
 import { getCatalog } from '../lib/catalog';
 
@@ -30,8 +31,8 @@ export const GET: APIRoute = async () => {
     records.push({
       type: 'flash', id: f.slug, url: f.url, number: f.number, title: f.title, category: f.category, tags: f.tags, aliases: f.aliases,
       colors: f.colors, status: f.status, drop: f.drop.name, size_cm: f.size_cm, price_ils: f.price_ils,
-      // Flash art is tiny pixel PNG: serve the original, never resample it.
-      thumb: f.image.src, dominant: f.dominant,
+      // Tiny pixel art is served as is; big drawings get a small WebP so the search palette stays light.
+      thumb: (await flashSized(f.image, 112)).src, dominant: f.dominant,
     });
   }
   for (const w of work) {

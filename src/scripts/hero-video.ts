@@ -102,6 +102,7 @@ onPage(() => {
     const openFull = () => {
       if (failed || dlg.open) return;
       pickSources();
+      if (!fv.poster && fv.dataset.poster) fv.poster = fv.dataset.poster;
       parked = history.state;
       history.replaceState(null, '', location.href); // park Astro's state so Back is ours (see nav.ts)
       history.pushState({ ocdVideo: true }, '', location.href);

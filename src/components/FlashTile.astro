@@ -1,4 +1,5 @@
 ---
+import FlashImg from './FlashImg.astro';
 import { Image } from 'astro:assets';
 import Price from './Price.astro';
 import type { FlashItem } from '../lib/catalog';
@@ -16,10 +17,10 @@ const label = { available: 'Available', reserved: 'Reserved', cleared: 'Cleared'
      {...(f.clearedPhoto ? { 'data-swap-src': '1' } : {})}>
     <span class="bt-no">{String(f.number).padStart(2, '0')}</span>
     <span class="bt-art" data-art style={`--n:${f.image.width};background-color:${f.dominant}1f`}>
-      <img class:list={['px-img', { big: f.image.width > 128 }]} src={f.image.src} width={f.image.width} height={f.image.height} alt="" loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+      <FlashImg img={f.image} widths={[200, 320, 480]} sizes="(min-width: 1200px) 200px, 45vw" loading={lazy ? 'lazy' : 'eager'} />
       {f.clearedPhoto && (
         <span class="swap" aria-hidden="true">
-          <Image src={f.clearedPhoto} alt="" widths={[240, 480]} sizes="240px" width={480} height={480} loading="lazy" />
+          <Image src={f.clearedPhoto} alt="" widths={[200, 320, 480]} sizes="240px" width={480} height={480} loading="lazy" />
           <canvas data-swap></canvas>
         </span>
       )}

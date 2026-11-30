@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import { basename, resolve } from 'node:path';
 import { existsSync } from 'node:fs';
+import { getImage } from 'astro:assets';
 import { fsPathOf } from './colors';
 
 // Transparent-background copies made by scripts/make-cutouts.mjs (runs before dev and build).
@@ -18,4 +19,11 @@ export function cutoutFsPath(fs?: string): string | undefined {
   if (!fs) return fs;
   const p = resolve('src/assets/cutouts', `${basename(fs)}.png`);
   return existsSync(p) ? p : fs;
+}
+
+/** A resized WebP of big flash art (for canvases and thumbnails); real pixel art is returned untouched. */
+export async function flashSized(img: ImageMetadata, width: number): Promise<{ src: string; width: number; height: number }> {
+  if (img.width <= 128) return { src: img.src, width: img.width, height: img.height };
+  const g = await getImage({ src: img, width, format: 'webp' });
+  return { src: g.src, width: Number(g.attributes.width) || width, height: Number(g.attributes.height) || width };
 }

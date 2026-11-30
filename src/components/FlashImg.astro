@@ -1,0 +1,26 @@
+---
+// Flash art. Real pixel art (<= 128px) stays a plain <img> so it scales crisply by whole pixels.
+// Anything bigger (a drawing or photo, often 1000-2000px) is resized to WebP at a few widths, so a 200px tile never downloads 360 KB.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  img: ImageMetadata;
+  alt?: string;
+  loading?: 'lazy' | 'eager';
+  /** srcset widths (px) for big images */
+  widths?: number[];
+  /** the `sizes` attribute: how wide the picture is on screen */
+  sizes?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { img, alt = '', loading = 'lazy', widths = [240, 480], sizes = '240px', class: cls, ...rest } = Astro.props;
+const big = img.width > 128;
+const w = widths[widths.length - 1];
+const h = Math.round((w * img.height) / img.width);
+---
+{big ? (
+  <Image src={img} alt={alt} class:list={['px-img', 'big', cls]} widths={widths} sizes={sizes} format="webp" width={w} height={h} loading={loading} decoding="async" {...rest} />
+) : (
+  <img class:list={['px-img', cls]} src={img.src} width={img.width} height={img.height} alt={alt} loading={loading} decoding="async" {...rest} />
+)}

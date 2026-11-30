@@ -70,8 +70,10 @@ const og = image ? new URL(image, site).href : `${site}/og.png`;
         document.addEventListener('astro:after-swap', apply);
       })();
     </script>
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-L9DVDZ3Q3F"></script>
+    <link rel="preconnect" href="https://www.googletagmanager.com" />
     <script is:inline>
+      // Analytics never competes with the page: the gtag stub queues events right away, the real scripts load after
+      // `load` + idle (or on the first touch / key / scroll), whichever comes first.
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
       gtag('js', new Date());
@@ -83,8 +85,27 @@ const og = image ? new URL(image, site).href : `${site}/og.png`;
         if (h.indexOf('wa.me') > -1) gtag('event', 'whatsapp_click', { page_path: location.pathname });
         else if (h.indexOf('instagram.com') > -1) gtag('event', 'instagram_click', { page_path: location.pathname });
       });
+      (function () {
+        var loaded = false;
+        function load() {
+          if (loaded) return;
+          loaded = true;
+          ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { removeEventListener(t, load); });
+          var g = document.createElement('script');
+          g.async = true;
+          g.src = 'https://www.googletagmanager.com/gtag/js?id=G-L9DVDZ3Q3F';
+          document.head.appendChild(g);
+          var c = document.createElement('script');
+          c.defer = true;
+          c.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+          c.setAttribute('data-cf-beacon', '{"token": "34c31e0adcca4b61b893e5ae41a28f17"}');
+          document.head.appendChild(c);
+        }
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (t) { addEventListener(t, load, { passive: true, once: true }); });
+        function later() { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(load, { timeout: 4000 }); }
+        if (document.readyState === 'complete') later(); else addEventListener('load', later);
+      })();
     </script>
-    <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "34c31e0adcca4b61b893e5ae41a28f17"}'></script>
     <ClientRouter fallback="none" />
   </head>
   <body>

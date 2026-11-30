@@ -2,6 +2,7 @@
 import type { SiteContent } from '../lib/content';
 import { noLabel, priceLabel } from '../lib/content';
 import Price from './Price.astro';
+import FlashImg from './FlashImg.astro';
 import posterAvif from '../assets/video/hero-poster.avif?url';
 import posterJpg from '../assets/video/hero-poster.jpg?url';
 import webm720 from '../assets/video/hero.webm?url';
@@ -77,7 +78,7 @@ const ticker = c.drop
               <span class="l-no">{noLabel(f)}</span>
               <span class="l-price"><Price value={f.data.price_ils} /></span>
             </span>
-            <img class:list={['px-img', { big: f.data.image.width > 128 }]} src={f.data.image.src} width={f.data.image.width} height={f.data.image.height} alt="" decoding="async" />
+            <FlashImg img={f.data.image} widths={[192, 384]} sizes="192px" loading="eager" />
           </span>
         </a>
       ))}
@@ -139,7 +140,7 @@ const ticker = c.drop
               <button class="vclose mono" type="button" data-vclose aria-label="Close video">Close</button>
             </div>
             <div class="vscreen vscreen-full">
-              <video data-vfull-video muted loop playsinline preload="none" poster={posterJpg} width="576" height="720" aria-label="Tattoo session video, looping, no sound"></video>
+              <video data-vfull-video data-poster={posterJpg} muted loop playsinline preload="none" width="576" height="720" aria-label="Tattoo session video, looping, no sound"></video>
             </div>
             <div class="vctl">
               <button class="btn vplay" type="button" data-vfull-play aria-pressed="false">Pause</button>

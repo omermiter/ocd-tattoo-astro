@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Booking from './Booking.astro';
 import Price from './Price.astro';
+import FlashImg from './FlashImg.astro';
 import type { SiteContent, Flash } from '../lib/content';
 import { noLabel, priceLabel, sizeLabel } from '../lib/content';
 import { getCatalog } from '../lib/catalog';
@@ -75,15 +76,15 @@ const aria = (f: Flash) =>
                           'data-price': priceLabel(f),
                           'aria-label': aria(f),
                         }
-                      : asLink ? { href: `/flash/${slug}/`, 'aria-label': aria(f) } : { role: 'group', 'aria-label': aria(f) })}
+                      : asLink ? { href: `/flash/${slug}/` } : { role: 'group', 'aria-label': aria(f) })}
                   >
                     <span class="tile-body">
                       <span class="tile-no" data-tile-no>{String(d.number).padStart(2, '0')}</span>
                       <span class="tile-art">
                         {d.status === 'cleared' && d.cleared_photo ? (
-                          <Image src={d.cleared_photo} alt="" widths={[240, 480]} sizes="(min-width: 1200px) 20vw, 40vw" width={480} height={480} class="cleared-photo" loading="lazy" />
+                          <Image src={d.cleared_photo} alt="" widths={[200, 320, 480]} sizes="(min-width: 1200px) 20vw, 40vw" width={480} height={480} class="cleared-photo" loading="lazy" />
                         ) : (
-                          <img class:list={['px-img', { big: d.image.width > 128 }]} src={d.image.src} width={d.image.width} height={d.image.height} style={`--n:${d.image.width}`} alt="" loading="lazy" decoding="async" />
+                          <FlashImg img={d.image} widths={[200, 320, 480]} sizes="(min-width: 1200px) 200px, 45vw" style={`--n:${d.image.width}`} />
                         )}
                       </span>
                       <span class="tile-meta mono">
@@ -105,7 +106,7 @@ const aria = (f: Flash) =>
               <ul class="retired-row">
                 {c.retired.slice(0, 8).map((f) => (
                   <li title={`${noLabel(f)} ${f.data.title}`}>
-                    <img class:list={['px-img', { big: f.data.image.width > 128 }]} src={f.data.image.src} width={f.data.image.width} height={f.data.image.height} style={`--n:${f.data.image.width}`} alt={`${noLabel(f)} ${f.data.title}, cleared`} loading="lazy" decoding="async" />
+                    <FlashImg img={f.data.image} widths={[96, 192]} sizes="48px" style={`--n:${f.data.image.width}`} alt={`${noLabel(f)} ${f.data.title}, cleared`} />
                     <span class="mono dim">{String(f.data.number).padStart(2, '0')}</span>
                   </li>
                 ))}
