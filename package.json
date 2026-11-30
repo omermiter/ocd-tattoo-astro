@@ -18,7 +18,8 @@
     "check:contrast": "node scripts/check-contrast.mjs",
     "encode:hero": "node scripts/encode-hero-video.mjs",
     "cutouts": "node scripts/make-cutouts.mjs",
-    "check:images": "node scripts/check-images.mjs"
+    "check:images": "node scripts/check-images.mjs",
+    "sync:drops": "node scripts/sync-drop-options.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

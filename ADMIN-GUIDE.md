@@ -131,4 +131,6 @@ You can change a design's drop at any time, even after it is published.
 2. Open the design, change **Drop** to another drop (past ones are listed too), and save.
 3. After about a minute the site rebuilds and the design shows under its new drop. Its page address and number stay the same.
 
+The Drop dropdown is a plain list of every drop. When you add, rename or delete a drop, GitHub refreshes that list by itself within about a minute (an automatic "Refresh the Drop dropdown" commit). If you edit drops by hand, run `npm run sync:drops`.
+
 If the old drop was the one on the home page, make sure the drop you want shown is marked **Current drop** (only one can be).

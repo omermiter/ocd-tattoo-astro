@@ -5,7 +5,7 @@ image: ../../assets/uploads/flash/untitledartwork-7.png
 size_cm: 6
 price_ils: 600
 status: available
-drop: src/content/drops/minecraft.md
+drop: minecraft
 featured: false
 category: games
 ---

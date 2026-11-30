@@ -1,0 +1,33 @@
+name: Sync drop dropdown
+
+# When a drop is added, renamed or removed (in Pages CMS or by hand), refresh the "Drop" dropdown that flash
+# designs use in .pages.yml, so every drop is always listed. Only changes .pages.yml, which is not part of the site.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/drops/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-drop-options
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/sync-drop-options.mjs
+      - name: Commit the refreshed dropdown
+        run: |
+          if git diff --quiet -- .pages.yml; then echo "dropdown already up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .pages.yml
+          git commit -m "Refresh the Drop dropdown (automatic)"
+          git pull --rebase origin main
+          git push origin main
