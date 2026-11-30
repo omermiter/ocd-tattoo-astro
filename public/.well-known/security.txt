@@ -1,0 +1,4 @@
+Contact: https://instagram.com/ocd_tattoo
+Expires: 2027-11-30T00:00:00.000Z
+Preferred-Languages: en, he
+Canonical: https://ocdtattoo.com/.well-known/security.txt

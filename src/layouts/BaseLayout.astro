@@ -46,7 +46,7 @@ const og = image ? new URL(image, site).href : `${site}/og.png`;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
-    {structuredData && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />}
+    {structuredData && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     <script is:inline>
       // Runs before first paint and again after every page-transition swap (the router replaces <html> attributes).
       (function () {

@@ -13,10 +13,12 @@ export async function sendToWorker(payload: Record<string, string>, timeoutMs = 
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
+    // Honeypot: a hidden field that people never see or fill; bots do, and the worker quietly drops those.
+    const website = [...document.querySelectorAll<HTMLInputElement>('input[name="website"]')].map((i) => i.value).find(Boolean) ?? '';
     const res = await fetch(CONTACT_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(website ? { ...payload, website } : payload),
       signal: ctrl.signal,
     });
     return res.ok;

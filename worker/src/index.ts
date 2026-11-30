@@ -1,11 +1,16 @@
 export interface Env {
   RESEND_API_KEY: string;
   ALLOWED_ORIGIN: string;
+  /** Where inquiries are delivered. Set as a secret (`wrangler secret put TO_EMAIL`) to keep it out of the public repo. */
+  TO_EMAIL?: string;
+  /** Cloudflare rate-limit binding (see wrangler.toml). Optional: the worker still runs without it. */
+  RATE_LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+\d][\d\s\-().]{5,29}$/;
 const BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+const MAX_BODY_BYTES = 8_000_000; // 3 attachments (~6 MB base64) plus text
 
 // The site resizes reference images to ~1600px JPEGs before sending, so
 // these caps are generous; they exist to stop abuse of the relay, not to
@@ -27,7 +32,8 @@ function cleanAttachments(raw: unknown): Attachment[] | null {
   for (const item of raw) {
     if (typeof item !== 'object' || item === null) return null;
     const { filename, content } = item as { filename?: unknown; content?: unknown };
-    if (typeof content !== 'string' || !content || content.length > MAX_ATTACHMENT_B64 || !BASE64_RE.test(content)) {
+    // '/9j/' is how every JPEG starts once base64-encoded: the site only ever sends JPEGs it made itself.
+    if (typeof content !== 'string' || !content || content.length > MAX_ATTACHMENT_B64 || !BASE64_RE.test(content) || !content.startsWith('/9j/')) {
       return null;
     }
     total += content.length;
@@ -39,37 +45,66 @@ function cleanAttachments(raw: unknown): Attachment[] | null {
   return out;
 }
 
-function cors(origin: string): HeadersInit {
+function baseHeaders(origin: string): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'no-store',
   };
 }
 
+const json = (data: unknown, status: number, headers: Record<string, string>) =>
+  new Response(JSON.stringify(data), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const headers = cors(env.ALLOWED_ORIGIN);
+    const headers = baseHeaders(env.ALLOWED_ORIGIN);
+
+    // CORS only stops other websites in a browser; this also stops everything else from using the relay.
+    if (request.headers.get('Origin') !== env.ALLOWED_ORIGIN) {
+      return new Response('Forbidden', { status: 403, headers: { 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } });
+    }
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers });
+      return new Response(null, { status: 204, headers });
     }
 
     if (request.method !== 'POST') {
       return new Response('Method not allowed', { status: 405, headers });
     }
 
-    let body: { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; subject?: unknown; attachments?: unknown };
-    try {
-      body = await request.json();
-    } catch {
-      return new Response(JSON.stringify({ error: 'Invalid JSON' }), {
-        status: 400,
-        headers: { ...headers, 'Content-Type': 'application/json' },
-      });
+    if (!(request.headers.get('Content-Type') ?? '').toLowerCase().startsWith('application/json')) {
+      return json({ error: 'Invalid request' }, 415, headers);
+    }
+    if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) {
+      return json({ error: 'Too large' }, 413, headers);
     }
 
-    const name = typeof body.name === 'string' ? body.name.trim().slice(0, 200) : '';
+    // Per-visitor limit (5 requests a minute). Skipped when the binding is not configured.
+    if (env.RATE_LIMITER) {
+      const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+      const { success } = await env.RATE_LIMITER.limit({ key: ip });
+      if (!success) return json({ error: 'Too many requests' }, 429, { ...headers, 'Retry-After': '60' });
+    }
+
+    let body: { name?: unknown; email?: unknown; phone?: unknown; message?: unknown; subject?: unknown; attachments?: unknown; website?: unknown };
+    try {
+      const text = await request.text();
+      if (text.length > MAX_BODY_BYTES) return json({ error: 'Too large' }, 413, headers);
+      body = JSON.parse(text);
+    } catch {
+      return json({ error: 'Invalid JSON' }, 400, headers);
+    }
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) return json({ error: 'Invalid JSON' }, 400, headers);
+
+    // Honeypot: a hidden field no person ever fills. Bots do. Answer "ok" so they don't learn they were caught.
+    if (typeof body.website === 'string' && body.website.trim() !== '') return json({ ok: true }, 200, headers);
+
+    const name = typeof body.name === 'string' ? body.name.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200) : '';
     const email = typeof body.email === 'string' ? body.email.trim().slice(0, 200) : '';
     const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 30) : '';
     const message = typeof body.message === 'string' ? body.message.trim().slice(0, 5000) : '';
@@ -80,10 +115,7 @@ export default {
     const isBooking = subject !== '';
 
     if (!name || !message || (isBooking ? !phone : !email) || (email && !EMAIL_RE.test(email)) || (phone && !PHONE_RE.test(phone)) || attachments === null) {
-      return new Response(JSON.stringify({ error: 'Missing or invalid fields' }), {
-        status: 400,
-        headers: { ...headers, 'Content-Type': 'application/json' },
-      });
+      return json({ error: 'Missing or invalid fields' }, 400, headers);
     }
 
     const resendRes = await fetch('https://api.resend.com/emails', {
@@ -98,7 +130,7 @@ export default {
         // resend.dev works immediately with no domain setup but has weaker
         // deliverability.
         from: 'OCD Tattoo Contact <onboarding@resend.dev>',
-        to: ['omer3107@gmail.com'],
+        to: [env.TO_EMAIL || 'omer3107@gmail.com'],
         ...(email && { reply_to: email }),
         subject: subject || `New commission inquiry — ${name}`,
         text: `From: ${name}${email ? ` <${email}>` : ''}${phone ? `\nPhone / WhatsApp: ${phone}` : ''}${
@@ -111,15 +143,9 @@ export default {
     if (!resendRes.ok) {
       const detail = await resendRes.text();
       console.error('Resend error', resendRes.status, detail);
-      return new Response(JSON.stringify({ error: 'Failed to send' }), {
-        status: 502,
-        headers: { ...headers, 'Content-Type': 'application/json' },
-      });
+      return json({ error: 'Failed to send' }, 502, headers);
     }
 
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200,
-      headers: { ...headers, 'Content-Type': 'application/json' },
-    });
+    return json({ ok: true }, 200, headers);
   },
 };
