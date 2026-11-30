@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node scripts/make-cutouts.mjs && astro dev",
-    "build": "node scripts/make-cutouts.mjs && node scripts/check-contrast.mjs && astro build",
+    "build": "node scripts/make-cutouts.mjs && node scripts/check-contrast.mjs && astro build && node scripts/check-images.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
@@ -17,7 +17,8 @@
     "sample:clear": "node scripts/clear-sample-content.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "encode:hero": "node scripts/encode-hero-video.mjs",
-    "cutouts": "node scripts/make-cutouts.mjs"
+    "cutouts": "node scripts/make-cutouts.mjs",
+    "check:images": "node scripts/check-images.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

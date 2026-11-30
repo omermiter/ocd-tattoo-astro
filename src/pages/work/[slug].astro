@@ -32,7 +32,7 @@ const desc = `${w.title}: ${w.stage === 'healed' ? 'healed' : 'fresh'} color pix
           <ul class="g-track" data-track tabindex="0" aria-label="Photos, swipe or use the arrow keys">
             {w.images.map((im, i) => (
               <li aria-label={`Photo ${i + 1} of ${w.images.length}`}>
-                <Image src={im} alt={w.alt} widths={[480, 720, 1080]} sizes="(min-width: 900px) 58vw, 100vw" width={1080} height={1350} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+                <Image quality={74} src={im} alt={w.alt} widths={[480, 720, 1080]} sizes="(min-width: 900px) 58vw, 100vw" width={1080} height={1350} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
               </li>
             ))}
           </ul>

@@ -20,7 +20,7 @@ const label = { available: 'Available', reserved: 'Reserved', cleared: 'Cleared'
       <FlashImg img={f.image} widths={[200, 320, 480]} sizes="(min-width: 1200px) 200px, 45vw" loading={lazy ? 'lazy' : 'eager'} />
       {f.clearedPhoto && (
         <span class="swap" aria-hidden="true">
-          <Image src={f.clearedPhoto} alt="" widths={[200, 320, 480]} sizes="240px" width={480} height={480} loading="lazy" />
+          <Image quality={72} src={f.clearedPhoto} alt="" widths={[200, 320, 480]} sizes="240px" width={480} height={480} loading="lazy" />
           <canvas data-swap></canvas>
         </span>
       )}

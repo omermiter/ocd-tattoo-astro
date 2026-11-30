@@ -82,7 +82,7 @@ const aria = (f: Flash) =>
                       <span class="tile-no" data-tile-no>{String(d.number).padStart(2, '0')}</span>
                       <span class="tile-art">
                         {d.status === 'cleared' && d.cleared_photo ? (
-                          <Image src={d.cleared_photo} alt="" widths={[200, 320, 480]} sizes="(min-width: 1200px) 20vw, 40vw" width={480} height={480} class="cleared-photo" loading="lazy" />
+                          <Image quality={72} src={d.cleared_photo} alt="" widths={[200, 320, 480]} sizes="(min-width: 1200px) 20vw, 40vw" width={480} height={480} class="cleared-photo" loading="lazy" />
                         ) : (
                           <FlashImg img={d.image} widths={[200, 320, 480]} sizes="(min-width: 1200px) 200px, 45vw" style={`--n:${d.image.width}`} />
                         )}

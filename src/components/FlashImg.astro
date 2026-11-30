@@ -20,7 +20,7 @@ const w = widths[widths.length - 1];
 const h = Math.round((w * img.height) / img.width);
 ---
 {big ? (
-  <Image src={img} alt={alt} class:list={['px-img', 'big', cls]} widths={widths} sizes={sizes} format="webp" width={w} height={h} loading={loading} decoding="async" {...rest} />
+  <Image src={img} quality={85} alt={alt} class:list={['px-img', 'big', cls]} widths={widths} sizes={sizes} format="webp" width={w} height={h} loading={loading} decoding="async" {...rest} />
 ) : (
   <img class:list={['px-img', cls]} src={img.src} width={img.width} height={img.height} alt={alt} loading={loading} decoding="async" {...rest} />
 )}

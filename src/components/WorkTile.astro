@@ -13,7 +13,7 @@ const date = w.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric
 >
   <a class="wt-hit is-select" href={w.url} data-hit>
     <span class="wt-frame" data-art {...(flash ? { 'data-flash-src': flashHover, 'data-flash-n': flash.image.width } : {})} style={`background-color:${w.dominant}33`}>
-      <Image src={w.images[0]} alt="" widths={[360, 540, 720]} sizes="(min-width: 1200px) 22vw, (min-width: 768px) 30vw, 46vw" width={720} height={900} loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+      <Image quality={72} src={w.images[0]} alt="" widths={[360, 540, 720]} sizes="(min-width: 1200px) 22vw, (min-width: 768px) 30vw, 46vw" width={720} height={900} loading={lazy ? 'lazy' : 'eager'} decoding="async" />
       {w.stage === 'healed' && <span class="badge mono">Healed</span>}
       <canvas data-dissolve aria-hidden="true"></canvas>
     </span>

@@ -55,7 +55,7 @@ const desc = `${f.noLabel}, ${f.title}. ${f.size_cm} cm, ₪${f.price_ils.toLoca
             <div class="d-cleared">
               <p class="mono">Cleared{f.clearedDate ? ` on ${fmtDate(f.clearedDate)}` : ''}</p>
               <p class="dim">Tattooed once, on one person. This design is retired for good.</p>
-              {f.clearedPhoto && <Image src={f.clearedPhoto} alt={`The tattoo of ${f.title}, healed or fresh, on skin`} widths={[360, 720]} sizes="360px" width={720} height={720} />}
+              {f.clearedPhoto && <Image quality={72} src={f.clearedPhoto} alt={`The tattoo of ${f.title}, healed or fresh, on skin`} widths={[360, 720]} sizes="360px" width={720} height={720} />}
               {linkedWork && <a class="btn" href={linkedWork.url}>See the tattoo</a>}
             </div>
           ) : (
