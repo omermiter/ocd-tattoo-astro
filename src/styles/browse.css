@@ -1,11 +1,11 @@
 /* Browse grids (flash + work) and detail pages. Imported by the pages that use them. */
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); --target: 128px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); --target: 128px; }
 @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); --target: 160px; } }
 @media (min-width: 1200px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); --target: 160px; } }
 .grid.work { gap: 24px 16px; border: 0; }
 @media (min-width: 768px) { .grid.work { gap: 32px 24px; } }
 
-.bt { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; content-visibility: auto; contain-intrinsic-size: auto 340px; }
+.bt { border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; content-visibility: auto; contain-intrinsic-size: auto 340px; }
 .bt[hidden], .wt[hidden] { display: none; }
 .bt-hit { display: flex; flex-direction: column; height: 100%; padding: 12px; text-decoration: none; color: inherit; position: relative; }
 @media (min-width: 768px) { .bt-hit { padding: 16px; } }
@@ -45,7 +45,7 @@
 .wt-hit { display: block; text-decoration: none; color: inherit; position: relative; }
 .wt-frame { position: relative; display: block; aspect-ratio: 4 / 5; background: var(--panel); overflow: hidden; }
 .wt-frame img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
-.wt-frame .badge { position: absolute; left: 8px; top: 8px; background: var(--bg); color: var(--detail-text); padding: 2px 8px; border: 1px solid var(--detail-text); }
+.wt-frame .badge { position: absolute; inset-inline-start: 8px; top: 8px; background: var(--bg); color: var(--detail-text); padding: 2px 8px; border: 1px solid var(--detail-text); }
 .wt-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
 .wt-cap { display: grid; gap: 4px; margin-top: 12px; }
 .wt-cap .t { font-size: 16px; }
@@ -74,7 +74,7 @@
 .pn a:hover { border-color: var(--text); }
 .more-like { margin-top: 64px; }
 .more-like h2 { margin-bottom: 24px; }
-.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(160px, 1fr); gap: 0; overflow-x: auto; scroll-snap-type: x proximity; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(160px, 1fr); gap: 0; overflow-x: auto; scroll-snap-type: x proximity; border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); }
 .strip > li { scroll-snap-align: start; }
 .gallery { position: relative; view-transition-name: hero-img; }
 .g-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--panel); border: 1px solid var(--line); }

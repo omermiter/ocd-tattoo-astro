@@ -6,18 +6,25 @@ import FlashImg from './FlashImg.astro';
 import type { SiteContent, Flash } from '../lib/content';
 import { noLabel, priceLabel, sizeLabel } from '../lib/content';
 import { getCatalog } from '../lib/catalog';
+import { useI18n, pickLang } from '../i18n';
 interface Props { c: SiteContent }
 const { c } = Astro.props;
+const { t, tn, l, locale } = useI18n(Astro);
+const nm = (d: { data: { name: string; name_he?: string } }) => pickLang(locale, d.data.name, d.data.name_he, `drop "${d.data.name}": name_he`);
+const ttl = (f: Flash) => pickLang(locale, f.data.title, f.data.title_he, `flash ${noLabel(f)} "${f.data.title}": title_he`);
+const bold = (s: string, n: number) => s.replace('{n}', `<b>${n}</b>`);
 const open = c.settings.booking_open && !c.archive;
 const slugById = new Map((await getCatalog()).flash.map((x) => [x.id, x.slug]));
-const sizeKey = (f: Flash) => `${f.data.size_cm} cm`;
+const sizeKey = (f: Flash) => sizeLabel(f, locale);
 
-const statusText = { available: 'Available', reserved: 'Reserved', cleared: 'Cleared' } as const;
+const statusText = { available: t('status.available'), reserved: t('status.reserved'), cleared: t('status.cleared') } as const;
 const aria = (f: Flash) =>
-  `${noLabel(f)}, ${f.data.title}, ${sizeLabel(f)}, ${priceLabel(f)}. ` +
-  (f.data.status === 'available'
-    ? open ? 'Available. Select to book.' : 'Available. Booking is closed right now.'
-    : f.data.status === 'reserved' ? 'Reserved: deposit pending.' : 'Cleared: tattooed and retired.');
+  t('drop.aria.tile', {
+    no: noLabel(f), title: ttl(f), size: sizeLabel(f, locale), price: priceLabel(f, locale),
+    state: f.data.status === 'available'
+      ? open ? t('drop.aria.avail') : t('drop.aria.availClosed')
+      : f.data.status === 'reserved' ? t('drop.aria.reserved') : t('drop.aria.cleared'),
+  });
 ---
 <section class="screen drop" id="drop" aria-labelledby="drop-h" data-screen>
   <div class="screen-bg" data-screen-bg aria-hidden="true"><i class="crt-scan"></i></div>
@@ -25,41 +32,41 @@ const aria = (f: Flash) =>
 
   <div class="wrap drop-in" data-screen-in>
     <div class="section-head">
-      <h2 id="drop-h" data-split>{c.archive ? 'Last drop' : c.drop ? 'Choose your player' : 'Next drop loading…'}</h2>
+      <h2 id="drop-h" data-split>{c.archive ? t('drop.last') : c.drop ? t('drop.choose') : t('drop.loading')}</h2>
       <p class="mono tag" data-decode>
         {c.drop
-          ? `${c.drop.data.name} · ${c.total} designs${c.archive ? ' · drop over' : ' · priced by size'}`
-          : c.days !== null ? '' : 'New flash is on the way'}
+          ? t(c.archive ? 'drop.tag.over' : 'drop.tag.live', { name: nm(c.drop), designs: tn('designs', c.total) })
+          : c.days !== null ? '' : t('drop.tag.empty')}
       </p>
-      <a class="browse-all mono" href="/flash/">Browse all flash &rarr;</a>
+      <a class="browse-all mono" href={l('/flash/')}>{t('drop.browse')}</a>
     </div>
 
     {!c.drop && (
       <div class="empty">
-        <p class="px empty-big">Insert patience.</p>
-        <p class="dim">The next set of flash is being drawn. Follow @ocd_tattoo to see it first.</p>
+        <p class="px empty-big">{t('drop.empty.big')}</p>
+        <p class="dim">{t('drop.empty.text')}</p>
       </div>
     )}
 
-    {c.drop && c.drop.data.intro && <p class="intro dim">{c.drop.data.intro}</p>}
+    {c.drop && c.drop.data.intro && <p class="intro dim">{locale === 'he' && c.drop.data.intro_he?.trim() ? c.drop.data.intro_he : c.drop.data.intro}</p>}
 
     {c.pending && (
       <div class="pending">
-        <p class="px pending-big">{c.pending.data.name} is loading…</p>
-        <p class="dim">The {c.pending.data.name} designs are being drawn. Follow @ocd_tattoo to see them first.{c.pendingDays ? <> Next drop in <b>{c.pendingDays}</b> {c.pendingDays === 1 ? 'day' : 'days'}.</> : null}</p>
+        <p class="px pending-big">{t('drop.pending.title', { name: nm(c.pending) })}</p>
+        <p class="dim">{t('drop.pending.text', { name: nm(c.pending) })}{c.pendingDays ? <> <Fragment set:html={bold(tn('nextdrop.In', c.pendingDays), c.pendingDays)} />.</> : null}</p>
       </div>
     )}
     {c.archive && (
-      <p class="closed mono">{c.pending ? 'Booking is closed until the new drop lands. ' : 'This drop is over. The next one is on the way. '}Tap a design to see it or ask about it.</p>
+      <p class="closed mono">{c.pending ? t('drop.archive.pending') : t('drop.archive.over')}</p>
     )}
     {c.drop && !c.archive && !open && (
-      <p class="closed mono">Booking is closed right now. {c.days !== null && <>Next drop in <b>{c.days}</b> {c.days === 1 ? 'day' : 'days'}.</>}</p>
+      <p class="closed mono">{t('drop.closed')} {c.days !== null && <Fragment set:html={bold(tn('nextdrop.In', c.days), c.days) + '.'} />}</p>
     )}
 
     {c.drop && (
       <div class="stage" id="drop-stage" data-booking-open={open ? 'yes' : 'no'}>
         <div class="grid-wrap" id="grid-wrap">
-          <p class="sr-only" aria-live="polite" id="drop-live"><span data-left>{c.left}</span> of {c.total} designs left.</p>
+          <p class="sr-only" aria-live="polite" id="drop-live">{t('drop.left', { n: c.left, total: c.total })}</p>
           <ul class="tiles" id="tiles" data-tiles>
             {c.designs.map((f) => {
               const d = f.data;
@@ -77,9 +84,10 @@ const aria = (f: Flash) =>
                           'data-design': '',
                           'data-no': String(d.number).padStart(2, '0'),
                           'data-slug': slugById.get(f.id) ?? '',
-                          'data-name': d.title,
-                          'data-size': `${d.size_cm} cm`,
-                          'data-price': priceLabel(f),
+                          'data-name': ttl(f),
+                          'data-size': sizeLabel(f, locale),
+                          'data-price': priceLabel(f, locale),
+                          'data-price-n': String(d.price_ils),
                           'aria-label': aria(f),
                         }
                       : asLink ? { href: `/flash/${slug}/` } : { role: 'group', 'aria-label': aria(f) })}
@@ -94,11 +102,11 @@ const aria = (f: Flash) =>
                         )}
                       </span>
                       <span class="tile-meta mono">
-                        <span class="tile-name">{d.title}</span>
+                        <span class="tile-name">{ttl(f)}</span>
                         <span class="tile-row"><span class="dim">{sizeKey(f)}</span><b class="tile-price"><Price value={d.price_ils} /></b></span>
                         <span class="tile-status">{statusText[d.status]}<i class="arrow" aria-hidden="true"></i></span>
                       </span>
-                      {d.status === 'cleared' && <span class="stamp mono" aria-hidden="true" data-stamp>Cleared</span>}
+                      {d.status === 'cleared' && <span class="stamp mono" aria-hidden="true" data-stamp>{t('tile.cleared')}</span>}
                     </span>
                   </Tag>
                 </li>
@@ -108,11 +116,11 @@ const aria = (f: Flash) =>
 
           {c.retired.length > 0 && (
             <div class="retired">
-              <p class="mono dim">Already retired</p>
+              <p class="mono dim">{t('drop.retired')}</p>
               <ul class="retired-row">
                 {c.retired.slice(0, 8).map((f) => (
-                  <li title={`${noLabel(f)} ${f.data.title}`}>
-                    <FlashImg img={f.data.image} widths={[96, 192]} sizes="48px" style={`--n:${f.data.image.width}`} alt={`${noLabel(f)} ${f.data.title}, cleared`} />
+                  <li title={`${noLabel(f)} ${ttl(f)}`}>
+                    <FlashImg img={f.data.image} widths={[96, 192]} sizes="48px" style={`--n:${f.data.image.width}`} alt={`${noLabel(f)} ${ttl(f)}, ${t('status.cleared')}`} />
                     <span class="mono dim">{String(f.data.number).padStart(2, '0')}</span>
                   </li>
                 ))}
@@ -146,11 +154,11 @@ const aria = (f: Flash) =>
   .empty { border: 1px dashed var(--line); padding: 48px 24px; display: grid; gap: 16px; }
   .empty-big { font-size: var(--fs-4); }
 
-  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); --target: 128px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); --target: 128px; }
   @media (min-width: 768px) { .tiles { grid-template-columns: repeat(3, 1fr); --target: 160px; } }
   @media (min-width: 1200px) { .tiles { grid-template-columns: repeat(4, 1fr); --target: 192px; } }
-  .tile { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; }
-  .tile-hit { display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: transparent; border: 0; text-align: left; color: inherit; text-decoration: none; position: relative; }
+  .tile { border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; }
+  .tile-hit { display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: transparent; border: 0; text-align: start; color: inherit; text-decoration: none; position: relative; }
   .tile-body { display: flex; flex-direction: column; height: 100%; padding: 12px; position: relative; }
   @media (min-width: 768px) { .tile-body { padding: 16px; } }
   .tile-no { font-family: var(--font-px-grid); font-size: var(--fs-4); line-height: 1; -webkit-font-smoothing: none; }

@@ -19,7 +19,7 @@ const hashes = new Set([createHash('sha256').update(FRAMEBUST).digest('base64')]
 for (const f of files) {
   for (const m of readFileSync(f, 'utf8').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     const attrs = m[1];
-    if (/\bsrc=/.test(attrs) || /application\/ld\+json/.test(attrs)) continue; // files are covered by 'self'; JSON-LD is data, never executed
+    if (/\bsrc=/.test(attrs) || /application\/(ld\+)?json/.test(attrs)) continue; // files are covered by 'self'; JSON blocks are data, never executed
     hashes.add(createHash('sha256').update(m[2]).digest('base64'));
   }
 }

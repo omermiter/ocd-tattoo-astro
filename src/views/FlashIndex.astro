@@ -1,0 +1,40 @@
+---
+import '../styles/browse.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Chrome from '../components/Chrome.astro';
+import BrowseShell from '../components/BrowseShell.astro';
+import FlashTile from '../components/FlashTile.astro';
+import SiteFoot from '../components/SiteFoot.astro';
+import { getCatalog } from '../lib/catalog';
+import { flashGroups, flashSorts } from '../lib/facets';
+import { useI18n } from '../i18n';
+import { breadcrumbLd } from '../lib/seo';
+
+const { t, locale } = useI18n(Astro);
+const { flash } = await getCatalog();
+// Default order (also what no-JS visitors and crawlers see): current drop on top, available first; then newer drops.
+const rank = (s: string) => ({ available: 0, reserved: 1, cleared: 2 })[s as 'available'] ?? 3;
+const items = [...flash].sort((a, b) =>
+  Number(b.drop.current) - Number(a.drop.current) ||
+  b.drop.start.getTime() - a.drop.start.getTime() ||
+  (a.drop.current ? rank(a.status) - rank(b.status) : 0) ||
+  a.number - b.number);
+---
+<BaseLayout
+  title={t('flash.seo.title')}
+  description={t('flash.seo.desc')}
+  structuredData={breadcrumbLd([{ name: t('crumbs.home'), path: '/' }, { name: t('flash.h'), path: '/flash/' }], locale)}
+>
+  <Chrome current="flash" />
+  <main id="main">
+    <BrowseShell kind="flash" title={t('flash.h')} intro={t('flash.intro')} total={items.length} groups={flashGroups(items, locale)} sorts={flashSorts(locale)} home="/#drop">
+      <ul class="grid" data-grid>
+        {items.map((f, i) => <FlashTile f={f} lazy={i > 7} />)}
+      </ul>
+    </BrowseShell>
+    <SiteFoot />
+  </main>
+</BaseLayout>
+<script>
+  import '../scripts/browse';
+</script>

@@ -1,15 +1,15 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { settings } from './settings';
 import { flashArt } from './flashArt';
+import { fmtPrice, translate, type Locale } from '../i18n';
 
 export type Flash = CollectionEntry<'flash'>;
 export type Drop = CollectionEntry<'drops'>;
 export type Work = CollectionEntry<'works'>;
 
-const fmtIls = (n: number) => `₪${n.toLocaleString('en-US')}`;
-export const priceLabel = (f: Flash) => fmtIls(f.data.price_ils);
+export const priceLabel = (f: Flash, locale: Locale = 'en') => fmtPrice(locale, f.data.price_ils);
 export const noLabel = (f: Flash) => `No. ${String(f.data.number).padStart(2, '0')}`;
-export const sizeLabel = (f: Flash) => `${f.data.size_cm} cm`;
+export const sizeLabel = (f: Flash, locale: Locale = 'en') => translate(locale, 'cm', { n: f.data.size_cm });
 
 const byOrder = (a: Flash, b: Flash) =>
   (a.data.order ?? a.data.number) - (b.data.order ?? b.data.number) || a.data.number - b.data.number;
@@ -70,8 +70,11 @@ export async function getSiteContent() {
     ...works.map((w) => ({
       key: w.id,
       title: w.data.title,
+      title_he: w.data.title_he,
       images: w.data.images,
       alt: w.data.alt,
+      alt_he: w.data.alt_he,
+      placement_he: w.data.placement_he,
       stage: w.data.stage,
       date: w.data.date,
       placement: w.data.placement,
@@ -84,8 +87,11 @@ export async function getSiteContent() {
       .map((f) => ({
         key: `flash-${f.id}`,
         title: `${f.data.title} (${noLabel(f)})`,
+        title_he: f.data.title_he ? `${f.data.title_he} (${noLabel(f)})` : undefined,
         images: [f.data.cleared_photo!],
-        alt: `Tattoo of ${f.data.title}, flash ${noLabel(f)}`,
+        alt: translate('en', 'work.derived.alt', { title: f.data.title, no: noLabel(f) }),
+        alt_he: translate('he', 'work.derived.alt', { title: f.data.title_he || f.data.title, no: noLabel(f) }),
+        placement_he: undefined as string | undefined,
         stage: 'fresh' as const,
         date: f.data.cleared_date ?? new Date(0),
         placement: undefined as string | undefined,

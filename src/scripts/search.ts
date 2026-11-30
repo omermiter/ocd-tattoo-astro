@@ -4,7 +4,8 @@ import { normalizeText, parseNumberQuery } from '../lib/normalize';
 import { whatsappLink } from '../lib/contact';
 import { tick } from './sound';
 import type MiniSearchT from 'minisearch';
-import type { SearchRecord } from '../pages/search-index.json';
+import type { SearchRecord } from '../lib/searchIndex';
+import { ct, ctn, lp, fmtPrice } from './i18n';
 
 export type Rec = SearchRecord & { uid: string; text: string };
 
@@ -14,13 +15,13 @@ export function ensureIndex() {
   return (ready ??= (async () => {
     const [{ default: MiniSearch }, recs] = await Promise.all([
       import('minisearch'),
-      fetch('/search-index.json').then((r) => r.json() as Promise<SearchRecord[]>),
+      fetch(lp('/search-index.json')).then((r) => r.json() as Promise<SearchRecord[]>),
     ]);
     const docs: Rec[] = recs.map((r) => ({
       ...r,
       uid: `${r.type}:${r.id}`,
       // plain-words fields so "healed", "available", "blue", "07" all match
-      text: [r.status, r.stage, r.colors.join(' '), r.body_part, r.drop, r.number != null ? `no ${r.number}` : ''].filter(Boolean).join(' '),
+      text: [r.status, r.stage, r.colors.join(' '), r.body_part, r.drop, r.labels, r.number != null ? `no ${r.number}` : ''].filter(Boolean).join(' '),
     }));
     const ms = new MiniSearch<Rec>({
       idField: 'uid',
@@ -47,8 +48,8 @@ const saveRecent = (q: string) => {
 const clearRecents = () => { try { localStorage.removeItem(RECENT); } catch { /* storage unavailable */ } };
 
 const badge = (r: Rec) =>
-  r.type === 'flash' ? { label: r.status === 'available' ? 'Available' : r.status === 'reserved' ? 'Reserved' : 'Cleared', hot: r.status === 'available' }
-    : { label: r.stage === 'healed' ? 'Healed' : 'Fresh', hot: r.stage === 'healed' };
+  r.type === 'flash' ? { label: ct(`c.pal.badge.${r.status === 'available' ? 'available' : r.status === 'reserved' ? 'reserved' : 'cleared'}`), hot: r.status === 'available' }
+    : { label: ct(r.stage === 'healed' ? 'c.pal.badge.healed' : 'c.pal.badge.fresh'), hot: r.stage === 'healed' };
 
 function highlight(text: string, tokens: string[]): Node[] {
   const lower = text.toLowerCase();
@@ -151,7 +152,7 @@ onPage(() => {
         const prefix = r.type === 'flash' ? `No. ${String(r.number).padStart(2, '0')} · ` : '';
         t.append(prefix, ...highlight(r.title, tokens));
         const m = document.createElement('span'); m.className = 'meta';
-        m.textContent = r.type === 'flash' ? `${r.size_cm} cm · ₪${r.price_ils?.toLocaleString('en-US')}` : [r.body_part, r.size_cm ? `${r.size_cm} cm` : ''].filter(Boolean).join(' · ');
+        m.textContent = r.type === 'flash' ? `${ct('c.pal.cm', { n: r.size_cm ?? 0 })} · ${fmtPrice(r.price_ils ?? 0)}` : [r.body_label || r.body_part, r.size_cm ? ct('c.pal.cm', { n: r.size_cm }) : ''].filter(Boolean).join(' · ');
         body.append(t, m);
         const b = badge(r);
         const bd = document.createElement('span'); bd.className = `badge${b.hot ? ' hot' : ''}`; bd.textContent = b.label;
@@ -161,17 +162,17 @@ onPage(() => {
       }
       list.append(g);
     };
-    if (jump) group('Go to', [jump]);
-    group('Flash', jump ? flash.filter((f) => f !== jump) : flash);
-    group('Work', work);
+    if (jump) group(ct('c.pal.goto'), [jump]);
+    group(ct('c.pal.flash'), jump ? flash.filter((f) => f !== jump) : flash);
+    group(ct('c.pal.work'), work);
 
     const count = options().length;
-    live.textContent = count ? `${count} result${count === 1 ? '' : 's'}` : 'No results';
+    live.textContent = count ? ctn('c.pal.count', count) : ct('c.pal.none');
     if (!count) {
       show('empty');
       const chips = pal.querySelector<HTMLElement>('[data-empty-chips]')!;
       chips.replaceChildren(...cats.slice(0, 5).map((c) => { const a = document.createElement('a'); a.className = 'chip'; a.href = `/flash/?cat=${encodeURIComponent(c)}`; a.textContent = c; return a; }));
-      custom.href = whatsappLink(`Hi Omer, I searched your site for "${raw.trim()}" and didn't find it. Can we talk about something custom?`);
+      custom.href = whatsappLink(ct('c.pal.custom.msg', { q: raw.trim() }));
       return;
     }
     show('results');

@@ -1,0 +1,11 @@
+---
+import WorkDetail from '../../../views/WorkDetail.astro';
+import { getCatalog } from '../../../lib/catalog';
+
+export async function getStaticPaths() {
+  const { work } = await getCatalog();
+  return work.map((w) => ({ params: { slug: w.slug }, props: { slug: w.slug } }));
+}
+const { slug } = Astro.props;
+---
+<WorkDetail slug={slug} />

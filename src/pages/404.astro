@@ -1,15 +1,4 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import NotFound from '../views/NotFound.astro';
 ---
-<BaseLayout title="Level not found | OCD Tattoo" description="This page does not exist." noindex>
-  <main class="nf">
-    <p class="mono dim">Error 404</p>
-    <h1>Level not found.</h1>
-    <p class="mono">Continue?</p>
-    <a class="btn btn-accent" href="/">Back to start</a>
-  </main>
-</BaseLayout>
-<style>
-  .nf { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 24px; padding: 32px var(--gutter); max-width: 1440px; margin-inline: auto; }
-  h1 { font-size: var(--fs-5); }
-</style>
+<NotFound />

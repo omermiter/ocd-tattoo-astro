@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node scripts/make-cutouts.mjs && astro dev",
-    "build": "node scripts/make-cutouts.mjs && node scripts/check-contrast.mjs && astro build && node scripts/add-csp.mjs && node scripts/check-images.mjs",
+    "build": "node scripts/check-i18n.mjs && node scripts/make-cutouts.mjs && node scripts/check-contrast.mjs && astro build && node scripts/add-csp.mjs && node scripts/check-images.mjs && node scripts/check-seo.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
@@ -19,7 +19,10 @@
     "encode:hero": "node scripts/encode-hero-video.mjs",
     "cutouts": "node scripts/make-cutouts.mjs",
     "check:images": "node scripts/check-images.mjs",
-    "sync:drops": "node scripts/sync-drop-options.mjs"
+    "sync:drops": "node scripts/sync-drop-options.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "copy:he": "node scripts/list-hebrew-copy.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

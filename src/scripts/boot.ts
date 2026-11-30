@@ -1,5 +1,7 @@
 import { onPage } from './lifecycle';
 import { setSound, soundOn, coin } from './sound';
+import { ct } from './i18n';
+import './langbar';
 import './nav';
 import './search';
 import './hero-video';
@@ -23,7 +25,7 @@ onPage(() => {
   const sndState = document.getElementById('snd-state');
   const paintSnd = () => {
     snd?.setAttribute('aria-pressed', String(soundOn()));
-    if (sndState) sndState.textContent = soundOn() ? 'on' : 'off';
+    if (sndState) sndState.textContent = soundOn() ? ct('c.on') : ct('c.off');
   };
   paintSnd();
   if (snd) on(snd, 'click', () => { setSound(!soundOn()); paintSnd(); if (soundOn()) coin(); });
@@ -47,7 +49,7 @@ onPage(() => {
       const toast = document.createElement('p');
       toast.className = 'toast';
       toast.setAttribute('role', 'status');
-      toast.textContent = night ? 'Night mode unlocked' : 'Paper restored';
+      toast.textContent = night ? ct('c.toast.night') : ct('c.toast.paper');
       document.body.append(toast);
       setTimeout(() => toast.remove(), 2200);
     }

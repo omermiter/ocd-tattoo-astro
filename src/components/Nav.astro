@@ -1,25 +1,36 @@
 ---
 import { getSiteContent } from '../lib/content';
 import { whatsappLink, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../lib/contact';
+import { useI18n, stripLocale, lp } from '../i18n';
+import { pickLang } from '../i18n';
 interface Props { current: 'home' | 'flash' | 'work' | 'other' }
 const { current } = Astro.props;
+const { t, tn, l, locale } = useI18n(Astro);
 const c = await getSiteContent();
+const curPath = stripLocale(Astro.url.pathname);
+const dropName = (d: { data: { name: string; name_he?: string } }) => pickLang(locale, d.data.name, d.data.name_he, `drop "${d.data.name}": name_he`);
 const soldOut = !!c.drop && !c.archive && c.total > 0 && c.left === 0;
-const unit = c.days === 1 ? 'day' : 'days';
 const links = [
-  { id: 'drop', label: 'Drop', href: '/#drop', page: 'flash' },
-  { id: 'cleared', label: 'Work', href: '/#cleared', page: 'work' },
-  { id: 'rules', label: 'Rules', href: '/#rules' },
-  { id: 'reviews', label: 'Reviews', href: '/#reviews' },
-  { id: 'continue', label: 'Contact', href: '/#continue' },
+  { id: 'drop', label: t('nav.drop'), href: l('/#drop'), page: 'flash' },
+  { id: 'cleared', label: t('nav.work'), href: l('/#cleared'), page: 'work' },
+  { id: 'rules', label: t('nav.rules'), href: l('/#rules') },
+  { id: 'reviews', label: t('nav.reviews'), href: l('/#reviews') },
+  { id: 'continue', label: t('nav.contact'), href: l('/#continue') },
 ];
+// Language switch: real links to the same page in the other language (the browser adds filters/hash on click).
+const switcher = [
+  { code: 'en' as const, label: t('lang.en'), href: lp('en', curPath), name: 'English' },
+  { code: 'he' as const, label: t('lang.he'), href: lp('he', curPath), name: 'עברית' },
+];
+const pillLeft = c.left === 1 ? [t('pill.before1'), t('pill.after1')] : [t('pill.before'), t('pill.after')];
+const bold = (s: string, n: number) => s.replace('{n}', `<b>${n}</b>`);
 ---
 <header class="hud" data-hud data-current={current}>
   <div class="hud-bar" data-bar>
     <div class="hud-in wrap">
-      <a class="mark px" href="/#top" aria-label="OCD Tattoo, back to top" data-mark><span data-mark-text>OCD</span></a>
+      <a class="mark px" href={l('/#top')} aria-label={t('brand.top')} data-mark><span data-mark-text>OCD</span></a>
 
-      <nav class="links mono" aria-label="Main" data-links>
+      <nav class="links mono" aria-label={t('nav.main')} data-links>
         <i class="sel" data-sel aria-hidden="true"></i>
         {links.map((l) => (
           <a href={l.href} data-link={l.id} aria-current={l.page && l.page === current ? 'page' : undefined}><span data-label>{l.label}</span></a>
@@ -28,25 +39,30 @@ const links = [
 
       <div class="right">
         {c.pending && (
-          <a class="pill mono" href="/#drop" data-pill><span class="pill-name">{c.pending.data.name} · </span>soon</a>
+          <a class="pill mono" href={l('/#drop')} data-pill><span class="pill-name"><bdi>{dropName(c.pending)}</bdi> · </span>{t('nav.soon')}</a>
         )}
         {c.drop && !c.archive && (
-          <a class:list={['pill mono', { low: c.left > 0 && c.left < 4, out: soldOut }]} href="/#drop" data-pill>
+          <a class:list={['pill mono', { low: c.left > 0 && c.left < 4, out: soldOut }]} href={l('/#drop')} data-pill>
             {soldOut ? (
-              <span>Sold out{c.days !== null ? <> · next drop in <b>{c.days}</b> {unit}</> : null}</span>
+              <span>{t('pill.sold')}{c.days !== null ? <> · <Fragment set:html={bold(tn('nextdrop.in', c.days), c.days)} /></> : null}</span>
             ) : (
-              <><span class="pill-name">{c.drop.data.name} · </span><b data-pill-left>{c.left}</b> left</>
+              <><span class="pill-name"><bdi>{dropName(c.drop)}</bdi> · </span>{pillLeft[0] && <>{pillLeft[0]} </>}<b data-pill-left>{c.left}</b>{pillLeft[1] && <> {pillLeft[1]}</>}</>
             )}
           </a>
         )}
+        <div class="lang mono" role="group" aria-label={t('lang.aria')} data-lang>
+          {switcher.map((x) => (
+            <a href={x.href} hreflang={x.code} lang={x.code} data-lang-switch={x.code} data-base={x.href} aria-current={x.code === locale ? 'true' : undefined} aria-label={x.name}><span data-label>{x.label}</span></a>
+          ))}
+        </div>
         <button class="srch mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">
-          <span>Search</span><kbd aria-hidden="true">/</kbd>
+          <span>{t('nav.search')}</span><kbd aria-hidden="true">/</kbd>
         </button>
-        <button class="srch-ic" type="button" data-open-search aria-label="Search" aria-keyshortcuts="/ Control+K Meta+K">
+        <button class="srch-ic" type="button" data-open-search aria-label={t('nav.search')} aria-keyshortcuts="/ Control+K Meta+K">
           <svg viewBox="0 0 16 16" shape-rendering="crispEdges" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M4 1h6v1h2v1h1v6h-1v1h-1v1h-1l3 3v1h-1l-3-3H4v-1H2v-1H1V3h1V2h2zM4 3v1H3v4h1v1h4V8h1V4H8V3z"/></svg>
         </button>
-        <a class="cta btn btn-accent" href="/#drop">Press start</a>
-        <button class="menu-btn mono" type="button" data-menu aria-haspopup="dialog" aria-controls="pause">Menu</button>
+        <a class="cta btn btn-accent" href={l('/#drop')}>{t('nav.press')}</a>
+        <button class="menu-btn mono" type="button" data-menu aria-haspopup="dialog" aria-controls="pause">{t('nav.menu')}</button>
       </div>
     </div>
     <div class="xp" data-xp aria-hidden="true">{Array.from({ length: 40 }, () => <i></i>)}</div>
@@ -56,21 +72,26 @@ const links = [
 <div class="pause screen" id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-h" hidden data-pause>
   <div class="pause-in wrap">
     <div class="pause-top">
-      <p class="px pause-title" id="pause-h">Paused</p>
-      <button class="resume btn" type="button" data-resume>Resume</button>
+      <p class="px pause-title" id="pause-h">{t('pause.title')}</p>
+      <button class="resume btn" type="button" data-resume>{t('pause.resume')}</button>
     </div>
     <ul class="opts" data-opts>
-      <li><a href="/#drop"><i aria-hidden="true"></i>Drop</a></li>
-      <li><a href="/flash/"><i aria-hidden="true"></i>Flash archive</a></li>
-      <li><a href="/work/"><i aria-hidden="true"></i>Work</a></li>
-      <li><a href="/#rules"><i aria-hidden="true"></i>Rules</a></li>
-      <li><a href="/#reviews"><i aria-hidden="true"></i>Reviews</a></li>
-      <li><a href="/#continue"><i aria-hidden="true"></i>Contact</a></li>
+      <li><a href={l('/#drop')}><i aria-hidden="true"></i>{t('nav.drop')}</a></li>
+      <li><a href={l('/flash/')}><i aria-hidden="true"></i>{t('nav.flash')}</a></li>
+      <li><a href={l('/work/')}><i aria-hidden="true"></i>{t('nav.work')}</a></li>
+      <li><a href={l('/#rules')}><i aria-hidden="true"></i>{t('nav.rules')}</a></li>
+      <li><a href={l('/#reviews')}><i aria-hidden="true"></i>{t('nav.reviews')}</a></li>
+      <li><a href={l('/#continue')}><i aria-hidden="true"></i>{t('nav.contact')}</a></li>
     </ul>
     <div class="pause-bot">
       <a class="mono" href={whatsappLink()} target="_blank" rel="noopener">WhatsApp</a>
       <a class="mono" href={INSTAGRAM_URL} target="_blank" rel="noopener">Instagram {INSTAGRAM_HANDLE}</a>
-      <a class="btn btn-accent" href="/#drop" data-pause-cta>Press start</a>
+      <div class="lang lang-pause mono" role="group" aria-label={t('lang.aria')}>
+        {switcher.map((x) => (
+          <a href={x.href} hreflang={x.code} lang={x.code} data-lang-switch={x.code} data-base={x.href} aria-current={x.code === locale ? 'true' : undefined} aria-label={x.name}><span data-label>{x.label}</span></a>
+        ))}
+      </div>
+      <a class="btn btn-accent" href={l('/#drop')} data-pause-cta>{t('nav.press')}</a>
     </div>
   </div>
 </div>
@@ -91,16 +112,19 @@ const links = [
   @keyframes flicker2 { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 1; } }
 
   .hud-in { display: flex; align-items: center; gap: 16px; height: calc(var(--nav-h) - 12px); }
-  .mark { font-size: var(--fs-4); line-height: 1; text-decoration: none; color: var(--text); margin-right: auto; display: inline-block; min-width: 3.4ch; }
+  .mark { font-size: var(--fs-4); line-height: 1; text-decoration: none; color: var(--text); margin-inline-end: auto; display: inline-block; min-width: 3.4ch; }
   .links { display: none; position: relative; gap: 28px; }
   .links a { position: relative; text-decoration: none; color: var(--text-dim); padding: 12px 0 12px 0; display: inline-block; }
   .links a:hover, .links a:focus-visible { color: var(--text); }
   .links a[aria-current] { color: var(--accent-strong); }
   .links a[data-link][aria-current='true'], .links a.is-active { color: var(--accent-strong); }
-  .sel { position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translateX(var(--sx, 0px)); opacity: var(--so, 0); transition: transform 0.24s steps(4), opacity 0.1s steps(1); pointer-events: none; }
-  .links a { padding-left: 14px; }
+  .sel { position: absolute; inset-inline-start: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translateX(var(--sx, 0px)); opacity: var(--so, 0); transition: transform 0.24s steps(4), opacity 0.1s steps(1); pointer-events: none; }
+  .links a { padding-inline-start: 14px; }
 
   .right { display: flex; align-items: center; gap: 8px; }
+  .right .lang { display: none; }
+  .pause-bot .lang { display: flex; width: 100%; }
+  .pause-bot .lang a { flex: 1; justify-content: center; min-height: 48px; font-size: 16px; }
   .pill { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; border: 1px solid var(--detail); background: var(--detail); color: var(--detail-ink); padding: 0 10px; height: 32px; white-space: nowrap; }
   .pill b { font-weight: 400; }
   .pill:hover { background: var(--detail-text); color: var(--bg); }
@@ -121,8 +145,9 @@ const links = [
   .xp i.on { background: var(--detail); }
 
   @media (min-width: 900px) {
+    .right .lang { display: inline-flex; }
     .links { display: flex; margin-inline: auto; }
-    .mark { margin-right: 0; }
+    .mark { margin-inline-end: 0; }
     .srch { display: inline-flex; }
     .srch-ic, .menu-btn { display: none; }
     .pill-name { display: inline; }
@@ -150,7 +175,7 @@ const links = [
   .opts li { animation: opt-in 0.2s steps(3) backwards; }
   .opts li:nth-child(1) { animation-delay: 0.35s; } .opts li:nth-child(2) { animation-delay: 0.42s; } .opts li:nth-child(3) { animation-delay: 0.49s; }
   .opts li:nth-child(4) { animation-delay: 0.56s; } .opts li:nth-child(5) { animation-delay: 0.63s; } .opts li:nth-child(6) { animation-delay: 0.7s; }
-  @keyframes opt-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+  @keyframes opt-in { from { opacity: 0; transform: translateX(calc(var(--dir) * -16px)); } to { opacity: 1; transform: none; } }
   .pause-bot { display: grid; gap: 12px; margin-top: 24px; }
   .pause-bot .mono { text-decoration: none; border: 1px solid var(--line); padding: 14px 16px; min-height: 48px; display: flex; align-items: center; }
   .pause-bot .btn { justify-content: center; width: 100%; }

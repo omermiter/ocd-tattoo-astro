@@ -1,25 +1,29 @@
 ---
 import { Image } from 'astro:assets';
 import { flashSized } from '../lib/flashArt';
+import { useI18n, pickLang, lp } from '../i18n';
 import type { WorkItem, FlashItem } from '../lib/catalog';
 interface Props { w: WorkItem; flash?: FlashItem; lazy?: boolean }
 const { w, flash, lazy = true } = Astro.props;
+const { t, locale, date: fmtD } = useI18n(Astro);
+const title = pickLang(locale, w.title, w.title_he, `work "${w.title}": title_he`);
+const bpLabel = w.body_part ? t(`body.${w.body_part}` as any) : undefined;
 const flashHover = flash ? (await flashSized(flash.image, 720)).src : undefined; // hover swap canvas: light WebP, not the original
-const date = w.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+const date = fmtD(w.date);
 ---
 <li
   class="wt" data-tile data-uid={`work:${w.slug}`} data-slug={w.slug}
   data-stage={w.stage} data-cat={w.category ?? ''} data-body={w.body_part ?? ''} data-colors={w.colors.join('|')} data-linked={w.flashSlug ? 'yes' : 'no'} data-date={w.date.getTime()}
 >
-  <a class="wt-hit is-select" href={w.url} data-hit>
+  <a class="wt-hit is-select" href={lp(locale, w.url)} data-hit>
     <span class="wt-frame" data-art {...(flash ? { 'data-flash-src': flashHover, 'data-flash-n': flash.image.width } : {})} style={`background-color:${w.dominant}33`}>
       <Image quality={72} src={w.images[0]} alt="" widths={[320, 480, 640, 800]} sizes="(min-width: 1200px) 22vw, (min-width: 768px) 30vw, calc((100vw - 48px) / 2)" width={720} height={900} loading={lazy ? 'lazy' : 'eager'} decoding="async" />
-      {w.stage === 'healed' && <span class="badge mono">Healed</span>}
+      {w.stage === 'healed' && <span class="badge mono">{t('stage.healed')}</span>}
       <canvas data-dissolve aria-hidden="true"></canvas>
     </span>
     <span class="wt-cap">
-      <span class="t">{w.title}</span>
-      <span class="mono dim">{[w.body_part ?? w.placement, date].filter(Boolean).join(' · ')}</span>
+      <span class="t">{title}</span>
+      <span class="mono dim">{[bpLabel ?? (locale === 'he' && w.placement_he ? w.placement_he : w.placement), date].filter(Boolean).join(' · ')}</span>
     </span>
   </a>
 </li>

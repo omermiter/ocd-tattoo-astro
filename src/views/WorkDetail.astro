@@ -1,0 +1,114 @@
+---
+import '../styles/browse.css';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Chrome from '../components/Chrome.astro';
+import FlashTile from '../components/FlashTile.astro';
+import WorkTile from '../components/WorkTile.astro';
+import SiteFoot from '../components/SiteFoot.astro';
+import { getCatalog } from '../lib/catalog';
+import { useI18n, pickLang, lp } from '../i18n';
+import { breadcrumbLd } from '../lib/seo';
+
+const { slug } = Astro.props;
+const { t, l, locale, date: fmtD } = useI18n(Astro);
+const { work, flash } = await getCatalog();
+const w = work.find((x) => x.slug === slug)!;
+const flashBySlug = new Map(flash.map((x) => [x.slug, x]));
+const linked = w.flashSlug ? flashBySlug.get(w.flashSlug) : undefined;
+const similar = w.similar.map((s) => work.find((x) => x.slug === s)!).slice(0, 6);
+const og = await getImage({ src: w.images[0], width: 1200, height: 630, fit: 'cover', format: 'jpeg' });
+const wTitle = pickLang(locale, w.title, w.title_he, `work "${w.title}": title_he`);
+const wAlt = pickLang(locale, w.alt, w.alt_he, `work "${w.title}": alt_he`);
+const date = fmtD(w.date, { month: 'long', year: 'numeric' });
+const stageLabel = w.stage === 'healed' ? t('stage.healed') : t('stage.fresh');
+const bp = w.body_part && w.body_part !== 'other' ? t(`body.${w.body_part}` as any) : undefined;
+const catLabel = w.category ? (t(`cat.${w.category}` as any) === `cat.${w.category}` ? w.category : t(`cat.${w.category}` as any)) : undefined;
+const desc = t('wk.desc', { title: wTitle, stage: locale === 'he' ? stageLabel : stageLabel.toLowerCase(), part: bp ? t('wk.part', { bp: locale === 'he' ? bp : bp.toLowerCase() }) : '', alt: wAlt });
+---
+<BaseLayout title={t('wk.title', { title: wTitle })} description={desc} image={og.src} structuredData={breadcrumbLd([{ name: t('crumbs.home'), path: '/' }, { name: t('workidx.h'), path: '/work/' }, { name: wTitle, path: w.url }], locale)}>
+  <Chrome current="work" />
+  <main id="main" class="detail">
+    <div class="wrap">
+      <nav class="crumbs mono dim" aria-label={t('crumbs.aria')}><a href={l('/')}>{t('crumbs.home')}</a> / <a href={l('/work/')}>{t('workidx.h')}</a> / <span aria-current="page">{wTitle}</span></nav>
+      <div class="d-grid">
+        <div class="gallery" data-gallery role="group" aria-roledescription="carousel" aria-label={t('wk.gallery.aria', { title: wTitle })}>
+          <ul class="g-track" data-track tabindex="0" aria-label={t('wk.track.aria')}>
+            {w.images.map((im, i) => (
+              <li aria-label={t('wk.photo', { i: i + 1, n: w.images.length })}>
+                <Image quality={74} src={im} alt={wAlt} widths={[480, 720, 1080]} sizes="(min-width: 900px) 58vw, 100vw" width={1080} height={1350} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+              </li>
+            ))}
+          </ul>
+          {w.images.length > 1 && (
+            <div class="g-ctl mono">
+              <button type="button" data-prev aria-label={t('wk.prevAria')}>{t('wk.prev')}</button>
+              <span aria-live="polite"><span data-cur>1</span> / {w.images.length}</span>
+              <button type="button" data-next aria-label={t('wk.nextAria')}>{t('wk.next')}</button>
+            </div>
+          )}
+        </div>
+        <div class="d-info">
+          <p class="mono tag">{stageLabel}</p>
+          <h1 class="d-title px">{wTitle}</h1>
+          <dl class="d-facts mono">
+            <dt>{t('wk.f.stage')}</dt><dd>{stageLabel}</dd>
+            {w.body_part && <><dt>{t('wk.f.body')}</dt><dd>{t(`body.${w.body_part}` as any)}</dd></>}
+            {w.size_cm && <><dt>{t('wk.f.size')}</dt><dd>{t('cm', { n: w.size_cm })}</dd></>}
+            {catLabel && <><dt>{t('wk.f.category')}</dt><dd>{catLabel}</dd></>}
+            <dt>{t('wk.f.date')}</dt><dd>{date}</dd>
+          </dl>
+          {linked && (
+            <div class="d-cleared">
+              <p class="mono">{t('wk.fromFlash')}</p>
+              <ul class="strip one"><FlashTile f={linked} /></ul>
+            </div>
+          )}
+          <div class="d-cta">
+            <a class="btn btn-accent" href={l('/#drop')}>{t('wk.seeDrop')}</a>
+            <a class="btn" href={l('/work/')}>{t('wk.all')}</a>
+          </div>
+        </div>
+      </div>
+
+      {similar.length > 0 && (
+        <section class="more-like" aria-labelledby="ml-h">
+          <h2 id="ml-h">{t('wk.moreLike')}</h2>
+          <ul class="grid work">{similar.map((s) => <WorkTile w={s} flash={s.flashSlug ? flashBySlug.get(s.flashSlug) : undefined} />)}</ul>
+        </section>
+      )}
+    </div>
+    <SiteFoot />
+  </main>
+</BaseLayout>
+<script>
+  import { onPage } from '../scripts/lifecycle';
+  import { isRtl } from '../scripts/i18n';
+  onPage(() => {
+    const g = document.querySelector<HTMLElement>('[data-gallery]');
+    const track = g?.querySelector<HTMLElement>('[data-track]');
+    if (!g || !track) return;
+    const cur = g.querySelector<HTMLElement>('[data-cur]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Right-to-left: the first photo is on the right, "next" scrolls left and scrollLeft counts down from 0.
+    const go = (d: number) => track.scrollBy({ left: (isRtl() ? -d : d) * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+    const upd = () => { if (cur) cur.textContent = String(Math.round(Math.abs(track.scrollLeft) / track.clientWidth) + 1); };
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      const nextKey = isRtl() ? 'ArrowLeft' : 'ArrowRight', prevKey = isRtl() ? 'ArrowRight' : 'ArrowLeft';
+      if (e.key === nextKey) { e.preventDefault(); go(1); } else if (e.key === prevKey) { e.preventDefault(); go(-1); }
+    };
+    const prev = () => go(-1), next = () => go(1);
+    g.querySelector('[data-prev]')?.addEventListener('click', prev);
+    g.querySelector('[data-next]')?.addEventListener('click', next);
+    track.addEventListener('scroll', upd, { passive: true });
+    document.addEventListener('keydown', key);
+    return () => {
+      g.querySelector('[data-prev]')?.removeEventListener('click', prev);
+      g.querySelector('[data-next]')?.removeEventListener('click', next);
+      track.removeEventListener('scroll', upd);
+      document.removeEventListener('keydown', key);
+    };
+  });
+</script>

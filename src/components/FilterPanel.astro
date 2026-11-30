@@ -1,19 +1,21 @@
 ---
+import { useI18n } from '../i18n';
 export interface Opt { value: string; label: string; hex?: string; count?: number }
 export interface Group { key: string; label: string; attr: string; kind: 'chips' | 'colors' | 'price'; options?: Opt[]; min?: number; max?: number; step?: number }
 interface Props { groups: Group[]; sorts: { value: string; label: string }[]; total: number }
 const { groups, sorts, total } = Astro.props;
+const { t } = useI18n(Astro);
 ---
 <div class="fp" data-filters hidden>
   <div class="fp-sheet" id="filter-sheet" data-sheet>
     <div class="fp-head">
-      <p class="px fp-title">Filters</p>
-      <button class="fp-close mono" type="button" data-sheet-close>Close</button>
+      <p class="px fp-title">{t('fp.title')}</p>
+      <button class="fp-close mono" type="button" data-sheet-close>{t('fp.close')}</button>
     </div>
 
     <div class="fp-body">
       <div class="fp-group">
-        <label class="mono dim" for="f-sort">Sort</label>
+        <label class="mono dim" for="f-sort">{t('fp.sort')}</label>
         <select id="f-sort" class="sel-input" data-sort>
           {sorts.map((s) => <option value={s.value}>{s.label}</option>)}
         </select>
@@ -25,8 +27,8 @@ const { groups, sorts, total } = Astro.props;
           {g.kind === 'price' ? (
             <div class="price-range" data-price-range data-min={g.min} data-max={g.max}>
               <p class="mono price-out" data-price-out aria-live="off"></p>
-              <input type="range" min={g.min} max={g.max} step={g.step} value={g.min} data-price-min aria-label="Minimum price" />
-              <input type="range" min={g.min} max={g.max} step={g.step} value={g.max} data-price-max aria-label="Maximum price" />
+              <input type="range" min={g.min} max={g.max} step={g.step} value={g.min} data-price-min aria-label={t('fp.minPrice')} />
+              <input type="range" min={g.min} max={g.max} step={g.step} value={g.max} data-price-max aria-label={t('fp.maxPrice')} />
             </div>
           ) : (
             <div class="chips">
@@ -44,7 +46,7 @@ const { groups, sorts, total } = Astro.props;
     </div>
 
     <div class="fp-foot">
-      <button class="show btn btn-accent" type="button" data-sheet-close>Show <span data-show-count>{total}</span> results</button>
+      <button class="show btn btn-accent" type="button" data-sheet-close>{t('fp.show.a')} <span data-show-count>{total}</span> {t('fp.show.b')}</button>
     </div>
   </div>
   <div class="fp-backdrop" data-sheet-close></div>

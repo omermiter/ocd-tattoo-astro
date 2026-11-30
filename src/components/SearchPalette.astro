@@ -1,5 +1,7 @@
 ---
 import { getCatalog } from '../lib/catalog';
+import { useI18n } from '../i18n';
+const { t, l } = useI18n(Astro);
 const { flash, work, current } = await getCatalog();
 // Top categories across flash + work, most used first.
 const counts = new Map<string, number>();
@@ -7,39 +9,39 @@ for (const i of [...flash, ...work]) if (i.category) counts.set(i.category, (cou
 const cats = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
 const q = (obj: Record<string, string>) => '?' + new URLSearchParams(obj).toString();
 ---
-<div class="pal" id="palette" role="dialog" aria-modal="true" aria-label="Search flash and tattoo work" hidden data-pal data-cats={JSON.stringify(cats)}>
+<div class="pal" id="palette" role="dialog" aria-modal="true" aria-label={t('pal.aria')} hidden data-pal data-cats={JSON.stringify(cats)}>
   <div class="pal-backdrop" data-pal-close></div>
   <div class="pal-panel">
     <div class="pal-head">
       <i class="arr" aria-hidden="true"></i>
-      <input id="pal-input" class="pal-input" type="text" role="combobox" aria-expanded="false" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search" dir="auto" placeholder="Search flash, work, or a number like 07" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
-      <button class="pal-esc mono" type="button" data-pal-close aria-label="Close search">Esc</button>
+      <input id="pal-input" class="pal-input" type="text" role="combobox" aria-expanded="false" aria-controls="pal-list" aria-autocomplete="list" aria-label={t('pal.input')} dir="auto" placeholder={t('pal.ph')} autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" />
+      <button class="pal-esc mono" type="button" data-pal-close aria-label={t('pal.close')}>{t('pal.esc')}</button>
     </div>
 
     <div class="pal-body" data-pal-body>
       <div data-quick>
-        <p class="mono dim">Quick picks</p>
+        <p class="mono dim">{t('pal.quick')}</p>
         <div class="chips">
-          {current && <a class="chip" href={`/flash/${q({ drop: current.id })}`}>Current drop</a>}
-          <a class="chip" href={`/flash/${q({ status: 'available' })}`}>Available now</a>
-          <a class="chip" href={`/work/${q({ stage: 'healed' })}`}>Healed work</a>
-          {cats.map((c) => <a class="chip" href={`/flash/${q({ cat: c })}`}>{c}</a>)}
+          {current && <a class="chip" href={l(`/flash/${q({ drop: current.id })}`)}>{t('pal.current')}</a>}
+          <a class="chip" href={l(`/flash/${q({ status: 'available' })}`)}>{t('pal.availableNow')}</a>
+          <a class="chip" href={l(`/work/${q({ stage: 'healed' })}`)}>{t('pal.healed')}</a>
+          {cats.map((c) => <a class="chip" href={l(`/flash/${q({ cat: c })}`)}>{t(`cat.${c}` as any) === `cat.${c}` ? c : t(`cat.${c}` as any)}</a>)}
         </div>
         <div data-recent hidden>
-          <p class="mono dim recent-h"><span>Recent</span><button type="button" class="clear mono" data-clear>Clear</button></p>
+          <p class="mono dim recent-h"><span>{t('pal.recent')}</span><button type="button" class="clear mono" data-clear>{t('pal.clear')}</button></p>
           <div class="chips" data-recent-list></div>
         </div>
       </div>
 
       <div data-results hidden>
-        <ul id="pal-list" class="list" role="listbox" aria-label="Results" data-list></ul>
+        <ul id="pal-list" class="list" role="listbox" aria-label={t('pal.results')} data-list></ul>
       </div>
 
       <div data-empty hidden class="empty">
-        <p class="px empty-t">Nothing like that yet.</p>
-        <p class="dim">Try a category, a color, or a number.</p>
+        <p class="px empty-t">{t('pal.empty.t')}</p>
+        <p class="dim">{t('pal.empty.p')}</p>
         <div class="chips" data-empty-chips></div>
-        <a class="btn" data-custom href="#" target="_blank" rel="noopener">Want something custom? Message me</a>
+        <a class="btn" data-custom href="#" target="_blank" rel="noopener">{t('pal.custom')}</a>
       </div>
     </div>
     <p class="sr-only" aria-live="polite" data-pal-live></p>

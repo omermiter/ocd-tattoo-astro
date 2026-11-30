@@ -46,6 +46,11 @@ content:
         label: Name
         type: string
         required: true
+      - name: title_he
+        label: "עברית · שם העיצוב"
+        type: string
+        required: false
+        description: "Hebrew name of the design (used in the Hebrew title and search). If empty, the English name shows on the Hebrew site."
       - name: image
         label: Pixel design (PNG)
         type: image
@@ -184,6 +189,11 @@ content:
         type: string
         required: true
         description: 'For example "Drop 04".'
+      - name: name_he
+        label: "עברית · שם הדרופ"
+        type: string
+        required: false
+        description: "Hebrew name of the drop. If empty, the English name shows on the Hebrew site."
       - name: start_date
         label: Starts
         type: date
@@ -204,6 +214,10 @@ content:
         description: "Switch ON for exactly one drop. The site build stops with a clear message if none or several are current."
       - name: intro
         label: Short intro
+        type: text
+        required: false
+      - name: intro_he
+        label: "עברית · הקדמה קצרה"
         type: text
         required: false
 
@@ -228,6 +242,11 @@ content:
         label: Title
         type: string
         required: true
+      - name: title_he
+        label: "עברית · שם"
+        type: string
+        required: false
+        description: "Hebrew name. If empty, the English name shows on the Hebrew site."
       - name: images
         label: Photos
         type: image
@@ -258,6 +277,10 @@ content:
         type: string
         required: false
         description: 'For example "Forearm".'
+      - name: placement_he
+        label: "עברית · מיקום בגוף"
+        type: string
+        required: false
       - name: size_cm
         label: Size (cm)
         type: number
@@ -283,6 +306,11 @@ content:
         type: string
         required: true
         description: 'One plain sentence, for example "Color pixel art tattoo of a blue dragon on a forearm".'
+      - name: alt_he
+        label: "עברית · תיאור לקוראי מסך (חשוב ל-SEO)"
+        type: string
+        required: false
+        description: "Hebrew image description: one plain sentence such as: קעקוע פיקסל ארט צבעוני של דרקון כחול על האמה. Google reads it, so write what is in the photo."
 
       - name: category
         label: Category
@@ -355,6 +383,16 @@ content:
         type: text
         required: true
         description: "Short, word for word from Google."
+      - name: lang
+        label: Language the review is written in
+        type: select
+        required: false
+        default: en
+        description: "Informational: every review shows on both the English and the Hebrew site, unchanged."
+        options:
+          values:
+            - { name: en, label: English }
+            - { name: he, label: "עברית" }
       - name: rating
         label: Stars (1 to 5)
         type: number
@@ -398,10 +436,20 @@ content:
         type: string
         required: false
         description: "Short label in the video window's title bar, for example Session 07. Leave empty to show NOW PLAYING."
+      - name: hero_video_caption_he
+        label: "עברית · תווית חלון הווידאו"
+        type: string
+        required: false
+        description: "Short label in the video window on the Hebrew home page. Leave empty to use the English label."
       - name: hero_tagline
         label: Homepage tagline
         type: string
         required: true
+      - name: hero_tagline_he
+        label: "עברית · משפט הפתיחה"
+        type: string
+        required: false
+        description: "The big sentence on the Hebrew home page."
       - name: whatsapp_number
         label: WhatsApp number
         type: string
@@ -423,6 +471,11 @@ content:
         label: Studio address
         type: string
         required: true
+      - name: address_he
+        label: "עברית · כתובת"
+        type: string
+        required: false
+        description: "The studio address in Hebrew, for example: רחוב ויצמן 42, כפר סבא."
       - name: google_reviews_url
         label: Google Reviews link
         type: string
@@ -441,3 +494,13 @@ content:
         label: Google search description
         type: text
         required: true
+      - name: seo_title_he
+        label: "עברית · כותרת בגוגל"
+        type: string
+        required: false
+        description: "Hebrew Google search title for the home page. Keep it under about 60 characters, with the words people search for (for example: קעקועי פיקסל ארט בכפר סבא)."
+      - name: seo_description_he
+        label: "עברית · תיאור בגוגל"
+        type: text
+        required: false
+        description: "Hebrew Google search description for the home page (about 150 characters)."

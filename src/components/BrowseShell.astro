@@ -1,4 +1,5 @@
 ---
+import { useI18n } from '../i18n';
 import FilterPanel, { type Group } from './FilterPanel.astro';
 interface Props {
   kind: 'flash' | 'work';
@@ -10,10 +11,11 @@ interface Props {
   home: string;
 }
 const { kind, title, intro, total, groups, sorts, home } = Astro.props;
+const { t, l } = useI18n(Astro);
 ---
 <section class="browse" data-browse={kind} data-total={total} aria-labelledby="browse-h">
   <div class="wrap">
-    <nav class="crumbs mono dim" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">{title}</span></nav>
+    <nav class="crumbs mono dim" aria-label={t('crumbs.aria')}><a href={l('/')}>{t('crumbs.home')}</a> / <span aria-current="page">{title}</span></nav>
     <div class="b-head">
       <h1 id="browse-h" class="px" data-split>{title}</h1>
       <p class="intro">{intro}</p>
@@ -21,9 +23,9 @@ const { kind, title, intro, total, groups, sorts, home } = Astro.props;
 
     <div class="toolbar" data-toolbar>
       <div class="tb-row">
-        <button class="f-open mono" type="button" data-sheet-open aria-haspopup="dialog" aria-controls="filter-sheet" hidden>Filters <span class="fbadge" data-fbadge hidden>0</span></button>
-        <label class="qbox" hidden data-qbox><span class="sr-only">Search these</span>
-          <input type="search" data-q dir="auto" placeholder="Search these…" autocomplete="off" spellcheck="false" />
+        <button class="f-open mono" type="button" data-sheet-open aria-haspopup="dialog" aria-controls="filter-sheet" hidden>{t('browse.filters')} <span class="fbadge" data-fbadge hidden>0</span></button>
+        <label class="qbox" hidden data-qbox><span class="sr-only">{t('browse.searchLabel')}</span>
+          <input type="search" data-q dir="auto" placeholder={t('browse.searchPh')} autocomplete="off" spellcheck="false" />
         </label>
         {kind === 'flash' && (
           <button class="surprise mono" type="button" data-surprise hidden>
@@ -33,31 +35,31 @@ const { kind, title, intro, total, groups, sorts, home } = Astro.props;
               <rect class="d d4" x="3" y="7" width="2" height="2"/><rect class="d d5" x="7" y="7" width="2" height="2"/><rect class="d d6" x="11" y="7" width="2" height="2"/>
               <rect class="d d7" x="3" y="11" width="2" height="2"/><rect class="d d9" x="11" y="11" width="2" height="2"/>
             </svg>
-            <span>Surprise me</span>
+            <span>{t('browse.surprise')}</span>
           </button>
         )}
       </div>
       <div class="tb-row act" data-activebar hidden>
-        <ul class="active" data-active aria-label="Active filters"></ul>
-        <button class="clear-all mono" type="button" data-clear-all>Clear all</button>
+        <ul class="active" data-active aria-label={t('browse.activeAria')}></ul>
+        <button class="clear-all mono" type="button" data-clear-all>{t('browse.clearAll')}</button>
       </div>
-      <p class="count mono" role="status" aria-live="polite" data-count>Showing {total} of {total}</p>
+      <p class="count mono" role="status" aria-live="polite" data-count>{t('c.browse.showing', { a: total, b: total })}</p>
     </div>
 
     <div class="layout">
-      <aside class="side" aria-label="Filters">
+      <aside class="side" aria-label={t('browse.filters')}>
         <FilterPanel groups={groups} sorts={sorts} total={total} />
       </aside>
       <div class="main-col">
         <slot />
         <div class="none" data-none hidden>
-          <p class="px none-t">No matches. Yet.</p>
-          <p class="dim">Easing off the last filter usually fixes it.</p>
-          <div class="none-actions"><button class="btn" type="button" data-undo>Remove last filter</button><button class="btn" type="button" data-clear-all>Clear all</button></div>
+          <p class="px none-t">{t('browse.none.t')}</p>
+          <p class="dim">{t('browse.none.p')}</p>
+          <div class="none-actions"><button class="btn" type="button" data-undo>{t('browse.undo')}</button><button class="btn" type="button" data-clear-all>{t('browse.clearAll')}</button></div>
         </div>
       </div>
     </div>
-    <p class="more mono dim"><a href={home}>Back to the home page</a></p>
+    <p class="more mono dim"><a href={l(home)}>{t('browse.back')}</a></p>
   </div>
 </section>
 
@@ -98,6 +100,6 @@ const { kind, title, intro, total, groups, sorts, home } = Astro.props;
   @media (min-width: 900px) {
     .layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 40px; align-items: start; }
     :global(.js) .f-open { display: none; }
-    :global(.js) .side { position: sticky; top: calc(var(--nav-h) + 16px); max-height: calc(100svh - var(--nav-h) - 32px); overflow-y: auto; padding-right: 8px; }
+    :global(.js) .side { position: sticky; top: calc(var(--nav-h) + 16px); max-height: calc(100svh - var(--nav-h) - 32px); overflow-y: auto; padding-inline-end: 8px; }
   }
 </style>

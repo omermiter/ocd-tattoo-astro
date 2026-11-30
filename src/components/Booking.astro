@@ -1,11 +1,13 @@
 ---
+import { useI18n } from '../i18n';
+const { t, l } = useI18n(Astro);
 ---
 <section class="book" id="book" hidden tabindex="-1" aria-labelledby="book-h">
-  <button type="button" class="back mono" id="book-back">&larr; Back to designs</button>
+  <button type="button" class="back mono" id="book-back">{t('book.back')}</button>
 
   <div class="state" id="book-form-state">
-    <p class="mono dim">Save file · slot 1 of 1</p>
-    <h3 id="book-h" class="px">Player 2 ready</h3>
+    <p class="mono dim">{t('book.save')}</p>
+    <h3 id="book-h" class="px">{t('book.player2')}</h3>
 
     <div class="slot">
       <div class="slot-art" id="slot-art" aria-hidden="true"></div>
@@ -13,72 +15,71 @@
         <span class="slot-no px" id="slot-no"></span>
         <span id="slot-name"></span>
         <span class="dim" id="slot-spec"></span>
-        <a class="slot-more" id="slot-more" href="/flash/">View details</a>
+        <a class="slot-more" id="slot-more" href={l('/flash/')}>{t('book.more')}</a>
       </div>
     </div>
 
     <form id="book-form" novalidate>
-        <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="hp" aria-hidden="true"><label>{t('contact.hp')}<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
       <div class="field">
-        <label class="mono" for="b-name">Name</label>
-        <input id="b-name" name="name" autocomplete="name" required aria-describedby="e-name" />
+        <label class="mono" for="b-name">{t('book.name')}</label>
+        <input id="b-name" name="name" dir="auto" autocomplete="name" required aria-describedby="e-name" />
         <p class="err mono" id="e-name" data-err="name" role="alert"></p>
       </div>
       <div class="field">
-        <label class="mono" for="b-phone">Phone / WhatsApp</label>
-        <input id="b-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone" />
+        <label class="mono" for="b-phone">{t('book.phone')}</label>
+        <input id="b-phone" name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone" />
         <p class="err mono" id="e-phone" data-err="phone" role="alert"></p>
       </div>
       <div class="field">
-        <label class="mono" for="b-ig">Instagram <span class="dim">(optional)</span></label>
-        <input id="b-ig" name="instagram" autocomplete="off" autocapitalize="none" placeholder="@handle" aria-describedby="e-ig" />
+        <label class="mono" for="b-ig">{t('book.ig')} <span class="dim">{t('book.optional')}</span></label>
+        <input id="b-ig" name="instagram" dir="ltr" autocomplete="off" autocapitalize="none" placeholder="@handle" aria-describedby="e-ig" />
         <p class="err mono" id="e-ig" data-err="instagram" role="alert"></p>
       </div>
       <div class="field">
-        <label class="mono" for="b-place">Placement</label>
-        <input id="b-place" name="placement" list="places" required placeholder="e.g. forearm, calf, ribs" aria-describedby="e-place" />
+        <label class="mono" for="b-place">{t('book.place')}</label>
+        <input id="b-place" name="placement" dir="auto" list="places" required placeholder={t('book.place.ph')} aria-describedby="e-place" />
         <datalist id="places">
-          <option value="Forearm"></option><option value="Upper arm"></option><option value="Calf"></option>
-          <option value="Thigh"></option><option value="Shoulder"></option><option value="Ribs"></option>
-          <option value="Chest"></option><option value="Ankle"></option>
+          {(['forearm', 'upper', 'calf', 'thigh', 'shoulder', 'ribs', 'chest', 'ankle'] as const).map((k) => <option value={t(`place.${k}`)}></option>)}
         </datalist>
         <p class="err mono" id="e-place" data-err="placement" role="alert"></p>
       </div>
       <div class="field">
-        <label class="mono" for="b-dates">Preferred dates</label>
-        <input id="b-dates" name="dates" required placeholder="e.g. any Tuesday in January" aria-describedby="e-dates" />
+        <label class="mono" for="b-dates">{t('book.dates')}</label>
+        <input id="b-dates" name="dates" dir="auto" required placeholder={t('book.dates.ph')} aria-describedby="e-dates" />
         <p class="err mono" id="e-dates" data-err="dates" role="alert"></p>
       </div>
       <div class="field">
-        <label class="mono" for="b-notes">Notes <span class="dim">(optional)</span></label>
-        <textarea id="b-notes" name="notes" rows="3"></textarea>
+        <label class="mono" for="b-notes">{t('book.notes')} <span class="dim">{t('book.optional')}</span></label>
+        <textarea id="b-notes" name="notes" dir="auto" rows="3"></textarea>
       </div>
 
       <button class="btn btn-accent coin-btn" type="submit" id="book-submit">
-        <i class="coin-ico" aria-hidden="true"></i><span>Insert coin</span>
+        <i class="coin-ico" aria-hidden="true"></i><span>{t('book.coin')}</span>
       </button>
+      {t('book.coin.hint') && <p class="coin-hint mono dim">{t('book.coin.hint')}</p>}
       <p class="help">
-        This reserves the design for you. Omer will follow up on WhatsApp about the deposit. Nothing is charged on this site.
+        {t('book.help')}
       </p>
     </form>
 
     <div class="fallback" id="book-fallback" hidden role="alert">
-      <p class="mono">Couldn't reach the server</p>
-      <p>Your details are still here. Send the same request on WhatsApp instead and Omer gets it straight away.</p>
-      <a class="btn" id="book-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <p class="mono">{t('book.fb.title')}</p>
+      <p>{t('book.fb.text')}</p>
+      <a class="btn" id="book-wa" href="#" target="_blank" rel="noopener">{t('book.fb.btn')}</a>
     </div>
   </div>
 
   <div class="state done" id="book-done" hidden tabindex="-1">
-    <p class="mono tag">Slot reserved</p>
-    <h3 class="px" id="done-h">Saved. Player 1 slot reserved.</h3>
+    <p class="mono tag">{t('book.done.tag')}</p>
+    <h3 class="px" id="done-h">{t('book.done.h')}</h3>
     <p class="lede-s" id="done-sub"></p>
     <ol class="steps">
-      <li><span class="px">1</span><p>Omer messages you about the deposit. That is what locks the slot in.</p></li>
-      <li><span class="px">2</span><p>You pick a date together and talk placement.</p></li>
-      <li><span class="px">3</span><p>You get tattooed. The design is cleared for good.</p></li>
+      <li><span class="px">1</span><p>{t('book.step1')}</p></li>
+      <li><span class="px">2</span><p>{t('book.step2')}</p></li>
+      <li><span class="px">3</span><p>{t('book.step3')}</p></li>
     </ol>
-    <button class="btn" type="button" id="done-back">Back to designs</button>
+    <button class="btn" type="button" id="done-back">{t('book.done.back')}</button>
   </div>
 </section>
 
@@ -125,6 +126,7 @@
   import { attachValidation, required, pattern, sendToWorker, PHONE_RE, IG_RE } from '../lib/form';
   import { coin, tick } from '../scripts/sound';
   import { onPage } from '../scripts/lifecycle';
+  import { ct, pageLang, lp, isRtl } from '../scripts/i18n';
 
   onPage(() => {
     const stage = document.getElementById('drop-stage');
@@ -138,7 +140,7 @@
     const wa = document.getElementById('book-wa') as HTMLAnchorElement;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    type Pick = { no: string; name: string; size: string; price: string };
+    type Pick = { no: string; name: string; size: string; price: string; priceN: string };
     let pick: Pick | null = null;
     let lastTile: HTMLElement | null = null;
     const off: Array<() => void> = [];
@@ -148,37 +150,37 @@
     };
 
     const validate = attachValidation(form, {
-      name: [required('Enter your name.')],
-      phone: [required('Enter a phone or WhatsApp number.'), pattern(PHONE_RE, 'Use digits, e.g. +972 54 123 4567.')],
-      instagram: [pattern(IG_RE, 'Use letters, numbers, dots or underscores.')],
-      placement: [required('Where on the body?')],
-      dates: [required('Give us a rough window.')],
+      name: [required(ct('c.v.name'))],
+      phone: [required(ct('c.v.phone')), pattern(PHONE_RE, ct('c.v.phone2'))],
+      instagram: [pattern(IG_RE, ct('c.v.ig'))],
+      placement: [required(ct('c.v.place'))],
+      dates: [required(ct('c.v.dates'))],
     });
     const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
 
     function message() {
       const p = pick!;
       return [
-        `Insert coin: No. ${p.no} "${p.name}" (${p.size} · ${p.price})`,
-        `Name: ${val('name')}`,
-        `Phone / WhatsApp: ${val('phone')}`,
-        val('instagram') && `Instagram: ${val('instagram')}`,
-        `Placement: ${val('placement')}`,
-        `Preferred dates: ${val('dates')}`,
-        val('notes') && `Notes: ${val('notes')}`,
+        ct('c.book.line.insert', { no: p.no, name: p.name, size: p.size, price: p.price }),
+        ct('c.book.line.name', { v: val('name') }),
+        ct('c.book.line.phone', { v: val('phone') }),
+        val('instagram') && ct('c.book.line.ig', { v: val('instagram') }),
+        ct('c.book.line.place', { v: val('placement') }),
+        ct('c.book.line.dates', { v: val('dates') }),
+        val('notes') && ct('c.book.line.notes', { v: val('notes') }),
       ].filter(Boolean).join('\n');
     }
 
     function open(btn: HTMLElement) {
       const d = btn.dataset;
-      pick = { no: d.no!, name: d.name!, size: d.size!, price: d.price! };
+      pick = { no: d.no!, name: d.name!, size: d.size!, price: d.price!, priceN: d.priceN ?? '' };
       lastTile = btn;
       tick();
       btn.setAttribute('aria-pressed', 'true');
-      document.getElementById('slot-no')!.textContent = `No. ${pick.no}`;
+      document.getElementById('slot-no')!.textContent = `No. ${pick.no}`; // HUD token: stays Latin in both languages
       document.getElementById('slot-name')!.textContent = pick.name;
       document.getElementById('slot-spec')!.textContent = `${pick.size} · ${pick.price}`;
-      if (d.slug) (document.getElementById('slot-more') as HTMLAnchorElement).href = `/flash/${d.slug}/`;
+      if (d.slug) (document.getElementById('slot-more') as HTMLAnchorElement).href = lp(`/flash/${d.slug}/`);
       document.getElementById('slot-art')!.innerHTML = btn.querySelector('.tile-art')?.innerHTML ?? '';
       fallback.hidden = true;
       done.hidden = true;
@@ -211,7 +213,8 @@
       const i = list.indexOf(document.activeElement as HTMLElement);
       if (i < 0 || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
       e.preventDefault();
-      list[(i + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length].focus();
+      const forward = (e.key === 'ArrowRight') !== isRtl(); // in right-to-left the grid reads from the right, so Left moves on
+      list[(i + (forward ? 1 : list.length - 1)) % list.length].focus();
     });
 
     // Press-down state on the coin button.
@@ -244,12 +247,13 @@
           phone: val('phone'),
           message: message(),
           subject: `Insert coin: No. ${pick.no} ${pick.name} (${val('name')})`,
+          lang: pageLang(),
         }),
       ]);
       submit.disabled = false;
       if (!ok) {
         // Keep everything typed; offer the same request, with the design number, on WhatsApp.
-        wa.href = whatsappLink(`Hi Omer, I want to reserve a design.\n\n${message()}`);
+        wa.href = whatsappLink(ct('c.book.wa.intro', { message: message() }));
         fallback.hidden = false;
         fallback.scrollIntoView({ block: 'nearest' });
         return;
@@ -257,7 +261,7 @@
       coin();
       await coinDrop();
       (window as any).gtag?.('event', 'generate_lead', { method: 'booking', design: pick.no });
-      document.getElementById('done-sub')!.textContent = `No. ${pick.no} · ${pick.name} is held for you until Omer follows up.`;
+      document.getElementById('done-sub')!.textContent = ct('c.book.done.sub', { no: pick.no, name: pick.name });
       formState.hidden = true;
       done.hidden = false;
       done.focus();
@@ -265,7 +269,7 @@
       const li = lastTile?.closest('.tile');
       if (li && lastTile) {
         li.classList.replace('is-available', 'is-reserved');
-        const flat = Object.assign(document.createElement('div'), { className: 'tile-hit', innerHTML: lastTile.innerHTML.replace('Available', 'Reserved') });
+        const flat = Object.assign(document.createElement('div'), { className: 'tile-hit', innerHTML: lastTile.innerHTML.replace(ct('c.pal.badge.available'), ct('c.pal.badge.reserved')) });
         lastTile.replaceWith(flat);
         lastTile = null;
         document.querySelectorAll('[data-left]').forEach((n) => (n.textContent = String(tiles().length)));

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { useI18n } from '../i18n';
+const { t, l } = useI18n(Astro);
+---
+<BaseLayout title={t('nf.title')} description={t('nf.desc')} noindex>
+  <main class="nf">
+    <p class="mono dim">{t('nf.code')}</p>
+    <h1>{t('nf.h')}</h1>
+    <p class="mono">{t('nf.continue')}</p>
+    <a class="btn btn-accent" href={l('/')}>{t('nf.back')}</a>
+  </main>
+</BaseLayout>
+<style>
+  .nf { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 24px; padding: 32px var(--gutter); max-width: 1440px; margin-inline: auto; }
+  h1 { font-size: var(--fs-5); }
+</style>

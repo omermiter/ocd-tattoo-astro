@@ -23,7 +23,8 @@ export interface FlashItem {
   aliases: string[];
   colors: ColorName[];
   dominant: string;
-  drop: { id: string; name: string; current: boolean; start: Date; next: Date };
+  title_he?: string;
+  drop: { id: string; name: string; name_he?: string; current: boolean; start: Date; next: Date };
   image: ImageMetadata;
   /** file path of the uploaded original (for build-time tools like the share image) */
   imageFs?: string;
@@ -40,6 +41,9 @@ export interface WorkItem {
   slug: string;
   url: string;
   title: string;
+  title_he?: string;
+  alt_he?: string;
+  placement_he?: string;
   images: ImageMetadata[];
   alt: string;
   stage: 'fresh' | 'healed';
@@ -93,11 +97,11 @@ async function build() {
     const drop = dropById.get(d.drop.id);
     flash.push({
       type: 'flash', id: e.id, slug, url: `/flash/${slug}/`, number: d.number, noLabel: `No. ${String(d.number).padStart(2, '0')}`,
-      title: d.title, status: d.status, size_cm: d.size_cm, bucket: sizeBucket(d.size_cm), price_ils: d.price_ils, est_hours: d.est_hours,
+      title: d.title, title_he: d.title_he, status: d.status, size_cm: d.size_cm, bucket: sizeBucket(d.size_cm), price_ils: d.price_ils, est_hours: d.est_hours,
       category: d.category, tags: d.tags, aliases: d.search_aliases,
       colors: ((d.colors as ColorName[] | undefined)?.length ? (d.colors as ColorName[]) : auto.colors),
       dominant: auto.dominant,
-      drop: { id: d.drop.id, name: drop?.data.name ?? d.drop.id, current: d.drop.id === current?.id, start: drop?.data.start_date ?? new Date(0), next: drop?.data.next_drop_date ?? new Date(0) },
+      drop: { id: d.drop.id, name: drop?.data.name ?? d.drop.id, name_he: drop?.data.name_he, current: d.drop.id === current?.id, start: drop?.data.start_date ?? new Date(0), next: drop?.data.next_drop_date ?? new Date(0) },
       image: flashArt(d.image), imageFs: fs, clearedPhoto: d.cleared_photo, clearedDate: d.cleared_date, featured: d.featured, order: d.order ?? d.number, similar: [],
     });
   }
@@ -111,12 +115,19 @@ async function build() {
     const flashSlug = d.flash ? flashSlugById.get(d.flash.id) : undefined;
     if (flashSlug) workByFlash.set(flashSlug, e.id);
     work.push({
-      type: 'work', id: e.id, slug: e.id, url: `/work/${e.id}/`, title: d.title, images: d.images.filter((im, i, a) => a.findIndex((x) => x.src === im.src) === i), alt: d.alt, stage: d.stage, date: d.date,
+      type: 'work', id: e.id, slug: e.id, url: `/work/${e.id}/`, title: d.title, title_he: d.title_he, alt_he: d.alt_he, placement_he: d.placement_he, images: d.images.filter((im, i, a) => a.findIndex((x) => x.src === im.src) === i), alt: d.alt, stage: d.stage, date: d.date,
       placement: d.placement, size_cm: d.size_cm, body_part: d.body_part, category: d.category, tags: d.tags, aliases: d.search_aliases,
       colors: auto.colors, dominant: auto.dominant, flashSlug, featured: d.featured, similar: [],
     });
   }
   for (const f of flash) f.workSlug = workByFlash.get(f.slug);
+  // Tell Omer what still needs a Hebrew version (the Hebrew pages fall back to the English text meanwhile).
+  const needHe: string[] = [];
+  for (const f of flash) if (!f.title_he?.trim()) needHe.push(`flash ${f.noLabel} "${f.title}": title_he`);
+  for (const d of dropsE) { if (!d.data.name_he?.trim()) needHe.push(`drop "${d.data.name}": name_he`); if (d.data.intro && !d.data.intro_he?.trim()) needHe.push(`drop "${d.data.name}": intro_he`); }
+  for (const w of work) { if (!w.title_he?.trim()) needHe.push(`work "${w.title}": title_he`); if (!w.alt_he?.trim()) needHe.push(`work "${w.title}": alt_he (Hebrew image description, matters for SEO)`); }
+  if (needHe.length) console.warn(`\n[hebrew] ${needHe.length} items have no Hebrew yet (the Hebrew pages show the English text instead):\n  - ${needHe.join('\n  - ')}\n`);
+
 
   for (const f of flash) {
     f.similar = flash.filter((o) => o !== f).map((o) => ({ o, s: score(f, o) })).filter((x) => x.s > 0)

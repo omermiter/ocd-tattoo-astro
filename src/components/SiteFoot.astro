@@ -1,12 +1,24 @@
 ---
+import { useI18n, stripLocale, lp } from '../i18n';
+const { t, locale } = useI18n(Astro);
+const curPath = stripLocale(Astro.url.pathname);
+const switcher = [
+  { code: 'en' as const, label: t('lang.en'), href: lp('en', curPath), name: 'English' },
+  { code: 'he' as const, label: t('lang.he'), href: lp('he', curPath), name: 'עברית' },
+];
 ---
 <div class="wrap foot mono dim">
-  <span>OCD Tattoo · {new Date().getFullYear()}</span>
+  <span>{t('foot.copy', { year: new Date().getFullYear() })}</span>
   <span class="tools">
-    <button class="tool mono" type="button" id="night" aria-pressed="false">Night mode</button>
-    <button class="tool mono" type="button" id="snd" aria-pressed="false">Sound <span id="snd-state">off</span></button>
+    <button class="tool mono" type="button" id="night" aria-pressed="false">{t('foot.night')}</button>
+    <button class="tool mono" type="button" id="snd" aria-pressed="false">{t('foot.sound')} <span id="snd-state">{t('c.off')}</span></button>
+    <span class="lang mono" role="group" aria-label={t('lang.aria')}>
+      {switcher.map((x) => (
+        <a href={x.href} hreflang={x.code} lang={x.code} data-lang-switch={x.code} data-base={x.href} aria-current={x.code === locale ? 'true' : undefined} aria-label={x.name}><span data-label>{x.label}</span></a>
+      ))}
+    </span>
   </span>
-  <span>Single player. Drawn by hand.</span>
+  <span>{t('foot.tagline')}</span>
 </div>
 <style>
   .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 96px; padding-top: 24px; border-top: 1px solid var(--line); padding-bottom: 32px; }

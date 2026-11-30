@@ -1,9 +1,14 @@
 ---
-// Departure Mono's ₪ reads like ₦ at small sizes, so the shekel sign is drawn in Geist Sans.
+import { useI18n } from '../i18n';
 interface Props { value: number }
+// Departure Mono's ₪ reads like ₦ at small sizes, so the shekel sign is drawn in Geist Sans.
 const { value } = Astro.props;
+const { isHe, price } = useI18n(Astro);
 ---
-<span class="price"><span class="cur">₪</span>{value.toLocaleString('en-US')}</span>
+{isHe
+  ? <bdi class="price" dir="rtl">{price(value)}</bdi>
+  : <span class="price"><span class="cur">₪</span>{value.toLocaleString('en-US')}</span>}
 <style is:global>
-  .price .cur { font-family: var(--font-body); font-size: 0.82em; margin-right: 1px; -webkit-font-smoothing: auto; }
+  .price .cur { font-family: var(--font-body); font-size: 0.82em; margin-inline-end: 1px; -webkit-font-smoothing: auto; }
+  bdi.price { font-family: var(--font-body); -webkit-font-smoothing: auto; }
 </style>

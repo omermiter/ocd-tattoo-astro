@@ -1,0 +1,11 @@
+---
+import FlashDetail from '../../../views/FlashDetail.astro';
+import { getCatalog } from '../../../lib/catalog';
+
+export async function getStaticPaths() {
+  const { flash } = await getCatalog();
+  return flash.map((f) => ({ params: { slug: f.slug }, props: { slug: f.slug } }));
+}
+const { slug } = Astro.props;
+---
+<FlashDetail slug={slug} />

@@ -2,8 +2,10 @@
 import { fetchGoogleReviews } from '../lib/googleReviews';
 import { MAPS_URL } from '../lib/contact';
 import type { SiteContent } from '../lib/content';
+import { useI18n } from '../i18n';
 interface Props { c: SiteContent }
 const { c } = Astro.props;
+const { t } = useI18n(Astro);
 
 // Priority: reviews added in the CMS → live Google fetch (needs the build secret) → marked placeholders.
 const manual = c.reviews.map((r) => ({ text: r.data.text, by: r.data.name }));
@@ -15,25 +17,25 @@ const liveItems = (live?.reviews ?? []).slice(0, 3).map((r) => ({
 const items = manual.length ? manual.slice(0, 3) : liveItems;
 const isPlaceholder = items.length === 0;
 const shown = isPlaceholder
-  ? [1, 2, 3].map(() => ({ text: 'PLACEHOLDER. Add a short real review excerpt in the CMS under Reviews.', by: 'Reviewer name' }))
+  ? [1, 2, 3].map(() => ({ text: t('reviews.ph.text'), by: t('reviews.ph.by') }))
   : items;
 ---
 <section class="section" id="reviews" aria-labelledby="reviews-h">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="reviews-h" data-split>Player reviews</h2>
-      <p class="mono tag" data-decode>{live ? `${live.rating.toFixed(1)} / 5 · ${live.reviewCount} on Google` : 'Google Reviews'}</p>
+      <h2 id="reviews-h" data-split>{t('reviews.h')}</h2>
+      <p class="mono tag" data-decode>{live ? t('reviews.rating', { rating: live.rating.toFixed(1), count: live.reviewCount }) : t('reviews.google')}</p>
     </div>
     <ul class="quotes">
       {shown.map((q) => (
         <li class:list={['quote', { ph: isPlaceholder }]} data-rule>
-          {isPlaceholder && <span class="mono tag-ph">Placeholder</span>}
-          <blockquote><p>{q.text}</p></blockquote>
+          {isPlaceholder && <span class="mono tag-ph">{t('reviews.placeholder')}</span>}
+          <blockquote><p dir="auto">{q.text}</p></blockquote>
           <p class="mono dim">{q.by}</p>
         </li>
       ))}
     </ul>
-    <a class="mono link" href={MAPS_URL} target="_blank" rel="noopener">Read all reviews on Google &rarr;</a>
+    <a class="mono link" href={MAPS_URL} target="_blank" rel="noopener">{t('reviews.all')}</a>
   </div>
 </section>
 

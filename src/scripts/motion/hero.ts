@@ -1,4 +1,5 @@
 import { type Env, q, on } from './env';
+import { ct } from '../i18n';
 
 export function hero(env: Env) {
   const { gsap, ScrollTrigger } = env;
@@ -81,9 +82,9 @@ export function hero(env: Env) {
   if (env.fine && vopen && vtitle) {
     const label = vtitle.dataset.label ?? vtitle.textContent ?? '';
     const to = (text: string) => gsap.to(vtitle, { duration: 0.45, overwrite: true, scrambleText: { text, chars: '01#/▮', speed: 0.8 } });
-    on(env, vopen, 'pointerenter', () => to('Watch full'));
+    on(env, vopen, 'pointerenter', () => to(ct('c.video.watch')));
     on(env, vopen, 'pointerleave', () => to(label));
-    on(env, vopen, 'focus', () => to('Watch full'));
+    on(env, vopen, 'focus', () => to(ct('c.video.watch')));
     on(env, vopen, 'blur', () => to(label));
   }
 
@@ -92,7 +93,11 @@ export function hero(env: Env) {
   const ticker = sec.querySelector<HTMLElement>('[data-ticker]');
   if (track && ticker) {
     const set = track.firstElementChild as HTMLElement;
-    const loop = gsap.to(track, { x: () => -set.offsetWidth, duration: () => set.offsetWidth / 48, ease: 'none', repeat: -1, snap: { x: 1 } });
+    // Left-to-right the band slides left; in right-to-left it mirrors and slides right (the track itself stays ltr so the maths is the same).
+    const rtl = document.documentElement.dir === 'rtl';
+    const loop = rtl
+      ? gsap.fromTo(track, { x: () => -set.offsetWidth }, { x: 0, duration: () => set.offsetWidth / 48, ease: 'none', repeat: -1, snap: { x: 1 } })
+      : gsap.to(track, { x: () => -set.offsetWidth, duration: () => set.offsetWidth / 48, ease: 'none', repeat: -1, snap: { x: 1 } });
     let target = 1, hover = false;
     const tick = () => {
       const v = Math.abs(ScrollTrigger.getAll()[0]?.getVelocity?.() ?? 0);

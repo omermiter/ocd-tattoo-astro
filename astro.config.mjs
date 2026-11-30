@@ -61,5 +61,18 @@ export default defineConfig({
   trailingSlash: 'always',
   site: 'https://ocdtattoo.com',
   build: { inlineStylesheets: 'always' },
-  integrations: [checkUploads(), sitemap({ filter: (page) => !page.includes('/404') })],
+  // English at /, Hebrew at /he/ (no automatic redirects; every page exists in both languages).
+  i18n: {
+    locales: ['en', 'he'],
+    defaultLocale: 'en',
+    routing: { prefixDefaultLocale: false },
+  },
+  integrations: [
+    checkUploads(),
+    // Each URL lists its other-language version (xhtml:link alternates), so Google pairs the two versions.
+    sitemap({
+      filter: (page) => !page.includes('/404'),
+      i18n: { defaultLocale: 'en', locales: { en: 'en-US', he: 'he-IL' } },
+    }),
+  ],
 });

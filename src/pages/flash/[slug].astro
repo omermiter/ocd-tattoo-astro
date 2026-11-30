@@ -1,90 +1,11 @@
 ---
-import '../../styles/browse.css';
-import { Image } from 'astro:assets';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Chrome from '../../components/Chrome.astro';
-import FlashTile from '../../components/FlashTile.astro';
-import FlashImg from '../../components/FlashImg.astro';
-import Price from '../../components/Price.astro';
-import SiteFoot from '../../components/SiteFoot.astro';
-import { getCatalog, type FlashItem } from '../../lib/catalog';
-import { whatsappLink, STUDIO_NAME } from '../../lib/contact';
-import { settings } from '../../lib/settings';
+import FlashDetail from '../../views/FlashDetail.astro';
+import { getCatalog } from '../../lib/catalog';
 
 export async function getStaticPaths() {
   const { flash } = await getCatalog();
   return flash.map((f) => ({ params: { slug: f.slug }, props: { slug: f.slug } }));
 }
 const { slug } = Astro.props;
-const { flash, work } = await getCatalog();
-const f = flash.find((x) => x.slug === slug)!;
-const bySlug = new Map(flash.map((x) => [x.slug, x]));
-const sameDrop = flash.filter((x) => x.drop.id === f.drop.id).sort((a, b) => a.number - b.number);
-const idx = sameDrop.indexOf(f);
-const prev: FlashItem | undefined = sameDrop[idx - 1];
-const next: FlashItem | undefined = sameDrop[idx + 1];
-const similar = f.similar.map((s) => bySlug.get(s)!).slice(0, 6);
-const linkedWork = f.workSlug ? work.find((w) => w.slug === f.workSlug) : undefined;
-const statusText = { available: 'Available', reserved: 'Reserved (deposit pending)', cleared: 'Cleared' }[f.status];
-const canBook = f.status === 'available' && f.drop.current && settings.booking_open;
-const fmtDate = (d?: Date) => d?.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
-const desc = `${f.noLabel}, ${f.title}. ${f.size_cm} cm, ₪${f.price_ils.toLocaleString('en-US')}. ${statusText}. Original pixel flash, tattooed once, then retired.`;
 ---
-<BaseLayout title={`${f.title} (${f.noLabel}) | Flash by OCD Tattoo`} description={desc} image={`/og/flash/${f.slug}.png`}>
-  <Chrome current="flash" />
-  <main id="main" class="detail">
-    <div class="wrap">
-      <nav class="crumbs mono dim" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/flash/">Flash archive</a> / <span aria-current="page">{f.noLabel}</span></nav>
-      <div class="d-grid">
-        <div class="d-hero" style={`--n:${f.image.width}`}>
-          <FlashImg img={f.image} widths={[480, 720, 960]} sizes="(min-width: 900px) 480px, 90vw" loading="eager" fetchpriority="high" alt={`${f.title}, ${f.noLabel}: original flash design`} />
-        </div>
-        <div class="d-info">
-          <p class="mono tag">{f.drop.name}{f.drop.current ? ' · current drop' : ''}</p>
-          <h1 class="d-title px">{f.title}</h1>
-          <dl class="d-facts mono">
-            <dt>Number</dt><dd>{f.noLabel}</dd>
-            <dt>Size</dt><dd>{f.size_cm} cm</dd>
-            <dt>Price</dt><dd class="price"><Price value={f.price_ils} /></dd>
-            {f.est_hours && <><dt>Session</dt><dd>≈ {f.est_hours}h</dd></>}
-            {f.category && <><dt>Category</dt><dd>{f.category}</dd></>}
-            <dt>Status</dt><dd>{statusText}</dd>
-          </dl>
-
-          {f.status === 'cleared' ? (
-            <div class="d-cleared">
-              <p class="mono">Cleared{f.clearedDate ? ` on ${fmtDate(f.clearedDate)}` : ''}</p>
-              <p class="dim">Tattooed once, on one person. This design is retired for good.</p>
-              {f.clearedPhoto && <Image quality={72} src={f.clearedPhoto} alt={`The tattoo of ${f.title}, healed or fresh, on skin`} widths={[360, 720]} sizes="360px" width={720} height={720} />}
-              {linkedWork && <a class="btn" href={linkedWork.url}>See the tattoo</a>}
-            </div>
-          ) : (
-            <div class="d-cta">
-              {canBook
-                ? <a class="btn btn-accent" href={`/?pick=${f.slug}#drop`}>Choose this design</a>
-                : f.status === 'reserved'
-                  ? <p class="mono dim">Reserved: a deposit is pending.</p>
-                  : <a class="btn" href={whatsappLink(`Hi Omer, I'm interested in ${f.noLabel} "${f.title}" (${f.size_cm} cm, ₪${f.price_ils}).`)} target="_blank" rel="noopener">Ask about this design</a>}
-              <a class="btn" href="/flash/">Back to the archive</a>
-            </div>
-          )}
-
-          {(prev || next) && (
-            <nav class="pn mono" aria-label="More designs from this drop">
-              {prev ? <a href={prev.url} rel="prev">&larr; {prev.noLabel}</a> : <span></span>}
-              {next ? <a href={next.url} rel="next">{next.noLabel} &rarr;</a> : <span></span>}
-            </nav>
-          )}
-        </div>
-      </div>
-
-      {similar.length > 0 && (
-        <section class="more-like" aria-labelledby="ml-h">
-          <h2 id="ml-h">More like this</h2>
-          <ul class="strip">{similar.map((s) => <FlashTile f={s} />)}</ul>
-        </section>
-      )}
-    </div>
-    <SiteFoot />
-  </main>
-</BaseLayout>
+<FlashDetail slug={slug} />

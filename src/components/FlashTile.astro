@@ -1,11 +1,14 @@
 ---
 import FlashImg from './FlashImg.astro';
+import { useI18n, pickLang, lp } from '../i18n';
 import { Image } from 'astro:assets';
 import Price from './Price.astro';
 import type { FlashItem } from '../lib/catalog';
 interface Props { f: FlashItem; lazy?: boolean }
 const { f, lazy = true } = Astro.props;
-const label = { available: 'Available', reserved: 'Reserved', cleared: 'Cleared' }[f.status];
+const { t, locale } = useI18n(Astro);
+const label = { available: t('status.available'), reserved: t('status.reserved'), cleared: t('status.cleared') }[f.status];
+const title = pickLang(locale, f.title, f.title_he, `flash ${f.noLabel} "${f.title}": title_he`);
 ---
 <li
   class={`bt is-${f.status}`}
@@ -13,7 +16,7 @@ const label = { available: 'Available', reserved: 'Reserved', cleared: 'Cleared'
   data-status={f.status} data-drop={f.drop.id} data-cat={f.category ?? ''} data-colors={f.colors.join('|')}
   data-bucket={f.bucket} data-price={f.price_ils} data-number={f.number} data-dropstart={f.drop.start.getTime()} data-current={f.drop.current ? 1 : 0}
 >
-  <a class="bt-hit is-select" href={f.url} data-hit
+  <a class="bt-hit is-select" href={lp(locale, f.url)} data-hit
      {...(f.clearedPhoto ? { 'data-swap-src': '1' } : {})}>
     <span class="bt-no">{String(f.number).padStart(2, '0')}</span>
     <span class="bt-art" data-art style={`--n:${f.image.width};background-color:${f.dominant}1f`}>
@@ -26,10 +29,10 @@ const label = { available: 'Available', reserved: 'Reserved', cleared: 'Cleared'
       )}
     </span>
     <span class="bt-meta mono">
-      <span class="bt-name">{f.title}</span>
-      <span class="bt-row"><span class="dim">{f.size_cm} cm</span><b class="bt-price"><Price value={f.price_ils} /></b></span>
+      <span class="bt-name">{title}</span>
+      <span class="bt-row"><span class="dim">{t('cm', { n: f.size_cm })}</span><b class="bt-price"><Price value={f.price_ils} /></b></span>
       <span class="bt-status">{label}</span>
     </span>
-    {f.status === 'cleared' && <span class="stamp mono" aria-hidden="true">Cleared</span>}
+    {f.status === 'cleared' && <span class="stamp mono" aria-hidden="true">{t('tile.cleared')}</span>}
   </a>
 </li>

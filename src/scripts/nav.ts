@@ -1,5 +1,6 @@
 import { onPage } from './lifecycle';
 import { openOverlay, overlayOpen } from './overlay';
+import { isRtl } from './i18n';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GLYPHS = '01#/▮';
@@ -31,7 +32,9 @@ onPage(() => {
   let activeId: string | null = null;
   const place = (el: HTMLElement | null) => {
     if (!el) { sel.style.setProperty('--so', '0'); return; }
-    sel.style.setProperty('--sx', `${el.offsetLeft}px`);
+    // Left-to-right the cursor sits at the link's left edge; right-to-left it sits at the right edge and hops the other way.
+    const x = isRtl() ? -(linksEl.clientWidth - el.offsetLeft - el.offsetWidth) : el.offsetLeft;
+    sel.style.setProperty('--sx', `${x}px`);
     sel.style.setProperty('--so', '1');
   };
   const current = () => links.find((l) => l.dataset.link === activeId) ?? links.find((l) => l.getAttribute('aria-current') === 'page') ?? null;
@@ -43,8 +46,8 @@ onPage(() => {
     on(l, 'blur', settle);
     // Label scrambles through 2–3 glyphs and resolves (<250ms). Not under reduced motion.
     const label = l.querySelector<HTMLElement>('[data-label]')!;
-    const text = label.textContent ?? '';
     const scramble = async () => {
+      const text = label.dataset.text ?? (label.dataset.text = label.textContent ?? '');
       if (reduced()) return;
       const gsap = await loadGsap();
       gsap.to(label, { duration: 0.22, overwrite: true, scrambleText: { text, chars: GLYPHS, speed: 1.2 } });
@@ -52,6 +55,28 @@ onPage(() => {
     on(l, 'pointerenter', scramble);
     on(l, 'focus', scramble);
   });
+
+  // ── Language switch: stay on the same page (filters, search and #section included) and remember the choice ──
+  const langLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]')];
+  for (const a of langLinks) {
+    const label = a.querySelector<HTMLElement>('[data-label]');
+    const sync = () => { a.href = (a.dataset.base ?? a.getAttribute('href') ?? '/') + location.search + location.hash; };
+    on(a, 'pointerenter', sync); on(a, 'focus', sync); on(a, 'touchstart', sync);
+    on(a, 'click', () => {
+      sync();
+      try { localStorage.setItem('ocd-lang', a.dataset.langSwitch ?? 'en'); } catch { /* storage unavailable */ }
+    });
+    if (label) {
+      const text = label.textContent ?? '';
+      const scramble = async () => {
+        if (reduced() || a.getAttribute('aria-current') === 'true') return;
+        const gsap = await loadGsap();
+        gsap.to(label, { duration: 0.22, overwrite: true, scrambleText: { text, chars: GLYPHS, speed: 1.2 } });
+      };
+      on(a, 'pointerenter', scramble);
+      on(a, 'focus', scramble);
+    }
+  }
 
   // ── Scroll spy (home only): which section is under the middle of the viewport ──────
   let io: IntersectionObserver | null = null;

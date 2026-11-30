@@ -1,4 +1,5 @@
 import { onPage } from './lifecycle';
+import { ct } from './i18n';
 
 /**
  * Hero "Now playing" window: the video is decoration on top of a poster, never on the critical path.
@@ -42,7 +43,7 @@ onPage(() => {
   const setState = (s: 'playing' | 'paused' | 'poster' | 'none') => {
     wrap.dataset.state = s;
     pauseBtn.setAttribute('aria-pressed', String(s !== 'playing'));
-    pauseBtn.setAttribute('aria-label', s === 'playing' ? 'Pause video' : 'Play video');
+    pauseBtn.setAttribute('aria-label', s === 'playing' ? ct('c.video.pause') : ct('c.video.play'));
   };
   const fail = () => { failed = true; setState('none'); };
 
@@ -90,7 +91,7 @@ onPage(() => {
   if (dlg) {
     const fv = dlg.querySelector<HTMLVideoElement>('[data-vfull-video]')!;
     const fplay = dlg.querySelector<HTMLButtonElement>('[data-vfull-play]')!;
-    const paintPlay = () => { const p = !fv.paused; fplay.textContent = p ? 'Pause' : 'Play'; fplay.setAttribute('aria-pressed', String(!p)); };
+    const paintPlay = () => { const p = !fv.paused; fplay.textContent = p ? ct('c.video.btnPause') : ct('c.video.btnPlay'); fplay.setAttribute('aria-pressed', String(!p)); };
     const pickSources = () => {
       if (fv.querySelector('source')) return;
       // The full view always wants the bigger file.

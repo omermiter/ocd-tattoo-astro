@@ -1,0 +1,94 @@
+---
+import '../styles/browse.css';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Chrome from '../components/Chrome.astro';
+import FlashTile from '../components/FlashTile.astro';
+import FlashImg from '../components/FlashImg.astro';
+import Price from '../components/Price.astro';
+import SiteFoot from '../components/SiteFoot.astro';
+import { getCatalog, type FlashItem } from '../lib/catalog';
+import { whatsappLink, STUDIO_NAME } from '../lib/contact';
+import { settings } from '../lib/settings';
+import { useI18n, pickLang, lp } from '../i18n';
+import { breadcrumbLd } from '../lib/seo';
+
+const { slug } = Astro.props;
+const { t, l, locale, isHe, price, date } = useI18n(Astro);
+const { flash, work } = await getCatalog();
+const f = flash.find((x) => x.slug === slug)!;
+const bySlug = new Map(flash.map((x) => [x.slug, x]));
+const sameDrop = flash.filter((x) => x.drop.id === f.drop.id).sort((a, b) => a.number - b.number);
+const idx = sameDrop.indexOf(f);
+const prev: FlashItem | undefined = sameDrop[idx - 1];
+const next: FlashItem | undefined = sameDrop[idx + 1];
+const similar = f.similar.map((s) => bySlug.get(s)!).slice(0, 6);
+const linkedWork = f.workSlug ? work.find((w) => w.slug === f.workSlug) : undefined;
+const statusText = { available: t('status.available'), reserved: t('status.reservedLong'), cleared: t('status.cleared') }[f.status];
+const fTitle = pickLang(locale, f.title, f.title_he, `flash ${f.noLabel} "${f.title}": title_he`);
+const dropName = pickLang(locale, f.drop.name, f.drop.name_he, `drop "${f.drop.name}": name_he`);
+// SEO strings say "No. 07" in English and "פלאש מס' 07" in Hebrew, so they get the plain number there.
+const noSeo = isHe ? String(f.number).padStart(2, '0') : f.noLabel;
+const catLabel = f.category ? (t(`cat.${f.category}` as any) === `cat.${f.category}` ? f.category : t(`cat.${f.category}` as any)) : undefined;
+const canBook = f.status === 'available' && f.drop.current && settings.booking_open;
+const fmtDate = (d?: Date) => d ? date(d, { day: 'numeric', month: 'long', year: 'numeric' }) : undefined;
+const desc = t('flash.desc', { no: noSeo, title: fTitle, size: f.size_cm, price: price(f.price_ils), status: statusText });
+---
+<BaseLayout title={t('flash.title', { title: fTitle, no: noSeo })} description={desc} image={`/og/flash/${f.slug}.png`} structuredData={breadcrumbLd([{ name: t('crumbs.home'), path: '/' }, { name: t('flash.h'), path: '/flash/' }, { name: `${f.noLabel} ${fTitle}`, path: f.url }], locale)}>
+  <Chrome current="flash" />
+  <main id="main" class="detail">
+    <div class="wrap">
+      <nav class="crumbs mono dim" aria-label={t('crumbs.aria')}><a href={l('/')}>{t('crumbs.home')}</a> / <a href={l('/flash/')}>{t('flash.h')}</a> / <span aria-current="page">{f.noLabel}</span></nav>
+      <div class="d-grid">
+        <div class="d-hero" style={`--n:${f.image.width}`}>
+          <FlashImg img={f.image} widths={[480, 720, 960]} sizes="(min-width: 900px) 480px, 90vw" loading="eager" fetchpriority="high" alt={t('flash.alt', { title: fTitle, no: f.noLabel })} />
+        </div>
+        <div class="d-info">
+          <p class="mono tag">{dropName}{f.drop.current ? t('flash.currentDrop') : ''}</p>
+          <h1 class="d-title px">{fTitle}</h1>
+          <dl class="d-facts mono">
+            <dt>{t('flash.f.number')}</dt><dd>{f.noLabel}</dd>
+            <dt>{t('flash.f.size')}</dt><dd>{t('cm', { n: f.size_cm })}</dd>
+            <dt>{t('flash.f.price')}</dt><dd class="price"><Price value={f.price_ils} /></dd>
+            {f.est_hours && <><dt>{t('flash.f.session')}</dt><dd>{t('hours', { n: f.est_hours })}</dd></>}
+            {catLabel && <><dt>{t('flash.f.category')}</dt><dd>{catLabel}</dd></>}
+            <dt>{t('flash.f.status')}</dt><dd>{statusText}</dd>
+          </dl>
+
+          {f.status === 'cleared' ? (
+            <div class="d-cleared">
+              <p class="mono">{f.clearedDate ? t('flash.clearedOn', { date: fmtDate(f.clearedDate)! }) : t('status.cleared')}</p>
+              <p class="dim">{t('flash.clearedText')}</p>
+              {f.clearedPhoto && <Image quality={72} src={f.clearedPhoto} alt={t('flash.clearedAlt', { title: fTitle })} widths={[360, 720]} sizes="360px" width={720} height={720} />}
+              {linkedWork && <a class="btn" href={lp(locale, linkedWork.url)}>{t('flash.seeTattoo')}</a>}
+            </div>
+          ) : (
+            <div class="d-cta">
+              {canBook
+                ? <a class="btn btn-accent" href={l(`/?pick=${f.slug}#drop`)}>{t('flash.choose')}</a>
+                : f.status === 'reserved'
+                  ? <p class="mono dim">{t('flash.reservedNote')}</p>
+                  : <a class="btn" href={whatsappLink(t('flash.wa', { no: isHe ? String(f.number).padStart(2, '0') : f.noLabel, title: fTitle, size: f.size_cm, price: price(f.price_ils) }))} target="_blank" rel="noopener">{t('flash.ask')}</a>}
+              <a class="btn" href={l('/flash/')}>{t('flash.backArchive')}</a>
+            </div>
+          )}
+
+          {(prev || next) && (
+            <nav class="pn mono" aria-label={t('pn.aria')}>
+              {prev ? <a href={lp(locale, prev.url)} rel="prev">{isHe ? '→' : '←'} {prev.noLabel}</a> : <span></span>}
+              {next ? <a href={lp(locale, next.url)} rel="next">{next.noLabel} {isHe ? '←' : '→'}</a> : <span></span>}
+            </nav>
+          )}
+        </div>
+      </div>
+
+      {similar.length > 0 && (
+        <section class="more-like" aria-labelledby="ml-h">
+          <h2 id="ml-h">{t('flash.moreLike')}</h2>
+          <ul class="strip">{similar.map((s) => <FlashTile f={s} />)}</ul>
+        </section>
+      )}
+    </div>
+    <SiteFoot />
+  </main>
+</BaseLayout>

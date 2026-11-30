@@ -22,6 +22,7 @@ const flash = defineCollection({
     z.object({
       number: z.number().int().positive(),
       title: z.string(),
+      title_he: z.string().optional(), // Hebrew name (falls back to `title` with a build warning)
       image: image(),
       size_cm: z.number().positive(),
       price_ils: z.number().nonnegative(),
@@ -43,10 +44,12 @@ const drops = defineCollection({
   loader: entries('drops'),
   schema: z.object({
     name: z.string(),
+    name_he: z.string().optional(),
     start_date: z.coerce.date(),
     next_drop_date: z.coerce.date(),
     is_current: z.boolean().default(false),
     intro: z.string().optional(),
+    intro_he: z.string().optional(),
   }),
 });
 
@@ -55,14 +58,17 @@ const works = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      title_he: z.string().optional(),
       images: z.array(image()).min(1),
       stage: z.enum(['fresh', 'healed']).default('fresh'),
       date: z.coerce.date(),
       placement: z.string().optional(),
+      placement_he: z.string().optional(),
       size_cm: z.number().positive().optional(),
       flash: ref('flash').optional(),
       featured: z.boolean().default(false),
       alt: z.string().min(3),
+      alt_he: z.string().optional(), // Hebrew image description (alt text on the Hebrew pages)
       category: category,
       tags: words,
       search_aliases: words,
@@ -75,6 +81,7 @@ const reviews = defineCollection({
   schema: z.object({
     name: z.string(),
     text: z.string(),
+    lang: z.enum(['en', 'he']).default('en'), // the language the review was written in; all reviews show on both versions
     rating: z.number().int().min(1).max(5).default(5),
     date: z.coerce.date().optional(),
     sample: z.boolean().default(false), // sample entries are never shown on the site

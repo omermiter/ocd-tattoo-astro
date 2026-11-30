@@ -1,28 +1,30 @@
 ---
+import { useI18n } from '../i18n';
+const { t } = useI18n(Astro);
 const rules = [
-  ['Each design is tattooed once.', 'One person gets it. Then it is cleared and retired for good. Check the grid above for proof.'],
-  ['Priced by size.', 'The price is on the tile before you ask. No quote roulette.'],
-  ['New drops about every two weeks.', 'Ten to twelve fresh designs per drop. Miss one and it might be gone.'],
-  ['A deposit secures your slot.', 'Insert coin to reserve a design. Omer follows up about the deposit.'],
+  [t('rules.1.t'), t('rules.1.d')],
+  [t('rules.2.t'), t('rules.2.d')],
+  [t('rules.3.t'), t('rules.3.d')],
+  [t('rules.4.t'), t('rules.4.d')],
 ];
 ---
 <section class="section" id="rules" aria-labelledby="rules-h">
   <div class="wrap rules">
     <div class="intro">
-      <h2 id="rules-h" data-split>Rules of the game</h2>
-      <p class="mono tag" data-decode>Four rules. No hidden levels.</p>
+      <h2 id="rules-h" data-split>{t('rules.h')}</h2>
+      <p class="mono tag" data-decode>{t('rules.tag')}</p>
     </div>
     <ol class="list">
-      {rules.map(([t, d], i) => (
+      {rules.map(([title, d], i) => (
         <li data-rule>
           <span class="n">{String(i + 1).padStart(2, '0')}</span>
-          <div><h3>{t}</h3><p>{d}</p></div>
+          <div><h3>{title}</h3><p>{d}</p></div>
         </li>
       ))}
     </ol>
     <aside class="custom">
-      <p class="mono tag">Custom requests</p>
-      <p>Yes, sometimes. You will not see the design before your appointment. That is the deal, and it is the fun part.</p>
+      <p class="mono tag">{t('rules.custom.t')}</p>
+      <p>{t('rules.custom.d')}</p>
     </aside>
   </div>
 </section>

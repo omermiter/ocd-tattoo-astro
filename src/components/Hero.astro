@@ -1,6 +1,7 @@
 ---
 import type { SiteContent } from '../lib/content';
 import { noLabel, priceLabel } from '../lib/content';
+import { useI18n, pickLang } from '../i18n';
 import Price from './Price.astro';
 import FlashImg from './FlashImg.astro';
 import posterAvif from '../assets/video/hero-poster.avif?url';
@@ -11,6 +12,9 @@ import webm480 from '../assets/video/hero-480.webm?url';
 import mp4480 from '../assets/video/hero-480.mp4?url';
 interface Props { c: SiteContent }
 const { c } = Astro.props;
+const { t, tn, l, locale, isHe } = useI18n(Astro);
+const tagline = isHe && c.settings.hero_tagline_he.trim() ? c.settings.hero_tagline_he.trim() : c.settings.hero_tagline;
+const dropName = c.drop ? pickLang(locale, c.drop.data.name, c.drop.data.name_he, `drop "${c.drop.data.name}": name_he`) : '';
 
 // Hand-placed positions on the sheet (percent of the tile field), pixel targets per breakpoint.
 // Intentionally uneven: stickers on a flash sheet, not a grid.
@@ -32,7 +36,7 @@ const SLOTS_V = [
   { dx: 47, dy: 78, td: 128, mx: 0, my: 0, tm: 0, depth: 1.1 },
 ];
 const video = c.settings.hero_video;
-const caption = (c.settings.hero_video_caption || 'Now playing').trim();
+const caption = ((isHe ? c.settings.hero_video_caption_he : '') || c.settings.hero_video_caption || t('video.nowplaying')).trim();
 const slots = video ? SLOTS_V : SLOTS;
 const tiles = c.heroFlash.slice(0, slots.length).map((f, i) => {
   const s = slots[i];
@@ -48,18 +52,18 @@ const tiles = c.heroFlash.slice(0, slots.length).map((f, i) => {
 
 const ticker = c.drop
   ? [
-      c.drop.data.name,
-      `${c.total} designs`,
-      'each tattooed once',
-      c.days !== null ? `next drop in ${c.days} ${c.days === 1 ? 'day' : 'days'}` : null,
+      dropName,
+      tn('designs', c.total),
+      t('ticker.once'),
+      c.days !== null ? tn('nextdrop.in', c.days) : null,
     ].filter(Boolean)
-  : ['Next drop loading', 'each design tattooed once', 'priced by size'];
+  : [t('ticker.loading'), t('ticker.once2'), t('ticker.priced')];
 ---
 <section class="hero" id="top" aria-labelledby="h1" data-hero>
   <div class={`sheet${video ? ' has-video' : ''}`}>
     <div class="copy">
-      <h1 id="h1" data-scramble>{c.settings.hero_tagline}</h1>
-      <a class="btn btn-accent" href="#drop" data-press>Press start</a>
+      <h1 id="h1" data-scramble>{tagline}</h1>
+      <a class="btn btn-accent" href="#drop" data-press>{t('nav.press')}</a>
     </div>
 
     <div class="field" data-field>
@@ -70,7 +74,7 @@ const ticker = c.drop
           data-ht
           data-depth={s.depth}
           style={`--dx:${s.dx}%;--dy:${s.dy}%;--mx:${s.mx}%;--my:${s.my}%;--kd:${kd};--kt:${kt};--km:${km};--n:${n};--i:${i}`}
-          aria-label={`${noLabel(f)}, ${f.data.title}, ${priceLabel(f)}. Go to the drop.`}
+          aria-label={t('hero.tile.aria', { no: noLabel(f), title: pickLang(locale, f.data.title, f.data.title_he, `flash ${noLabel(f)} "${f.data.title}": title_he`), price: priceLabel(f, locale) })}
           data-mobile-hidden={km === 0 ? '' : undefined}
         >
           <span class="ht-in" data-ht-in>
@@ -107,8 +111,8 @@ const ticker = c.drop
               <span class="rec" aria-hidden="true"></span>
               <span class="vboot" aria-hidden="true"></span>
             </div>
-            <button class="vopen is-select" type="button" data-vopen aria-label="Watch tattoo session video" aria-haspopup="dialog"></button>
-            <button class="vpause" type="button" data-vpause aria-pressed="false" aria-label="Pause video"><i class="vp-ic" aria-hidden="true"></i></button>
+            <button class="vopen is-select" type="button" data-vopen aria-label={t('video.open')} aria-haspopup="dialog"></button>
+            <button class="vpause" type="button" data-vpause aria-pressed="false" aria-label={t('c.video.pause')}><i class="vp-ic" aria-hidden="true"></i></button>
           </div>
         </div>
         <script is:inline>
@@ -132,18 +136,18 @@ const ticker = c.drop
     )}
 
     {video && (
-      <dialog class="vfull" data-vfull aria-label="Tattoo session video">
+      <dialog class="vfull" data-vfull aria-label={t('video.full.aria')}>
         <div class="vwin vwin-full">
           <div class="vin">
             <div class="vbar mono">
               <span class="vtitle"><i class="tri"></i><span>{caption}</span></span>
-              <button class="vclose mono" type="button" data-vclose aria-label="Close video">Close</button>
+              <button class="vclose mono" type="button" data-vclose aria-label={t('video.closeAria')}>{t('video.closeBtn')}</button>
             </div>
             <div class="vscreen vscreen-full">
-              <video data-vfull-video data-poster={posterJpg} muted loop playsinline preload="none" width="576" height="720" aria-label="Tattoo session video, looping, no sound"></video>
+              <video data-vfull-video data-poster={posterJpg} muted loop playsinline preload="none" width="576" height="720" aria-label={t('video.full.label')}></video>
             </div>
             <div class="vctl">
-              <button class="btn vplay" type="button" data-vfull-play aria-pressed="false">Pause</button>
+              <button class="btn vplay" type="button" data-vfull-play aria-pressed="false">{t('c.video.btnPause')}</button>
             </div>
           </div>
         </div>
@@ -176,9 +180,9 @@ const ticker = c.drop
     </script>
   </div>
 
-  <div class="caption mono dim"><span>Pixel art tattoos · Kfar Saba</span><span class="cap-r">Scroll</span></div>
+  <div class="caption mono dim"><span>{t('hero.caption')}</span><span class="cap-r">{t('hero.scroll')}</span></div>
 
-  <div class="ticker" data-ticker role="region" aria-label="Current drop">
+  <div class="ticker" data-ticker role="region" aria-label={t('hero.ticker.aria')}>
     <div class="ticker-track" data-ticker-track>
       {[0, 1].map((copy) => (
         <ul class="ticker-set mono" aria-hidden={copy === 1 ? 'true' : undefined}>
@@ -206,10 +210,10 @@ const ticker = c.drop
     background-position: -1px -1px;
   }
   :global(html.intro:not(.grid-on)) .sheet::before { opacity: 0; }
-  .copy { position: absolute; z-index: 3; left: var(--gutter); top: 32px; display: grid; gap: 32px; justify-items: start; max-width: calc(100% - 2 * var(--gutter)); }
+  .copy { position: absolute; z-index: 3; inset-inline-start: var(--gutter); top: 32px; display: grid; gap: 32px; justify-items: start; max-width: calc(100% - 2 * var(--gutter)); }
   h1 { font-size: var(--fs-4); line-height: 1.15; max-width: 12ch; }
   .field { position: absolute; inset: 0 0 30% 0; z-index: 4; pointer-events: none; }
-  .ht { position: absolute; left: var(--mx); top: var(--my); pointer-events: auto; text-decoration: none; display: block; }
+  .ht { position: absolute; inset-inline-start: var(--mx); top: var(--my); pointer-events: auto; text-decoration: none; display: block; }
   .ht[data-mobile-hidden] { display: none; }
   .ht-in { display: block; background: var(--panel); border: 1px solid var(--line); padding: 8px 8px 12px; box-shadow: 4px 4px 0 var(--shadow); will-change: transform; }
   .ht-label { display: grid; height: 16px; overflow: hidden; margin-bottom: 8px; }
@@ -224,22 +228,25 @@ const ticker = c.drop
   /* The wordmark is a graphic, not a type step: whole multiples of Geist Pixel's 14px grid. Its bottom bleeds off the sheet. */
   .wm-wrap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 330px; overflow: hidden; }
   .wordmark {
-    position: absolute; left: calc(var(--gutter) - 8px); top: 0;
+    position: absolute; left: calc(var(--gutter) - 8px); top: 0; direction: ltr; unicode-bidi: isolate; /* the OCD wordmark is Latin: it never reads right to left */
     margin: 0; font-family: var(--font-px); font-size: 252px; line-height: 0.74; letter-spacing: 0; color: var(--text);
     -webkit-font-smoothing: none; text-rendering: optimizeSpeed; white-space: nowrap; will-change: transform;
     transform-origin: 0 100%;
   }
   .wordmark span { display: block; }
+  /* right-to-left: the whole composition mirrors, so the wordmark sits on the right (its letters still read OCD) */
+  :global(html[dir='rtl']) .wordmark { left: auto; right: calc(var(--gutter) - 8px); transform-origin: 100% 100%; }
 
   .caption { display: flex; justify-content: space-between; padding: 12px var(--gutter); border-bottom: 1px solid var(--line); background: var(--bg); position: relative; z-index: 5; }
   .ticker { background: var(--text); color: var(--bg); overflow: hidden; height: 40px; position: relative; z-index: 5; }
-  .ticker-track { display: flex; width: max-content; height: 100%; will-change: transform; }
+  .ticker-track { display: flex; width: max-content; height: 100%; will-change: transform; direction: ltr; }
+  :global(html[dir='rtl']) .ticker-set li { direction: rtl; }
   .ticker-set { display: flex; align-items: center; margin: 0; flex: none; }
-  .ticker-set li { display: flex; align-items: center; gap: 24px; padding-right: 24px; white-space: nowrap; }
+  .ticker-set li { display: flex; align-items: center; gap: 24px; padding-inline-end: 24px; white-space: nowrap; }
   .ticker-set i { width: 8px; height: 8px; background: var(--detail); display: block; }
 
   /* ── "Now playing" window: the biggest sticker on the sheet ───────────────────── */
-  .vwin-wrap { position: absolute; z-index: 3; left: 52%; top: 24px; width: 40%; filter: drop-shadow(4px 4px 0 var(--shadow)); will-change: transform; }
+  .vwin-wrap { position: absolute; z-index: 3; inset-inline-start: 52%; top: 24px; width: 40%; filter: drop-shadow(4px 4px 0 var(--shadow)); will-change: transform; }
   /* Hard pixel corners: --text outer shape + --bg inner shape, both stepped; the 2px ring is the gap between them. */
   .vwin { position: relative; background: var(--text); padding: 2px; clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px); transform-origin: 50% 100%; }
   .vin { position: relative; background: var(--bg); clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px); }
@@ -257,12 +264,12 @@ const ticker = c.drop
   /* A stepped dark edge (2 / 4 / 6%) so it reads as a screen without touching the footage in the middle. No filters on the video. */
   .vedge { position: absolute; inset: 0; pointer-events: none; z-index: 2;
     box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--text) 2%, transparent), inset 0 0 0 8px color-mix(in srgb, var(--text) 2%, transparent), inset 0 0 0 12px color-mix(in srgb, var(--text) 2%, transparent); }
-  .rec { position: absolute; z-index: 3; left: 12px; top: 12px; width: 8px; height: 8px; background: var(--accent); outline: 2px solid var(--bg); animation: rec 1.2s steps(1) infinite; pointer-events: none; }
+  .rec { position: absolute; z-index: 3; inset-inline-start: 12px; top: 12px; width: 8px; height: 8px; background: var(--accent); outline: 2px solid var(--bg); animation: rec 1.2s steps(1) infinite; pointer-events: none; }
   [data-state='paused'] .rec, [data-state='poster'] .rec, [data-state='none'] .rec { animation: none; opacity: 0.4; }
   @keyframes rec { 0%, 59% { opacity: 1; } 60%, 100% { opacity: 0; } }
   .vopen { position: absolute; inset: 0; z-index: 4; background: transparent; border: 0; padding: 0; border-radius: 0; }
   .vopen:focus-visible { outline: 2px solid var(--focus); outline-offset: -8px; }
-  .vpause { position: absolute; z-index: 5; right: 8px; bottom: 8px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--text); padding: 0; border-radius: 0; }
+  .vpause { position: absolute; z-index: 5; inset-inline-end: 8px; bottom: 8px; width: 44px; height: 44px; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--text); padding: 0; border-radius: 0; }
   .vpause:hover { background: var(--text); }
   .vpause:hover .vp-ic { background: var(--bg); }
   .vpause:focus-visible { outline-offset: 2px; }
@@ -285,7 +292,7 @@ const ticker = c.drop
   @media (max-width: 767px) {
     .sheet { height: auto; min-height: 640px; height: calc(100svh - var(--nav-h) - 40px - 40px); }
     .field { inset: 0; }
-    .copy { top: auto; bottom: 16px; z-index: 6; right: var(--gutter); max-width: none; }
+    .copy { top: auto; bottom: 16px; z-index: 6; inset-inline-end: var(--gutter); max-width: none; }
     .copy .btn { width: 100%; justify-content: center; }
     .wm-wrap { height: 400px; bottom: auto; top: 16px; }
   }
@@ -293,39 +300,39 @@ const ticker = c.drop
     /* Video on: wordmark, then the window at full content width (4:5 suits the portrait footage), then tagline + CTA. */
     .has-video { display: flex; flex-direction: column; height: auto; min-height: 0; max-height: none; padding-bottom: 24px; }
     .has-video .wm-wrap { order: 1; position: relative; top: 0; height: 400px; margin-top: 16px; flex: none; }
-    .has-video .vwin-wrap { order: 2; position: relative; left: auto; top: auto; width: auto; margin: 8px var(--gutter) 0; z-index: 3; }
+    .has-video .vwin-wrap { order: 2; position: relative; inset-inline-start: auto; top: auto; width: auto; margin: 8px var(--gutter) 0; z-index: 3; }
     .has-video .vscreen { aspect-ratio: 4 / 5; }
-    .has-video .copy { order: 3; position: relative; top: auto; left: auto; bottom: auto; right: auto; padding: 32px var(--gutter) 0; max-width: none; width: 100%; z-index: 6; }
+    .has-video .copy { order: 3; position: relative; top: auto; inset-inline: auto; bottom: auto; padding: 32px var(--gutter) 0; max-width: none; width: 100%; z-index: 6; }
     .has-video .field { z-index: 4; }
     /* Two tiles tucked at the window's corners (window starts 424px down; its height = width * 1.25 + 36px). */
-    .has-video .ht { left: auto; top: auto; }
-    .has-video .ht.v0 { right: 8px; top: 380px; }
-    .has-video .ht.v1 { left: 4px; top: calc(424px + (100vw - 2 * var(--gutter)) * 1.25 + 36px - 56px); }
+    .has-video .ht { inset-inline-start: auto; top: auto; }
+    .has-video .ht.v0 { inset-inline-end: 8px; top: 380px; }
+    .has-video .ht.v1 { inset-inline-start: 4px; top: calc(424px + (100vw - 2 * var(--gutter)) * 1.25 + 36px - 56px); }
   }
   @media (min-width: 768px) {
-    .vwin-wrap { left: 50%; width: 46%; }
+    .vwin-wrap { inset-inline-start: 50%; width: 46%; }
     .px-img { width: calc(var(--kt) * var(--n) * 1px); }
-    .ht { left: var(--dx); top: var(--dy); }
-    .copy { top: 48px; left: var(--gutter); }
+    .ht { inset-inline-start: var(--dx); top: var(--dy); }
+    .copy { top: 48px; inset-inline-start: var(--gutter); }
     h1 { font-size: var(--fs-5); max-width: 12ch; }
     .wm-wrap { height: 250px; }
     .wordmark { font-size: 336px; }
     .wordmark span { display: inline; }
   }
-  @media (min-width: 1200px) { .vwin-wrap { left: 52%; width: 40%; } .px-img { width: calc(var(--kd) * var(--n) * 1px); } .ht[data-mobile-hidden] { display: block; } .wordmark { font-size: 532px; } .wm-wrap { height: 316px; } .copy { top: 64px; } }
+  @media (min-width: 1200px) { .vwin-wrap { inset-inline-start: 52%; width: 40%; } .px-img { width: calc(var(--kd) * var(--n) * 1px); } .ht[data-mobile-hidden] { display: block; } .wordmark { font-size: 532px; } .wm-wrap { height: 316px; } .copy { top: 64px; } }
   @media (min-width: 1200px) and (max-height: 860px) { .wordmark { font-size: 420px; } .wm-wrap { height: 262px; } }
   @media (min-width: 768px) and (max-height: 720px) { .wordmark { font-size: 336px; } .wm-wrap { height: 212px; } }
 
   /* Intro (first visit only), all CSS-driven so first paint never waits for JS:
      wordmark squares vanish in random steps, tiles stamp with a 3-frame settle, CTA pops. */
-  .wm-cover { position: absolute; left: 0; top: 0; z-index: 3; display: grid; pointer-events: none; }
+  .wm-cover { position: absolute; left: 0; top: 0; direction: ltr; z-index: 3; display: grid; pointer-events: none; }
   .wm-cover :global(i) { background: var(--bg); animation: vanish 0.001s steps(1) both; animation-delay: var(--d); }
   :global(html.intro) .ht-in { animation: stamp 0.24s steps(3) backwards; animation-delay: calc(0.45s + var(--i) * 0.09s); }
   :global(html.intro) .copy .btn { animation: pop 0.2s steps(2) 1.15s backwards; }
   :global(html.intro) .has-video .ht-in { animation-delay: calc(0.75s + var(--i) * 0.09s); }
   .vboot { position: absolute; z-index: 6; inset: 0; background: var(--accent); display: none; pointer-events: none; clip-path: inset(calc(50% - 1px) 0); }
   :global(html.intro) .vboot { display: block; animation: vline 0.35s steps(4) 0.25s both; }
-  .vcover { position: absolute; left: 0; top: 0; z-index: 5; display: grid; pointer-events: none; }
+  .vcover { position: absolute; left: 0; top: 0; direction: ltr; z-index: 5; display: grid; pointer-events: none; }
   .vcover :global(i) { background: var(--panel); animation: vanish 0.001s steps(1) both; animation-delay: var(--d); }
   /* clip-path only: paint-level, so the power-on never causes layout shift */
   @keyframes vline { 0% { clip-path: inset(calc(50% - 1px) 0); opacity: 1; } 99% { clip-path: inset(0); opacity: 1; } 100% { clip-path: inset(0); opacity: 0; } }

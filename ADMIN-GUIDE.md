@@ -1,5 +1,22 @@
 # Admin guide (for Omer)
 
+<div dir="rtl" lang="he">
+
+## בקצרה, בעברית
+
+האתר זמין עכשיו גם בעברית, בכתובת `ocdtattoo.com/he/`. כל עמוד קיים בשתי השפות, ומי שעובר בין השפות נשאר באותו עמוד.
+
+- **מה צריך למלא ב-Pages CMS:** בכל טופס יש שדות שמסומנים **עברית · …**: שם עיצוב, שם דרופ, שם עבודה, תיאור התמונה (`alt`) ועוד. אם שדה ריק, בעמוד העברי יופיע הטקסט באנגלית.
+- **למה זה חשוב לגוגל:** שם עברי ותיאור תמונה בעברית עוזרים לאנשים שמחפשים בעברית (למשל "קעקועי פיקסל ארט בכפר סבא") למצוא אתכם.
+- **טקסטים של האתר עצמו** (כפתורים, חוקי המשחק וכו'): הם בקובץ `src/i18n/he.ts`. הרשימה המלאה, לבדיקה אחת, נמצאת ב-`TODO-CONTENT.md` תחת "Hebrew copy".
+- **משפט הפתיחה, כותרת וגוגל בעברית:** ב-Site settings, השדות שמסומנים **עברית · …**.
+- **קישורים לפרסום בעברית:** ראו את רשימת הקישורים בסוף המדריך הזה.
+
+</div>
+
+---
+
+
 You edit the site in **Pages CMS**: a visual editor that works fine on a phone. Every save is a
 change in the site's GitHub repo, and the site rebuilds itself. No code, no server, nothing to pay for.
 
@@ -134,3 +151,42 @@ You can change a design's drop at any time, even after it is published.
 The Drop dropdown is a plain list of every drop. When you add, rename or delete a drop, GitHub refreshes that list by itself within about a minute (an automatic "Refresh the Drop dropdown" commit). If you edit drops by hand, run `npm run sync:drops`.
 
 If the old drop was the one on the home page, make sure the drop you want shown is marked **Current drop** (only one can be).
+
+
+## The Hebrew version
+
+The site exists in English (`/`) and Hebrew (`/he/`). Every page has both. Visitors switch with **EN | עב** in the top bar (and the menu and footer), and they stay on the same page with their filters.
+
+**Fill in the Hebrew fields.** Every form in Pages CMS has fields labelled **עברית · …**:
+
+| Where | Hebrew fields |
+|---|---|
+| Flash designs | `title_he` (the design's Hebrew name) |
+| Drops | `name_he`, `intro_he` |
+| Tattoo work | `title_he`, `alt_he` (Hebrew image description, matters for Google), `placement_he` |
+| Site settings | `hero_tagline_he`, `seo_title_he`, `seo_description_he`, `hero_video_caption_he`, `address_he` |
+| Reviews | `lang` (informational: every review shows on both versions) |
+
+If a Hebrew field is empty, the Hebrew page shows the English text instead. The build prints a list of what is missing, and `TODO-CONTENT.md` keeps that list too (refresh it with `npm run copy:he`).
+
+**Tips for Hebrew names and descriptions**
+- Write the way people search: "קעקוע פיקסל", "קעקועי אנימה", "פלאש קעקועים", "קעקוע קטן".
+- Image descriptions (`alt_he`): one plain sentence about what is in the photo, for example "קעקוע פיקסל ארט צבעוני של דרקון כחול על האמה".
+- Keep search aliases in Hebrew too (the existing `search_aliases` field): they make Hebrew search work.
+- Brand names stay in English inside Hebrew text (OCD Tattoo, Instagram, WhatsApp).
+
+**The site's own Hebrew text** (buttons, rules, form messages) lives in `src/i18n/he.ts` next to the English in `en.ts`. The build stops if one language has a key the other lacks. `TODO-CONTENT.md` shows every Hebrew string next to its English original.
+
+**Hebrew links for your Meta ads and Instagram bio**
+
+| Use | Link |
+|---|---|
+| Home | `https://ocdtattoo.com/he/` |
+| Available designs | `https://ocdtattoo.com/he/flash/?status=available` |
+| Available anime designs | `https://ocdtattoo.com/he/flash/?status=available&cat=anime` |
+| Small designs | `https://ocdtattoo.com/he/flash/?status=available&size=tiny,small` |
+| The current drop | `https://ocdtattoo.com/he/#drop` |
+| Healed work | `https://ocdtattoo.com/he/work/?stage=healed` |
+| One design | `https://ocdtattoo.com/he/flash/<slug>/` (the slug is the same as in English) |
+
+**Google Search Console (one-time):** add `https://ocdtattoo.com/sitemap-index.xml` under Sitemaps, then use URL inspection on `https://ocdtattoo.com/he/` and on one English page. The sitemap tells Google which Hebrew page matches which English page.

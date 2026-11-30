@@ -1,23 +1,27 @@
 ---
 import { Image } from 'astro:assets';
 import { flashSized } from '../lib/flashArt';
+import { useI18n, pickLang } from '../i18n';
 import type { SiteContent } from '../lib/content';
 interface Props { c: SiteContent }
 const { c } = Astro.props;
+const { t, l, date, locale } = useI18n(Astro);
 const items = c.portfolio;
 // The hover swap draws the flash art on a canvas: a 720px WebP is plenty and much lighter than the original.
 const hoverSrc = new Map(await Promise.all(items.map(async (w) => [w.key, w.flash ? (await flashSized(w.flash.data.image, 720)).src : undefined] as const)));
-const dateLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+const dateLabel = (d: Date) => date(d);
+const ttl = (w: (typeof items)[number]) => pickLang(locale, w.title, w.title_he, `work "${w.title}": title_he`);
+const altOf = (w: (typeof items)[number]) => pickLang(locale, w.alt, w.alt_he, `work "${w.title}": alt_he`);
 ---
 <section class="section" id="cleared" aria-labelledby="cleared-h">
   <div class="wrap">
     <div class="section-head">
-      <h2 id="cleared-h" data-split>Cleared levels</h2>
-      <p class="mono tag" data-decode>Fresh and healed. Full color, no filters.</p>
+      <h2 id="cleared-h" data-split>{t('work.h')}</h2>
+      <p class="mono tag" data-decode>{t('work.tag')}</p>
     </div>
 
     {items.length === 0 ? (
-      <p class="empty px">First tattoos from the new drop land here.</p>
+      <p class="empty px">{t('work.empty')}</p>
     ) : (
       <ul class="shots">
         {items.map((w, i) => (
@@ -30,26 +34,26 @@ const dateLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', y
                 data-flash-n={w.flash?.data.image.width}
               >
                 {w.images.length > 1 ? (
-                  <button class="open" type="button" data-gallery={w.key} aria-label={`Open ${w.images.length} photos of ${w.title}`}>
-                    <Image quality={72} src={w.images[0]} alt={w.alt} widths={[320, 480, 640, 960]} sizes="(min-width: 1200px) calc((min(100vw, 1440px) - 136px) / 4), (min-width: 768px) calc((100vw - 96px) / 3), calc((100vw - 48px) / 2)" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  <button class="open" type="button" data-gallery={w.key} aria-label={t('work.open', { n: w.images.length, title: ttl(w) })}>
+                    <Image quality={72} src={w.images[0]} alt={altOf(w)} widths={[320, 480, 640, 960]} sizes="(min-width: 1200px) calc((min(100vw, 1440px) - 136px) / 4), (min-width: 768px) calc((100vw - 96px) / 3), calc((100vw - 48px) / 2)" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
                   </button>
                 ) : (
-                  <Image quality={72} src={w.images[0]} alt={w.alt} widths={[320, 480, 640, 960]} sizes="(min-width: 1200px) calc((min(100vw, 1440px) - 136px) / 4), (min-width: 768px) calc((100vw - 96px) / 3), calc((100vw - 48px) / 2)" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  <Image quality={72} src={w.images[0]} alt={altOf(w)} widths={[320, 480, 640, 960]} sizes="(min-width: 1200px) calc((min(100vw, 1440px) - 136px) / 4), (min-width: 768px) calc((100vw - 96px) / 3), calc((100vw - 48px) / 2)" width={720} height={900} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
                 )}
-                {w.stage === 'healed' && <span class="badge mono">Healed</span>}
+                {w.stage === 'healed' && <span class="badge mono">{t('stage.healed')}</span>}
                 {w.images.length > 1 && <span class="count mono" aria-hidden="true">1/{w.images.length}</span>}
                 <canvas class="dissolve" data-dissolve aria-hidden="true"></canvas>
               </div>
               <figcaption>
-                <span class="t">{w.title}</span>
-                <span class="mono dim">{[w.placement, w.size_cm ? `${w.size_cm} cm` : null, dateLabel(w.date)].filter(Boolean).join(' · ')}</span>
+                <span class="t">{ttl(w)}</span>
+                <span class="mono dim">{[locale === 'he' && w.placement_he ? w.placement_he : w.placement, w.size_cm ? t('cm', { n: w.size_cm }) : null, dateLabel(w.date)].filter(Boolean).join(' · ')}</span>
               </figcaption>
             </figure>
             {w.images.length > 1 && (
-              <dialog class="lb" id={`lb-${w.key}`} aria-label={w.title}>
-                <form method="dialog"><button class="btn lb-close" aria-label="Close photos">Close</button></form>
+              <dialog class="lb" id={`lb-${w.key}`} aria-label={ttl(w)}>
+                <form method="dialog"><button class="btn lb-close" aria-label={t('work.closeAria')}>{t('work.close')}</button></form>
                 <div class="lb-imgs">
-                  {w.images.map((im) => <Image quality={72} src={im} alt={w.alt} widths={[640, 960, 1440]} sizes="(min-width: 768px) 50vw, 100vw" width={960} height={1200} loading="lazy" />)}
+                  {w.images.map((im) => <Image quality={72} src={im} alt={altOf(w)} widths={[640, 960, 1440]} sizes="(min-width: 768px) 50vw, 100vw" width={960} height={1200} loading="lazy" />)}
                 </div>
               </dialog>
             )}
@@ -57,7 +61,7 @@ const dateLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', y
         ))}
       </ul>
     )}
-    <p class="all"><a class="mono" href="/work/">Browse all work &rarr;</a></p>
+    <p class="all"><a class="mono" href={l('/work/')}>{t('work.browse')}</a></p>
   </div>
 </section>
 
@@ -71,8 +75,8 @@ const dateLabel = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', y
   .frame { position: relative; aspect-ratio: 4 / 5; background: var(--panel); overflow: hidden; }
   .frame :global(img) { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
   .open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; }
-  .badge { position: absolute; left: 8px; top: 8px; background: var(--bg); color: var(--detail-text); padding: 2px 8px; border: 1px solid var(--detail-text); }
-  .count { position: absolute; right: 8px; top: 8px; background: var(--bg); color: var(--text); padding: 2px 8px; }
+  .badge { position: absolute; inset-inline-start: 8px; top: 8px; background: var(--bg); color: var(--detail-text); padding: 2px 8px; border: 1px solid var(--detail-text); }
+  .count { position: absolute; inset-inline-end: 8px; top: 8px; background: var(--bg); color: var(--text); padding: 2px 8px; }
   .dissolve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
   figcaption { margin-top: 12px; display: grid; gap: 4px; }
   .t { font-size: 16px; }

@@ -4,6 +4,7 @@ import { bindSwaps } from './pixelswap';
 import { ensureIndex } from './search';
 import { normalizeText } from '../lib/normalize';
 import { tick } from './sound';
+import { ct, fmtPrice, isRtl } from './i18n';
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobileSheet = () => matchMedia('(max-width: 899px)').matches;
@@ -111,7 +112,7 @@ onPage(() => {
 
   // ── Rendering ─────────────────────────────────────────────────────────────────────
   const label = (g: string, v: string) => groups.find((x) => x.key === g)?.el.querySelector<HTMLElement>(`[data-value="${CSS.escape(v)}"]`)?.dataset.label ?? v;
-  const fmt = (n: number) => `₪${n.toLocaleString('en-US')}`;
+  const fmt = (n: number) => fmtPrice(n);
 
   function paintControls(visible: number) {
     for (const g of groups) {
@@ -137,13 +138,13 @@ onPage(() => {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'rm'; b.dataset.g = i.g; b.dataset.v = i.v;
-      b.setAttribute('aria-label', `Remove filter ${i.text}`);
+      b.setAttribute('aria-label', ct('c.browse.remove', { text: i.text }));
       b.append(i.text, Object.assign(document.createElement('span'), { textContent: '×', ariaHidden: 'true' }));
       li.append(b); return li;
     }));
     activeBar.hidden = items.length === 0;
     fbadge.hidden = items.length === 0; fbadge.textContent = String(items.length);
-    countEl.textContent = visible === total ? `Showing all ${total}` : `Showing ${visible} of ${total}`;
+    countEl.textContent = visible === total ? ct('c.browse.showingAll', { n: total }) : ct('c.browse.showing', { a: visible, b: total });
     showCount.textContent = String(visible);
     none.hidden = visible !== 0;
   }
@@ -313,8 +314,10 @@ onPage(() => {
     if (i < 0) return;
     e.preventDefault();
     let next = i;
-    if (e.key === 'ArrowRight') next = Math.min(list.length - 1, i + 1);
-    else if (e.key === 'ArrowLeft') next = Math.max(0, i - 1);
+    // Right-to-left grids read from the right, so Left moves on and Right goes back.
+    const fwd = isRtl() ? 'ArrowLeft' : 'ArrowRight', back = isRtl() ? 'ArrowRight' : 'ArrowLeft';
+    if (e.key === fwd) next = Math.min(list.length - 1, i + 1);
+    else if (e.key === back) next = Math.max(0, i - 1);
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = list.length - 1;
     else {

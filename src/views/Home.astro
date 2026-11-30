@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Chrome from '../components/Chrome.astro';
+import Hero from '../components/Hero.astro';
+import Drop from '../components/Drop.astro';
+import Portfolio from '../components/Portfolio.astro';
+import Rules from '../components/Rules.astro';
+import Reviews from '../components/Reviews.astro';
+import Contact from '../components/Contact.astro';
+import { getSiteContent } from '../lib/content';
+import { useI18n } from '../i18n';
+import { businessLd, websiteLd } from '../lib/seo';
+
+const { locale, isHe } = useI18n(Astro);
+const c = await getSiteContent();
+const title = isHe && c.settings.seo_title_he.trim() ? c.settings.seo_title_he.trim() : c.settings.seo_title;
+const description = isHe && c.settings.seo_description_he.trim() ? c.settings.seo_description_he.trim() : c.settings.seo_description;
+---
+<BaseLayout title={title} description={description} structuredData={[businessLd(locale), websiteLd(locale)]}>
+  <Chrome current="home" />
+  <main id="main" data-nextdrop={c.nextDropDate?.toISOString().slice(0, 10)}>
+    <Hero c={c} />
+    <Drop c={c} />
+    <Portfolio c={c} />
+    <Rules />
+    <Reviews c={c} />
+    <Contact />
+  </main>
+</BaseLayout>
