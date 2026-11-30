@@ -121,3 +121,14 @@ The homepage hero has a small video window on the flash sheet. It plays a silent
 4. Look at the homepage, then commit `src/assets/video/`.
 
 Rules: never add a color filter to the footage (it shows real skin and ink). The window never loads the video on Save-Data, 2G or reduced-motion, and visitors can pause it with the button on the window.
+
+
+## Move a design to a different drop
+
+You can change a design's drop at any time, even after it is published.
+
+1. **Flash designs**: the list shows each design's drop, so you can spot the ones to move.
+2. Open the design, change **Drop** to another drop (past ones are listed too), and save.
+3. After about a minute the site rebuilds and the design shows under its new drop. Its page address and number stay the same.
+
+If the old drop was the one on the home page, make sure the drop you want shown is marked **Current drop** (only one can be).
