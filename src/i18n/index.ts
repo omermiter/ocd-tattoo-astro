@@ -3,7 +3,7 @@ import { he } from './he';
 
 export type Locale = 'en' | 'he';
 export const LOCALES: Locale[] = ['en', 'he'];
-export const DEFAULT_LOCALE: Locale = 'en';
+export const DEFAULT_LOCALE: Locale = 'he';
 export const SITE = 'https://ocdtattoo.com';
 
 const dicts: Record<Locale, Record<Key, string>> = { en, he };
@@ -11,20 +11,20 @@ const dicts: Record<Locale, Record<Key, string>> = { en, he };
 export const dirOf = (l: Locale) => (l === 'he' ? 'rtl' : 'ltr');
 export const intlLocale = (l: Locale) => (l === 'he' ? 'he-IL' : 'en-US');
 
-/** Which language a URL path belongs to: /he/... is Hebrew, everything else English. */
+/** Which language a URL path belongs to: /en/... is English, everything else Hebrew (the main site). */
 export function localeOf(pathname: string): Locale {
-  return pathname === '/he' || pathname.startsWith('/he/') ? 'he' : 'en';
+  return pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'he';
 }
 
-/** The same path without the language prefix: /he/flash/ -> /flash/ */
+/** The same path without the language prefix: /en/flash/ -> /flash/ */
 export function stripLocale(pathname: string): string {
-  return localeOf(pathname) === 'he' ? pathname.replace(/^\/he/, '') || '/' : pathname;
+  return localeOf(pathname) === 'en' ? pathname.replace(/^\/en/, '') || '/' : pathname;
 }
 
 /** Link to `path` (language-less, like "/flash/" or "/#drop" or "/flash/?cat=anime") in a language. */
 export function lp(locale: Locale, path: string): string {
   if (/^(https?:|mailto:|tel:|#)/.test(path)) return path;
-  return locale === 'he' ? `/he${path.startsWith('/') ? path : `/${path}`}` : path;
+  return locale === 'en' ? `/en${path.startsWith('/') ? path : `/${path}`}` : path;
 }
 
 /** Absolute URL of a language-less path in a language. */

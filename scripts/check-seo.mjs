@@ -34,7 +34,8 @@ const bad = (url, msg) => problems.push(`${url.replace(SITE, '')}  ${msg}`);
 let indexable = 0;
 
 for (const [url, p] of pages) {
-  const he = url.startsWith(SITE + '/he/') || url === SITE + '/he/';
+  const en = url.startsWith(SITE + '/en/') || url === SITE + '/en/';
+  const he = !en;
   const want = he ? { lang: 'he', dir: 'rtl' } : { lang: 'en', dir: 'ltr' };
   if (p.lang !== want.lang) bad(url, `html lang is "${p.lang}", expected "${want.lang}"`);
   if (p.dir !== want.dir) bad(url, `html dir is "${p.dir}", expected "${want.dir}"`);
@@ -45,9 +46,9 @@ for (const [url, p] of pages) {
   if (p.canonical !== url) bad(url, `canonical is ${p.canonical}, expected the page itself`);
   if (he && p.title && !heb.test(p.title)) bad(url, 'Hebrew page title has no Hebrew');
   if (he && p.desc && !heb.test(p.desc)) bad(url, 'Hebrew page description has no Hebrew');
-  const enUrl = he ? url.replace(SITE + '/he', SITE) : url;
-  const heUrl = he ? url : url.replace(SITE, SITE + '/he');
-  const expected = { en: enUrl, he: heUrl, 'x-default': enUrl };
+  const enUrl = he ? url.replace(SITE, SITE + '/en') : url;
+  const heUrl = he ? url : url.replace(SITE + '/en', SITE);
+  const expected = { en: enUrl, he: heUrl, 'x-default': heUrl };
   for (const [k, v] of Object.entries(expected)) if (p.alt[k] !== v) bad(url, `hreflang ${k} is ${p.alt[k] ?? 'missing'}, expected ${v}`);
   const counterpart = pages.get(he ? enUrl : heUrl);
   if (!counterpart) bad(url, `has no ${he ? 'English' : 'Hebrew'} counterpart page`);
@@ -74,8 +75,9 @@ for (const [url, p] of pages) {
   const b = listed.get(url);
   if (!b) { bad(url, 'missing from the sitemap'); continue; }
   const links = [...b.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]}=${m[2]}`);
-  const other = url.includes('/he/') || url === SITE + '/he/' ? url.replace(SITE + '/he', SITE) : url.replace(SITE, SITE + '/he');
-  const needs = [`en=${url.includes(SITE + '/he') ? other : url}`, `he=${url.includes(SITE + '/he') ? url : other}`];
+  const isEn = url.startsWith(SITE + '/en/');
+  const other = isEn ? url.replace(SITE + '/en', SITE) : url.replace(SITE, SITE + '/en');
+  const needs = [`en=${isEn ? url : other}`, `he=${isEn ? other : url}`];
   for (const n of needs) if (![...links].some((l) => l.replace('en-US', 'en').replace('he-IL', 'he') === n)) bad(url, `sitemap entry lacks alternate ${n}`);
 }
 const robots = existsSync('dist/robots.txt') ? readFileSync('dist/robots.txt', 'utf8') : '';

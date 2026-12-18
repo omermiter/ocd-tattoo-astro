@@ -27,7 +27,7 @@ export function ctn(key: string, n: number, vars?: Record<string, string | numbe
 }
 
 /** A language-less path ("/flash/x/") as a link in the page's language. */
-export const lp = (path: string) => (pageLang() === 'he' ? `/he${path}` : path);
+export const lp = (path: string) => (pageLang() === 'en' ? `/en${path}` : path);
 
 export const fmtPrice = (n: number) =>
   pageLang() === 'he'

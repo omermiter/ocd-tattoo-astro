@@ -61,10 +61,11 @@ export default defineConfig({
   trailingSlash: 'always',
   site: 'https://ocdtattoo.com',
   build: { inlineStylesheets: 'always' },
-  // English at /, Hebrew at /he/ (no automatic redirects; every page exists in both languages).
+  // Hebrew at / (the main site), English at /en/ (no automatic redirects; every page exists in both languages).
+  // Old /he/... URLs get redirect stubs after the build (scripts/add-he-redirects.mjs).
   i18n: {
-    locales: ['en', 'he'],
-    defaultLocale: 'en',
+    locales: ['he', 'en'],
+    defaultLocale: 'he',
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
@@ -72,7 +73,7 @@ export default defineConfig({
     // Each URL lists its other-language version (xhtml:link alternates), so Google pairs the two versions.
     sitemap({
       filter: (page) => !page.includes('/404'),
-      i18n: { defaultLocale: 'en', locales: { en: 'en-US', he: 'he-IL' } },
+      i18n: { defaultLocale: 'he', locales: { he: 'he-IL', en: 'en-US' } },
     }),
   ],
 });

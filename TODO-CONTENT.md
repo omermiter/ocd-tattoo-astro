@@ -59,7 +59,7 @@ Regenerate or inspect with `node scripts/generate-sample-content.mjs`. Delete in
 
 ## Hebrew copy: needs Omer's review
 
-The Hebrew site is live at `/he/`. All the Hebrew text below was written by Claude, not by you. Please read it once, in this table, and fix anything that doesn't sound like you. Edit `src/i18n/he.ts` (or ask Claude), then run `npm run copy:he` to refresh this list.
+The Hebrew site is the main site, at `/` (English is at `/en/`). All the Hebrew text below was written by Claude, not by you. Please read it once, in this table, and fix anything that doesn't sound like you. Edit `src/i18n/he.ts` (or ask Claude), then run `npm run copy:he` to refresh this list.
 
 Rules used: visitors are addressed in the plural (בחרו, לחצו, שריינו); your own words are masculine first person; brand names (OCD Tattoo, Instagram, WhatsApp) and the small game labels (No. 07, Now playing) stay in Latin letters.
 

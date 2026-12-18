@@ -2,4 +2,4 @@ import type { APIRoute } from 'astro';
 import { buildSearchIndex } from '../lib/searchIndex';
 
 export const GET: APIRoute = async () =>
-  new Response(JSON.stringify(await buildSearchIndex('en')), { headers: { 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify(await buildSearchIndex('he')), { headers: { 'Content-Type': 'application/json' } });
