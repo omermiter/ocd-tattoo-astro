@@ -1,10 +1,9 @@
 ---
-// THE booking button of the homepage: a plain link to WhatsApp (works with JS off). Used in the hero, mid band, about and sticky bar.
+// THE booking button of the homepage: links to the lead form (#lead); home-lead.ts opens it and scrolls there. Used in the hero, mid band, about and sticky bar.
 // Terracotta fill is reserved for this component on the homepage (see PALETTE.md).
 import { useI18n } from '../../i18n';
-import { whatsappLink } from '../../lib/contact';
 interface Props { position: 'hero' | 'mid' | 'about' | 'sticky' | 'header'; class?: string }
 const { position, class: cls } = Astro.props;
 const { t } = useI18n(Astro);
 ---
-<a class:list={['cta', cls]} href={whatsappLink(t('home.cta.msg'))} target="_blank" rel="noopener" data-cta={position}>{t('home.cta')}</a>
+<a class:list={['cta', cls]} href="#lead" data-cta={position}>{t('home.cta')}</a>

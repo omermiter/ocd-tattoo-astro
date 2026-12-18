@@ -59,7 +59,17 @@ onPage(() => {
       send.textContent = form.dataset.send ?? '';
     }
   };
+  // Every booking button (hero, mid, about, sticky, header) lands here: open the form, scroll to it, focus the name.
+  const goto = (e: Event) => {
+    e.preventDefault();
+    if (form.hidden) toggle();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    form.querySelector<HTMLInputElement>('input[name=name]')?.focus({ preventScroll: true });
+  };
+  const ctas = [...document.querySelectorAll<HTMLAnchorElement>('a[data-cta]')];
+  ctas.forEach((a) => a.addEventListener('click', goto));
   open.addEventListener('click', toggle);
   form.addEventListener('submit', submit);
-  return () => { open.removeEventListener('click', toggle); form.removeEventListener('submit', submit); };
+  return () => { ctas.forEach((a) => a.removeEventListener('click', goto)); open.removeEventListener('click', toggle); form.removeEventListener('submit', submit); };
 });
