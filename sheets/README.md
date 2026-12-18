@@ -25,6 +25,12 @@ should return `{"ok":true}` and add a row (the first row also creates the header
 
 Until steps 5-7 are done the site works normally and simply logs nothing.
 
+## Leads (name, phone, email)
+The About section has a quiet "Prefer I get back to you? Leave your details" option. A submission adds a row to a second tab, **Leads**
+(time, name, phone, email, language, page, which Privacy Policy version they agreed to, Status, Notes) **and** emails you through the
+Worker, so a lead is never lost if one of the two fails. If both fail the visitor sees "use WhatsApp instead". It needs the same setup as above
+(the Apps Script handles both tabs; `RESEND_API_KEY` is already set). WhatsApp taps remain anonymous: people only become a named lead by using this form.
+
 ## Privacy
-No IP address, cookie, name or phone number is written to the Sheet. Campaign and referrer are only sent when the visitor
-accepted analytics in the cookie panel. Add one line about this to the Privacy Policy (what is logged, why, who sees it).
+WhatsApp taps (the **Inquiries** tab) store no IP address, cookie, name or phone number. Campaign and referrer are only sent when the visitor
+accepted analytics in the cookie panel. The **Leads** tab does store the name, phone and email the visitor typed, with their consent tick. Add a line to the Privacy Policy covering both (what is logged, why, who sees it, how long you keep it).

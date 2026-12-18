@@ -29,12 +29,6 @@ const capPlace = lead ? (locale === 'he' ? lead.data.placement_he || lead.data.p
               sizes="(min-width: 820px) 390px, calc(100vw - 40px)"
               width={1000} height={1250} fit="cover" loading="eager" fetchpriority="high" decoding="async" />
           </div>
-          <svg class="badge" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-            <circle cx="60" cy="60" r="58" class="badge-disc" />
-            <defs><path id="bp" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
-            <text class="badge-ring"><textPath href="#bp" startOffset="0">CUSTOM TATTOOS · KFAR SABA · TEL AVIV ·</textPath></text>
-            <text x="60" y="66" text-anchor="middle" class="badge-mid">OCD</text>
-          </svg>
           <figcaption class="cap"><span>{capTitle}</span>{capPlace && <span>{capPlace}</span>}</figcaption>
         </figure>
       )}

@@ -1,0 +1,20 @@
+---
+// Secondary way to reach Omer: leave name, phone and (optionally) email. Saved to the Google Sheet and emailed by the Worker.
+// Deliberately quiet (outlined, no terracotta): WhatsApp stays the one primary action.
+import { useI18n } from '../../i18n';
+const { t, l } = useI18n(Astro);
+const [before, after = ''] = t('home.lead.consent', { privacy: '\u0000' }).split('\u0000');
+---
+<div class="lead" data-lead>
+  <button class="lead-open" type="button" data-lead-open aria-expanded="false" aria-controls="lead-form">{t('home.lead.open')}</button>
+  <form class="lead-form" id="lead-form" hidden novalidate data-lead-form
+    data-ok={t('home.lead.ok')} data-err={t('home.lead.err')} data-invalid={t('home.lead.invalid')} data-sending={t('home.lead.sending')} data-send={t('home.lead.send')}>
+    <label class="lf"><span>{t('home.lead.name')}</span><input name="name" type="text" autocomplete="name" required maxlength="100" /></label>
+    <label class="lf"><span>{t('home.lead.phone')}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" dir="ltr" /></label>
+    <label class="lf"><span>{t('home.lead.email')}</span><input name="email" type="email" autocomplete="email" maxlength="200" dir="ltr" /></label>
+    <label class="lf-check"><input name="consent" type="checkbox" required /><span>{before}<a href={l('/privacy/')} target="_blank" rel="noopener">{t('home.lead.privacy')}</a>{after}</span></label>
+    <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <button class="lead-send" type="submit">{t('home.lead.send')}</button>
+    <p class="lead-msg" role="status" aria-live="polite" data-lead-msg></p>
+  </form>
+</div>

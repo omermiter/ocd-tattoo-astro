@@ -5,6 +5,8 @@
  */
 const SHEET_NAME = 'Inquiries';
 const HEADERS = ['Time (Israel)', 'Button', 'Page', 'Language', 'Prefilled message', 'Campaign (utm)', 'Referrer', 'Status', 'Notes'];
+const LEAD_SHEET = 'Leads';
+const LEAD_HEADERS = ['Time (Israel)', 'Name', 'Phone', 'Email', 'Language', 'Page', 'Privacy policy version', 'Status', 'Notes'];
 
 function doPost(e) {
   try {
@@ -13,19 +15,29 @@ function doPost(e) {
     if (!secret || d.secret !== secret) return out_('forbidden');
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-    if (sh.getLastRow() === 0) {
-      sh.appendRow(HEADERS);
-      sh.setFrozenRows(1);
-      sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
-    }
+    const lead = d.kind === 'lead';
+    const sh = sheet_(ss, lead ? LEAD_SHEET : SHEET_NAME, lead ? LEAD_HEADERS : HEADERS);
     const when = Utilities.formatDate(new Date(d.time), 'Asia/Jerusalem', 'yyyy-MM-dd HH:mm:ss');
+    if (lead) {
+      sh.appendRow([when, d.name, d.phone, d.email, d.lang, d.page, d.privacy_version, 'New', '']);
+      return out_('ok');
+    }
     // Status and Notes stay empty for you to fill in (e.g. "Replied", "Booked", "No answer").
     sh.appendRow([when, d.cta, d.page, d.lang, d.message, d.campaign, d.referrer, 'New', '']);
     return out_('ok');
   } catch (err) {
     return out_('error');
   }
+}
+
+function sheet_(ss, name, headers) {
+  const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(headers);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+  }
+  return sh;
 }
 
 function out_(s) { return ContentService.createTextOutput(s); }

@@ -134,6 +134,52 @@ export default {
     }
     if (typeof body !== 'object' || body === null || Array.isArray(body)) return json({ error: 'Invalid JSON' }, 400, headers);
 
+    // Homepage lead form: name + phone (+ email). Saved to the Sheet AND emailed; it only succeeds if at least one of the two worked,
+    // so a lead is never silently lost (the page then tells the visitor to use WhatsApp instead).
+    if (new URL(request.url).pathname === '/lead') {
+      const b = body as Record<string, unknown>;
+      if (typeof b.website === 'string' && b.website.trim() !== '') return json({ ok: true }, 200, headers);
+      const name = cell(b.name, 100);
+      const phone = typeof b.phone === 'string' ? b.phone.trim().slice(0, 30) : '';
+      const email = typeof b.email === 'string' ? b.email.trim().slice(0, 200) : '';
+      if (!name || !PHONE_RE.test(phone) || (email && !EMAIL_RE.test(email)) || b.consent !== true) return json({ error: 'Missing or invalid fields' }, 400, headers);
+      const lang = b.lang === 'he' ? 'he' : 'en';
+      const page = cell(b.page, 200);
+      const ver = typeof b.privacy_version === 'string' && VERSION_RE.test(b.privacy_version) ? b.privacy_version : 'unknown';
+      const time = new Date().toISOString();
+
+      let saved = false;
+      if (env.SHEETS_WEBHOOK_URL && env.SHEETS_SECRET) {
+        try {
+          const r = await fetch(env.SHEETS_WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ kind: 'lead', time, name, phone: cell(phone, 30), email: cell(email, 200), lang, page, privacy_version: ver, secret: env.SHEETS_SECRET }),
+          });
+          saved = r.ok;
+        } catch (e) { console.error('Sheets lead failed', e); }
+      }
+      let mailed = false;
+      if (env.RESEND_API_KEY) {
+        try {
+          const r = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              from: 'OCD Tattoo Contact <onboarding@resend.dev>',
+              to: [env.TO_EMAIL || 'omer3107@gmail.com'],
+              ...(email && { reply_to: email }),
+              subject: `New homepage lead: ${name}${lang === 'he' ? ' [עברית]' : ''}`,
+              text: `Name: ${name}\nPhone / WhatsApp: ${phone}${email ? `\nEmail: ${email}` : ''}\nLanguage: ${lang === 'he' ? 'Hebrew (עברית): reply in Hebrew' : 'English'}\nPage: ${page}\n\nAgreed to be contacted (Privacy Policy version ${ver}), ${time}`,
+            }),
+          });
+          mailed = r.ok;
+          if (!r.ok) console.error('Resend lead error', r.status);
+        } catch (e) { console.error('Resend lead failed', e); }
+      }
+      return saved || mailed ? json({ ok: true }, 200, headers) : json({ error: 'Failed to save' }, 502, headers);
+    }
+
     // WhatsApp inquiry log: the site tells us a visitor tapped a WhatsApp button; we append one row to the Google Sheet.
     // No names, phone numbers, IPs or cookies are stored: only what the site itself knows about the click.
     if (new URL(request.url).pathname === '/inquiry') {
