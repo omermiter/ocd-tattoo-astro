@@ -486,6 +486,16 @@ content:
         type: string
         required: false
         description: "Leave as it is. Used to pull live reviews when no reviews are added above."
+      - name: google_rating
+        label: Google rating (shown on the homepage)
+        type: number
+        required: false
+        description: "Copy from your Google Maps listing, e.g. 5 or 4.9. Update it now and then. Leave empty to hide the number."
+      - name: google_review_count
+        label: Number of Google reviews
+        type: number
+        required: false
+        description: "Copy from your Google Maps listing, e.g. 21. Leave empty to hide the number."
       - name: seo_title
         label: Google search title
         type: string

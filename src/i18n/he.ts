@@ -432,6 +432,10 @@ export const he: Record<Key, string> = {
   'home.about.b': 'אני עומר',
   'home.about.text': 'הדמויות שגדלנו עליהן הן חלק ממי שאנחנו. אני מעצב כל קעקוע מאפס, סביב הדמות והסיפור שלך, עם תשומת לב לכל פרט. ה־OCD בשם הוא לא במקרה.',
   'home.portrait.label': 'תמונת פורטרט של עומר, התמונה תתווסף בקרוב',
+  'home.reviews.title': 'מה הלקוחות אומרים',
+  'home.reviews.all': 'לכל הביקורות בגוגל',
+  'home.reviews.region': 'ביקורות לקוחות, אפשר לגלול הצידה לעוד',
+  'home.reviews.source': 'ביקורת בגוגל',
   'home.nav.aria': 'האתר',
   'home.portrait.alt': 'עומר, מקעקע ב-OCD Tattoo',
 

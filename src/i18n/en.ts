@@ -430,6 +430,10 @@ export const en = {
   'home.about.b': 'I\'m Omer',
   'home.about.text': 'The characters we grew up with are part of who we are. I design every tattoo from scratch, around your character and your story, with attention to every detail. The OCD in the name is no accident.',
   'home.portrait.label': 'Portrait of Omer, photo coming soon',
+  'home.reviews.title': 'What clients say',
+  'home.reviews.all': 'All reviews on Google',
+  'home.reviews.region': 'Customer reviews, scroll sideways for more',
+  'home.reviews.source': 'Google review',
   'home.nav.aria': 'Site',
   'home.portrait.alt': 'Omer, tattoo artist at OCD Tattoo',
 

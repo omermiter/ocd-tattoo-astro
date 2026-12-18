@@ -60,7 +60,7 @@ The homepage (`/` and `/he/`) uses the same four source colors in a stricter spl
 - On `--ink-deep`: text `#F5F5DC`, meta `#E0CCB0` (`--line`), highlight `#F4A460` (`--detail`). All three are in `check-contrast.mjs`.
 - Image slots and placeholders: `--panel`. Hairlines: `--line`.
 - The giant footer wordmark is sienna on `--ink-deep` (2.98:1). It is decorative and `aria-hidden`, so it is deliberately not in the contrast check.
-- Window light: blurred solid sienna shapes ≤14% alpha, homepage hero/about only. Not a gradient, not a glow. (Built as ONE opaque group at 9% so overlaps don't stack; 9% keeps small sienna text on it at ≥4.5:1.)
+- Window light: blurred solid sienna shapes ≤14% alpha, homepage hero/about only. Not a gradient, not a glow. (Built as ONE opaque group at 8% so overlaps don't stack; this keeps small sienna text on it above 4.5:1.)
 - Type: Frank Ruhl Libre Light (display) and Assistant (body/UI), self-hosted in `public/fonts/` with their OFL files.
 
 ## Contrast
