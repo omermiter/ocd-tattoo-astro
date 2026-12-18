@@ -52,6 +52,8 @@ onPage(() => {
       msg.textContent = form.dataset.ok ?? '';
       msg.dataset.kind = 'ok';
       send.hidden = true;
+      const dlg = root.querySelector<HTMLDialogElement>('[data-lead-dialog]');
+      if (dlg && typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
     } catch {
       msg.textContent = form.dataset.err ?? '';
       msg.dataset.kind = 'err';
@@ -69,6 +71,12 @@ onPage(() => {
   };
   const ctas = [...document.querySelectorAll<HTMLAnchorElement>('a[data-cta]')];
   ctas.forEach((a) => a.addEventListener('click', goto));
+  const dlg = root.querySelector<HTMLDialogElement>('[data-lead-dialog]');
+  const closeDlg = () => dlg?.close();
+  const onDlgClick = (e: MouseEvent) => { if (e.target === dlg) dlg.close(); }; // backdrop click
+  dlg?.querySelector('[data-lead-dialog-close]')?.addEventListener('click', closeDlg);
+  dlg?.querySelector('[data-lead-dialog-wa]')?.addEventListener('click', () => setTimeout(closeDlg, 0));
+  dlg?.addEventListener('click', onDlgClick);
   open.addEventListener('click', toggle);
   form.addEventListener('submit', submit);
   return () => { ctas.forEach((a) => a.removeEventListener('click', goto)); open.removeEventListener('click', toggle); form.removeEventListener('submit', submit); };

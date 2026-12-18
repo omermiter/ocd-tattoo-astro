@@ -19,4 +19,10 @@ const [before, after = ''] = t('home.lead.consent', { privacy: '\u0000' }).split
     <p class="lead-msg" role="status" aria-live="polite" data-lead-msg></p>
   </form>
   <a class="lead-wa" href={whatsappLink(t('home.cta.msg'))} target="_blank" rel="noopener">{t('home.lead.wa')}</a>
+  <dialog class="lead-dialog" data-lead-dialog aria-labelledby="lead-dlg-title">
+    <h3 id="lead-dlg-title">{t('home.lead.dlg.title')}</h3>
+    <p>{t('home.lead.dlg.text')}</p>
+    <a class="cta" href={whatsappLink(t('home.cta.msg'))} target="_blank" rel="noopener" data-lead-dialog-wa>{t('home.lead.dlg.wa')}</a>
+    <button class="lead-dlg-close" type="button" data-lead-dialog-close>{t('home.lead.dlg.close')}</button>
+  </dialog>
 </div>
