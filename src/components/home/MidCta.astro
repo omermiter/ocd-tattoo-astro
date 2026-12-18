@@ -1,0 +1,22 @@
+---
+import { useI18n } from '../../i18n';
+import { fetchGoogleReviews } from '../../lib/googleReviews';
+import { settings } from '../../lib/settings';
+import CtaButton from './CtaButton.astro';
+const { t, locale } = useI18n(Astro);
+// Real numbers or nothing: no key / failed request = null = plain link text, never placeholders.
+const g = settings.google_place_id ? await fetchGoogleReviews(settings.google_place_id) : null;
+const nf = new Intl.NumberFormat(locale === 'he' ? 'he-IL' : 'en-US');
+---
+<section class="band mid" aria-labelledby="mid-h">
+  <div class="hc mid-in">
+    <span class="idx idx-mid" dir="ltr" aria-hidden="true">(04)</span>
+    <h2 id="mid-h" data-reveal><span class="l1">{t('home.mid.a')}</span><span class="l2">{t('home.mid.b')}</span></h2>
+    <CtaButton position="mid" />
+    <a class="glink" href={settings.google_reviews_url} target="_blank" rel="noopener">
+      {g ? (
+        <><span class="stars" aria-hidden="true">★★★★★</span> <span>{t('home.reviews', { rating: g.rating.toFixed(1), count: nf.format(g.reviewCount) })}</span></>
+      ) : t('home.reviews.fallback')}
+    </a>
+  </div>
+</section>

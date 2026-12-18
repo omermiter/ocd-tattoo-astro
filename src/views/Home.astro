@@ -1,29 +1,49 @@
 ---
+// The homepage ("/" and "/he/"): a landing page for ads. One job: get the visitor to tap the WhatsApp button.
+// Order (set by the business advisor): promise + button, video, works, button, about + button, footer; sticky button on mobile.
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Chrome from '../components/Chrome.astro';
-import Hero from '../components/Hero.astro';
-import Drop from '../components/Drop.astro';
-import Portfolio from '../components/Portfolio.astro';
-import Rules from '../components/Rules.astro';
-import Reviews from '../components/Reviews.astro';
-import Contact from '../components/Contact.astro';
-import { getSiteContent } from '../lib/content';
+import HomeHeader from '../components/home/HomeHeader.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import VideoBand from '../components/home/VideoBand.astro';
+import WorksGrid from '../components/home/WorksGrid.astro';
+import MidCta from '../components/home/MidCta.astro';
+import About from '../components/home/About.astro';
+import HomeFooter from '../components/home/HomeFooter.astro';
+import StickyCta from '../components/home/StickyCta.astro';
+import { settings } from '../lib/settings';
 import { useI18n } from '../i18n';
 import { businessLd, websiteLd } from '../lib/seo';
+import '../styles/home.css';
 
 const { locale, isHe } = useI18n(Astro);
-const c = await getSiteContent();
-const title = isHe && c.settings.seo_title_he.trim() ? c.settings.seo_title_he.trim() : c.settings.seo_title;
-const description = isHe && c.settings.seo_description_he.trim() ? c.settings.seo_description_he.trim() : c.settings.seo_description;
+const title = isHe && settings.seo_title_he.trim() ? settings.seo_title_he.trim() : settings.seo_title;
+const description = isHe && settings.seo_description_he.trim() ? settings.seo_description_he.trim() : settings.seo_description;
+
+// Lead photo: the first featured work, healed preferred. Grid: featured first, then newest (the lead is not repeated when there are enough works).
+const all = await getCollection('works');
+const newest = (a: (typeof all)[number], b: (typeof all)[number]) => b.data.date.getTime() - a.data.date.getTime();
+const ranked = [...all].sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || newest(a, b));
+const featured = ranked.filter((w) => w.data.featured);
+const lead = featured.find((w) => w.data.stage === 'healed') ?? featured[0] ?? [...all].sort((a, b) => Number(b.data.stage === 'healed') - Number(a.data.stage === 'healed') || newest(a, b))[0];
+const pool = all.length > 6 ? ranked.filter((w) => w.id !== lead?.id) : ranked;
+const grid = pool.slice(0, 6);
 ---
-<BaseLayout title={title} description={description} structuredData={[businessLd(locale), websiteLd(locale)]}>
-  <Chrome current="home" />
-  <main id="main" data-nextdrop={c.nextDropDate?.toISOString().slice(0, 10)}>
-    <Hero c={c} />
-    <Drop c={c} />
-    <Portfolio c={c} />
-    <Rules />
-    <Reviews c={c} />
-    <Contact />
-  </main>
+<BaseLayout title={title} description={description} structuredData={[businessLd(locale), websiteLd(locale)]} landing>
+  <div class="home" data-home>
+    <HomeHeader />
+    <main id="main">
+      <HomeHero lead={lead} />
+      {settings.hero_video && <VideoBand />}
+      <WorksGrid works={grid} />
+      <MidCta />
+      <About />
+    </main>
+    <HomeFooter />
+    <StickyCta />
+  </div>
+  <script>
+    import '../scripts/home-video';
+    import '../scripts/home-sticky';
+  </script>
 </BaseLayout>

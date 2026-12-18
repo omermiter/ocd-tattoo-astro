@@ -17,7 +17,7 @@ const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 
 const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-// [foreground, background, minimum, what it is]
+// [foreground, background, minimum, what it is, (optional) 'paper' = only check on the paper table]
 const TEXT = 4.5, UI = 3;
 const pairs = [
   ['text', 'bg', TEXT, 'body text'], ['text', 'panel', TEXT, 'text on tiles/cards/fields'],
@@ -30,11 +30,19 @@ const pairs = [
   ['danger', 'bg', TEXT, 'form error on page'], ['danger', 'panel', TEXT, 'form error on panel'],
   ['focus', 'bg', UI, 'focus ring'],
   ['detail', 'bg', 0, 'XP bar / ticker / decorative marks: informational only'],
+  // Homepage (landing page). Paper-only: on the .screen table `bg` is itself the dark brown, so these names mean something else there.
+  ['cta-ink', 'cta', TEXT, 'homepage booking-button label on terracotta', 'paper'],
+  ['cta-ink', 'detail', TEXT, 'homepage booking-button label on the sandy hover fill', 'paper'],
+  ['bg', 'ink-deep', TEXT, 'beige text on the dark bands (video, mid CTA, footer)', 'paper'],
+  ['line', 'ink-deep', TEXT, '#E0CCB0 meta text on the dark bands', 'paper'],
+  ['detail', 'ink-deep', TEXT, '#F4A460 highlight text on the dark bands', 'paper'],
+  // Deliberately NOT checked: the giant footer wordmark (sienna #A0522D on --ink-deep = 2.98:1). It is decorative and aria-hidden.
 ];
 
 let bad = 0;
 for (const [name, t] of [['paper', paper], ['screen', screen]]) {
-  for (const [fg, bg, min, what] of pairs) {
+  for (const [fg, bg, min, what, only] of pairs) {
+    if (only && only !== name) continue;
     if (!t[fg] || !t[bg]) { console.error(`✗ ${name}: missing token --${fg} or --${bg}`); bad++; continue; }
     const r = ratio(t[fg], t[bg]);
     const ok = r >= min;

@@ -1,0 +1,32 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { useI18n, pickLang } from '../../i18n';
+import CtaButton from './CtaButton.astro';
+import WindowLight from './WindowLight.astro';
+interface Props { lead: CollectionEntry<'works'> | undefined }
+const { lead } = Astro.props;
+const { t, locale } = useI18n(Astro);
+const alt = lead ? pickLang(locale, lead.data.alt, lead.data.alt_he, `work "${lead.data.title}": alt_he`) : '';
+---
+<section class="hero" aria-labelledby="h1">
+  <WindowLight variant="hero" />
+  <div class="hc hero-in">
+    <div class="meta-row"><p class="meta">{t('home.meta')}</p><span class="idx" dir="ltr" aria-hidden="true">(01)</span></div>
+    <h1 id="h1"><span class="h1-a">{t('home.h1.a')}</span><span class="h1-b">{t('home.h1.b')}</span></h1>
+    <div class="hero-row">
+      <div class="hero-text">
+        <p class="sub">{t('home.sub')}</p>
+        <CtaButton position="hero" />
+        <p class="micro">{t('home.micro')}</p>
+      </div>
+      {lead && (
+        <div class="hero-img">
+          <Picture src={lead.data.images[0]} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720, 960, 1280, 1600]}
+            sizes="(min-width: 1360px) 840px, (min-width: 820px) calc((100vw - 144px) * 0.667), calc(100vw - 40px)"
+            width={1600} height={1067} fit="cover" loading="eager" fetchpriority="high" decoding="async" />
+        </div>
+      )}
+    </div>
+  </div>
+</section>

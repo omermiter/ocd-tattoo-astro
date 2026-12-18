@@ -1,0 +1,16 @@
+---
+// Late sun through a studio window, falling across the paper. Solid blurred sienna shapes (no gradients), behind the content.
+interface Props { variant: 'hero' | 'about' }
+const { variant } = Astro.props;
+---
+<div class={`wl wl-${variant}`} aria-hidden="true">
+  <div class="wl-drift">
+    <div class="wl-shape">
+      <i class="bar v" style="left:0"></i><i class="bar v" style="left:290px"></i><i class="bar v" style="left:580px"></i>
+      <i class="bar h" style="top:0"></i><i class="bar h" style="top:370px"></i>
+      <i class="leaf" style="left:660px;top:70px;width:150px;height:96px;rotate:-24deg"></i>
+      <i class="leaf" style="left:740px;top:150px;width:110px;height:70px;rotate:18deg"></i>
+      <i class="leaf" style="left:610px;top:170px;width:90px;height:58px;rotate:-8deg"></i>
+    </div>
+  </div>
+</div>

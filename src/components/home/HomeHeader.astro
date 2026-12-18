@@ -1,0 +1,28 @@
+---
+import { useI18n, stripLocale, lp } from '../../i18n';
+import { whatsappLink } from '../../lib/contact';
+const { t, l, locale } = useI18n(Astro);
+const curPath = stripLocale(Astro.url.pathname);
+const switcher = [
+  { code: 'en' as const, label: t('lang.en'), href: lp('en', curPath), name: 'English' },
+  { code: 'he' as const, label: t('lang.he'), href: lp('he', curPath), name: 'עברית' },
+];
+---
+<a class="skip" href="#main">{t('skip')}</a>
+<header class="hh">
+  <div class="hc hh-row">
+    <a class="wordmark" href={l('/')} dir="ltr" aria-label={t('brand.top')}>OCD TATTOO</a>
+    <p class="hh-place">{t('home.place')}</p>
+    <nav class="hh-end" aria-label={t('home.nav.aria')}>
+      <span class="hh-lang" role="group" aria-label={t('lang.aria')}>
+        {switcher.map((x, i) => (
+          <>
+            {i > 0 && <span class="sep" aria-hidden="true">|</span>}
+            <a href={x.href} hreflang={x.code} lang={x.code} data-lang-switch={x.code} data-base={x.href} aria-current={x.code === locale ? 'true' : undefined} title={x.name}>{x.label}</a>
+          </>
+        ))}
+      </span>
+      <a class="hh-book" href={whatsappLink(t('home.cta.msg'))} target="_blank" rel="noopener" data-cta="header">{t('home.cta.header')}</a>
+    </nav>
+  </div>
+</header>

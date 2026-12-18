@@ -512,3 +512,10 @@ Fill these in Pages CMS: each form has fields labelled **עברית · …**.
 | Search | חיפוש |
 
 <!-- hebrew-copy:end -->
+
+## Homepage redesign (branch `landing-redesign`)
+- [ ] **Omer's portrait photo**: add `src/assets/home/omer-portrait.jpg` (4:5, portrait; `.jpeg/.png/.webp` also work). Until then the About section shows an empty labelled box.
+- [ ] **Lead photo**: the hero uses the first *featured* work (healed preferred), currently Pikachu. Mark the photo you want as `featured` (and healed) in Pages CMS, ideally a real character tattoo in good light. Photos are ~768px wide today; the hero would look sharper with a 1600px+ original.
+- [ ] **Hebrew work captions**: `title_he`, `placement_he` and `alt_he` on the six works shown in the grid (the build lists what is missing under `[hebrew]`).
+- [ ] Optional: Tel Aviv studio address (the homepage only says "Kfar Saba · Tel Aviv"; `settings.json` still holds the Kfar Saba address).
+- [ ] Optional: Google reviews line needs `GOOGLE_PLACES_API_KEY` at build time; without it the band shows the plain link "הביקורות שלנו בגוגל".

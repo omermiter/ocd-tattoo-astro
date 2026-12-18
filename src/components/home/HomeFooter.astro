@@ -1,0 +1,21 @@
+---
+import { useI18n } from '../../i18n';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../../lib/contact';
+const { t, l } = useI18n(Astro);
+---
+<footer class="hf">
+  <div class="hc">
+    <div class="hf-row">
+      <p>{t('home.place.dot')}</p>
+      <a class="hf-ig" href={INSTAGRAM_URL} target="_blank" rel="noopener" dir="ltr">{INSTAGRAM_HANDLE}</a>
+      <p class="hf-copy" dir="ltr">© {new Date().getFullYear()}</p>
+    </div>
+    <nav class="hf-legal" aria-label={t('foot.legal.aria')}>
+      <a href={l('/terms/')}>{t('foot.terms')}</a>
+      <a href={l('/privacy/')}>{t('foot.privacy')}</a>
+      <button type="button" data-consent-open>{t('foot.cookies')}</button>
+      <a href={l('/accessibility/')}>{t('foot.access')}</a>
+    </nav>
+  </div>
+  <div class="hf-mark" aria-hidden="true" dir="ltr">OCD TATTOO</div>
+</footer>
