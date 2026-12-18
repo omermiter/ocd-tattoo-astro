@@ -8,12 +8,14 @@ interface Props { lead: CollectionEntry<'works'> | undefined }
 const { lead } = Astro.props;
 const { t, locale } = useI18n(Astro);
 const alt = lead ? pickLang(locale, lead.data.alt, lead.data.alt_he, `work "${lead.data.title}": alt_he`) : '';
+const capTitle = lead ? pickLang(locale, lead.data.title, lead.data.title_he, `work "${lead.data.title}": title_he`) : '';
+const capPlace = lead ? (locale === 'he' ? lead.data.placement_he || lead.data.placement || '' : lead.data.placement || '') : '';
 ---
 <section class="hero" aria-labelledby="h1">
   <WindowLight variant="hero" />
   <div class="hc hero-in">
     <div class="meta-row"><p class="meta">{t('home.meta')}</p><span class="idx" dir="ltr" aria-hidden="true">(01)</span></div>
-    <h1 id="h1"><span class="h1-a">{t('home.h1.a')}</span><span class="h1-b">{t('home.h1.b')}</span></h1>
+    <h1 id="h1"><span class="ln"><span class="h1-a">{t('home.h1.a')}</span></span><span class="ln"><span class="h1-b">{t('home.h1.b')}</span></span></h1>
     <div class="hero-row">
       <div class="hero-text">
         <p class="sub">{t('home.sub')}</p>
@@ -21,12 +23,22 @@ const alt = lead ? pickLang(locale, lead.data.alt, lead.data.alt_he, `work "${le
         <p class="micro">{t('home.micro')}</p>
       </div>
       {lead && (
-        <div class="hero-img">
-          <Picture src={lead.data.images[0]} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720, 960, 1280, 1600]}
-            sizes="(min-width: 1360px) 840px, (min-width: 820px) calc((100vw - 144px) * 0.667), calc(100vw - 40px)"
-            width={1600} height={1067} fit="cover" loading="eager" fetchpriority="high" decoding="async" />
-        </div>
+        <figure class="hero-fig">
+          <div class="hero-img" data-hero-img>
+            <Picture src={lead.data.images[0]} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={[480, 720, 960, 1200]}
+              sizes="(min-width: 820px) 390px, calc(100vw - 40px)"
+              width={1000} height={1250} fit="cover" loading="eager" fetchpriority="high" decoding="async" />
+          </div>
+          <svg class="badge" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle cx="60" cy="60" r="58" class="badge-disc" />
+            <defs><path id="bp" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs>
+            <text class="badge-ring"><textPath href="#bp" startOffset="0">CUSTOM TATTOOS · KFAR SABA · TEL AVIV ·</textPath></text>
+            <text x="60" y="66" text-anchor="middle" class="badge-mid">OCD</text>
+          </svg>
+          <figcaption class="cap"><span>{capTitle}</span>{capPlace && <span>{capPlace}</span>}</figcaption>
+        </figure>
       )}
     </div>
   </div>
+  <p class="scroll-cue" aria-hidden="true"><i></i><span>{t('home.scroll')}</span></p>
 </section>

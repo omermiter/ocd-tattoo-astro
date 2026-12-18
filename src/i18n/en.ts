@@ -424,6 +424,7 @@ export const en = {
   'home.works.title': 'Selected work',
   'home.works.more': 'View all work',
   'home.works.less': 'Show fewer',
+  'home.scroll': 'Scroll',
   'home.mid.a': 'Every character has a story.',
   'home.mid.b': 'Let\'s tell yours.',
   'home.reviews': '{rating} from {count} Google reviews',

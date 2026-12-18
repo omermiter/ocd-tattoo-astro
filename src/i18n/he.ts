@@ -426,6 +426,7 @@ export const he: Record<Key, string> = {
   'home.works.title': 'עבודות נבחרות',
   'home.works.more': 'לכל העבודות',
   'home.works.less': 'הצגת פחות',
+  'home.scroll': 'גלול',
   'home.mid.a': 'לכל דמות יש סיפור.',
   'home.mid.b': 'בוא נספר את שלך.',
   'home.reviews': '{rating} מתוך {count} ביקורות בגוגל',
