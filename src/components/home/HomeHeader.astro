@@ -1,6 +1,5 @@
 ---
 import { useI18n, stripLocale, lp } from '../../i18n';
-import { whatsappLink } from '../../lib/contact';
 const { t, l, locale } = useI18n(Astro);
 const curPath = stripLocale(Astro.url.pathname);
 const switcher = [
@@ -22,7 +21,7 @@ const switcher = [
           </>
         ))}
       </span>
-      <a class="hh-book" href={whatsappLink(t('home.cta.msg'))} target="_blank" rel="noopener" data-cta="header">{t('home.cta.header')}</a>
+      <a class="hh-book" href="#lead" data-cta="header">{t('home.cta.header')}</a>
     </nav>
   </div>
 </header>
