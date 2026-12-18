@@ -5,7 +5,18 @@ export interface Env {
   TO_EMAIL?: string;
   /** Cloudflare rate-limit binding (see wrangler.toml). Optional: the worker still runs without it. */
   RATE_LIMITER?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
+  /** Google Apps Script web-app URL that appends rows to the inquiries Sheet (see ../sheets/README.md). Optional: without it /inquiry is a no-op. */
+  SHEETS_WEBHOOK_URL?: string;
+  /** Shared secret the Apps Script checks (`wrangler secret put SHEETS_SECRET`). */
+  SHEETS_SECRET?: string;
 }
+
+/** One text cell: no control characters, capped, and never starts like a spreadsheet formula (= + - @). */
+const cell = (v: unknown, max = 200): string => {
+  const t = typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max) : '';
+  return /^[=+\-@]/.test(t) ? `'${t}` : t;
+};
+const CTA_POSITIONS = new Set(['hero', 'mid', 'about', 'sticky', 'header', 'other']);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+\d][\d\s\-().]{5,29}$/;
@@ -83,7 +94,7 @@ const json = (data: unknown, status: number, headers: Record<string, string>) =>
   new Response(JSON.stringify(data), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
     const headers = baseHeaders(env.ALLOWED_ORIGIN);
 
     // CORS only stops other websites in a browser; this also stops everything else from using the relay.
@@ -122,6 +133,31 @@ export default {
       return json({ error: 'Invalid JSON' }, 400, headers);
     }
     if (typeof body !== 'object' || body === null || Array.isArray(body)) return json({ error: 'Invalid JSON' }, 400, headers);
+
+    // WhatsApp inquiry log: the site tells us a visitor tapped a WhatsApp button; we append one row to the Google Sheet.
+    // No names, phone numbers, IPs or cookies are stored: only what the site itself knows about the click.
+    if (new URL(request.url).pathname === '/inquiry') {
+      const b = body as Record<string, unknown>;
+      if (typeof b.website === 'string' && b.website.trim() !== '') return json({ ok: true }, 200, headers);
+      const row = {
+        time: new Date().toISOString(),
+        cta: CTA_POSITIONS.has(String(b.cta)) ? String(b.cta) : 'other',
+        page: cell(b.page, 200),
+        lang: b.lang === 'he' ? 'he' : 'en',
+        message: cell(b.message, 300), // the text the button prefilled (it says which page / design the click came from)
+        campaign: cell(b.campaign, 200), // utm_*, only sent when the visitor accepted analytics
+        referrer: cell(b.referrer, 100),
+      };
+      if (env.SHEETS_WEBHOOK_URL && env.SHEETS_SECRET) {
+        const send = fetch(env.SHEETS_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Apps Script reads the raw body; text/plain avoids a pointless preflight
+          body: JSON.stringify({ ...row, secret: env.SHEETS_SECRET }),
+        }).then((r) => { if (!r.ok) console.error('Sheets webhook', r.status); }).catch((e) => console.error('Sheets webhook failed', e));
+        if (ctx) ctx.waitUntil(send); else await send;
+      }
+      return json({ ok: true }, 200, headers);
+    }
 
     // Honeypot: a hidden field no person ever fills. Bots do. Answer "ok" so they don't learn they were caught.
     if (typeof body.website === 'string' && body.website.trim() !== '') return json({ ok: true }, 200, headers);

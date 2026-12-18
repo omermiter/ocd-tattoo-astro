@@ -422,6 +422,8 @@ export const en = {
   'home.video.title': 'Behind the tattoo',
   'home.video.label': 'Tattoo session video, looping, no sound',
   'home.works.title': 'Selected work',
+  'home.works.more': 'View all work',
+  'home.works.less': 'Show fewer',
   'home.mid.a': 'Every character has a story.',
   'home.mid.b': 'Let\'s tell yours.',
   'home.reviews': '{rating} from {count} Google reviews',

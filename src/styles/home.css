@@ -147,6 +147,17 @@
   .home .tile:hover .tile-img img { transform: scale(1.03); }
 }
 
+.home .more-wrap { display: flex; justify-content: center; margin-top: 88px; }
+/* Outlined ink button: terracotta is reserved for booking, so "view all" is deliberately quiet. */
+.home .more { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 18px 40px; border: 1.5px solid var(--text); color: var(--text); font: 600 17px/1.2 var(--f-ui); text-decoration: none; transition: background-color 0.2s, color 0.2s; }
+.home .more:hover { background: var(--text); color: var(--bg); }
+.home .more:active { transform: scale(0.98); }
+.home .grid > li[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .home .grid > li.pop { animation: pop-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0s) both; }
+}
+@keyframes pop-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
 /* ── 4. Mid CTA ───────────────────────────────────────────── */
 .home .mid { padding-block: 120px 128px; text-align: center; }
 .home .mid-in { display: flex; flex-direction: column; align-items: center; }
@@ -226,6 +237,8 @@
 
   .home .works { padding-block: 64px; }
   .home .works-head { padding-bottom: 20px; margin-bottom: 32px; }
+  .home .more-wrap { margin-top: 48px; }
+  .home .more { width: 100%; }
   .home .grid { grid-template-columns: repeat(2, 1fr); column-gap: 12px; row-gap: 32px; }
   .home .grid > li:nth-child(3n + 2) { margin-top: 0; }
   .home .tile figcaption { font-size: 13px; flex-direction: column; gap: 2px; margin-top: 10px; }

@@ -27,7 +27,8 @@ const ranked = [...all].sort((a, b) => Number(b.data.featured) - Number(a.data.f
 const featured = ranked.filter((w) => w.data.featured);
 const lead = featured.find((w) => w.data.stage === 'healed') ?? featured[0] ?? [...all].sort((a, b) => Number(b.data.stage === 'healed') - Number(a.data.stage === 'healed') || newest(a, b))[0];
 const pool = all.length > 6 ? ranked.filter((w) => w.id !== lead?.id) : ranked;
-const grid = pool.slice(0, 6);
+// First six show; the rest (and the lead photo) open under "view all work".
+const grid = [...pool.slice(0, 6), ...pool.slice(6), ...(pool.length < ranked.length && lead ? [lead] : [])];
 ---
 <BaseLayout title={title} description={description} structuredData={[businessLd(locale), websiteLd(locale)]} landing>
   <div class="home" data-home>
@@ -46,5 +47,6 @@ const grid = pool.slice(0, 6);
     import '../scripts/home-video';
     import '../scripts/home-sticky';
     import '../scripts/home-header';
+    import '../scripts/home-more';
   </script>
 </BaseLayout>

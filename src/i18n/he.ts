@@ -424,6 +424,8 @@ export const he: Record<Key, string> = {
   'home.video.title': 'מאחורי הקעקוע',
   'home.video.label': 'סרטון מסשן קעקוע, מתנגן בלולאה, ללא סאונד',
   'home.works.title': 'עבודות נבחרות',
+  'home.works.more': 'לכל העבודות',
+  'home.works.less': 'הצגת פחות',
   'home.mid.a': 'לכל דמות יש סיפור.',
   'home.mid.b': 'בוא נספר את שלך.',
   'home.reviews': '{rating} מתוך {count} ביקורות בגוגל',
