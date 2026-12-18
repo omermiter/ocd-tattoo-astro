@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import { useI18n } from '../../i18n';
+import { fetchGoogleReviews } from '../../lib/googleReviews';
+import { settings } from '../../lib/settings';
+import CtaButton from './CtaButton.astro';
+const { t, locale } = useI18n(Astro);
+// Real numbers or nothing: live Google data first, then the figures Omer keeps in Site settings, otherwise a plain link. Never placeholders.
+const g = settings.google_place_id ? await fetchGoogleReviews(settings.google_place_id) : null;
+const rating = g?.rating ?? settings.google_rating;
+const count = g?.reviewCount ?? settings.google_review_count;
+const nf = new Intl.NumberFormat(locale === 'he' ? 'he-IL' : 'en-US');
+// Real reviews, copied verbatim from the Google listing (src/content/reviews, sample entries never show).
+const reviews = (await getCollection('reviews')).filter((r) => !r.data.sample).sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0)).slice(0, 6);
+---
+<section class="band mid" aria-labelledby="mid-h">
+  <div class="hc mid-in">
+    <span class="idx idx-mid" dir="ltr" aria-hidden="true">(04)</span>
+    <h2 id="mid-h" data-reveal><span class="l1">{t('home.mid.a')}</span><span class="l2">{t('home.mid.b')}</span></h2>
+
+    {reviews.length > 0 && (
+      <div class="rv">
+        <a class="rv-sum" href={settings.google_reviews_url} target="_blank" rel="noopener" data-reveal>
+          {rating && count ? (
+            <><span class="stars" aria-hidden="true">★★★★★</span><span class="rv-score">{t('home.reviews', { rating: rating.toFixed(1), count: nf.format(count) })}</span></>
+          ) : <span>{t('home.reviews.fallback')}</span>}
+        </a>
+        <div class="rv-scroll" role="region" aria-label={t('home.reviews.region')} tabindex="0"><ul class="rv-list">
+          {reviews.map((r) => (
+            <li class="rv-card" data-tile>
+              <p class="stars" role="img" aria-label={`${r.data.rating} / 5`}>{'★'.repeat(r.data.rating)}</p>
+              <blockquote lang={r.data.lang} dir="auto"><p>{r.data.text}</p></blockquote>
+              <p class="rv-by"><span class="rv-name" dir="auto">{r.data.name}</span><span class="rv-src">{t('home.reviews.source')}</span></p>
+            </li>
+          ))}
+        </ul></div>
+      </div>
+    )}
+
+    <CtaButton position="mid" />
+    <a class="glink" href={settings.google_reviews_url} target="_blank" rel="noopener">
+      {reviews.length > 0 ? t('home.reviews.all') : rating && count ? (
+        <><span class="stars" aria-hidden="true">★★★★★</span> <span>{t('home.reviews', { rating: rating.toFixed(1), count: nf.format(count) })}</span></>
+      ) : t('home.reviews.fallback')}
+    </a>
+  </div>
+</section>

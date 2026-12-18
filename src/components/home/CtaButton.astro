@@ -1,0 +1,9 @@
+---
+// THE booking button of the homepage: links to the lead form (#lead); home-lead.ts opens it and scrolls there. Used in the hero, mid band, about and sticky bar.
+// Terracotta fill is reserved for this component on the homepage (see PALETTE.md).
+import { useI18n } from '../../i18n';
+interface Props { position: 'hero' | 'mid' | 'about' | 'sticky' | 'header'; class?: string }
+const { position, class: cls } = Astro.props;
+const { t } = useI18n(Astro);
+---
+<a class:list={['cta', cls]} href="#lead" data-cta={position}>{t('home.cta')}</a>

@@ -1,0 +1,30 @@
+---
+// Reuses the existing hero video assets (portrait 576x720, 4:5). Behaviour lives in src/scripts/home-video.ts.
+import { useI18n } from '../../i18n';
+import posterAvif from '../../assets/video/hero-poster.avif?url';
+import posterJpg from '../../assets/video/hero-poster.jpg?url';
+import webm720 from '../../assets/video/hero.webm?url';
+import mp4720 from '../../assets/video/hero.mp4?url';
+import webm480 from '../../assets/video/hero-480.webm?url';
+import mp4480 from '../../assets/video/hero-480.mp4?url';
+const { t } = useI18n(Astro);
+---
+<section class="band video-band" aria-labelledby="video-h" data-reveal-group>
+  <div class="hc">
+    <div class="meta-row"><h2 class="meta" id="video-h">{t('home.video.title')}</h2><span class="idx" dir="ltr" aria-hidden="true">(02)</span></div>
+    <div class="vframe" data-vband data-state="poster">
+      <picture>
+        <source type="image/avif" srcset={posterAvif} />
+        <img class="vposter" src={posterJpg} width="576" height="720" alt="" loading="lazy" decoding="async" />
+      </picture>
+      <video class="vvid" data-vvid muted loop playsinline preload="none" disablepictureinpicture disableRemotePlayback width="576" height="720" aria-label={t('home.video.label')}>
+        <source src={webm480} type='video/webm; codecs="vp9"' media="(max-width: 767px)" />
+        <source src={mp4480} type="video/mp4" media="(max-width: 767px)" />
+        <source src={webm720} type='video/webm; codecs="vp9"' />
+        <source src={mp4720} type="video/mp4" />
+      </video>
+      <span class="vring" data-vring aria-hidden="true"><i></i></span>
+      <button class="vtoggle" type="button" data-vtoggle aria-pressed="true" aria-label={t('c.video.play')} data-label-play={t('c.video.play')} data-label-pause={t('c.video.pause')}><i aria-hidden="true"></i></button>
+    </div>
+  </div>
+</section>

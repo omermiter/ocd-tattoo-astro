@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { useI18n, pickLang } from '../../i18n';
+interface Props { works: CollectionEntry<'works'>[] }
+const { works } = Astro.props;
+const { t, l, locale } = useI18n(Astro);
+const SHOWN = 6;
+---
+<section class="works" aria-labelledby="works-h">
+  <div class="hc">
+    <div class="works-head" data-reveal><h2 id="works-h">{t('home.works.title')}</h2><span class="idx" dir="ltr" aria-hidden="true">(03)</span></div>
+    <ul class="grid" id="works-grid">
+      {works.map((w, i) => {
+        const title = pickLang(locale, w.data.title, w.data.title_he, `work "${w.data.title}": title_he`);
+        const place = locale === 'he' ? (w.data.placement_he || w.data.placement || '') : (w.data.placement || '');
+        const alt = pickLang(locale, w.data.alt, w.data.alt_he, `work "${w.data.title}": alt_he`);
+        return (
+          <li data-tile={i < SHOWN ? '' : undefined} hidden={i >= SHOWN} data-extra={i >= SHOWN ? '' : undefined}>
+            <a class="tile" href={l(`/work/${w.id}/`)}>
+              <figure>
+                <div class="tile-img"><Image src={w.data.images[0]} alt={alt} widths={[320, 480, 640, 800]} quality={72}
+                  sizes="(min-width: 1400px) 392px, (min-width: 820px) calc((100vw - 144px) / 3), calc((100vw - 52px) / 2)"
+                  width={720} height={900} loading="lazy" decoding="async" /></div>
+                <figcaption><span class="t-title">{title}</span>{place && <span class="t-place">{place}</span>}</figcaption>
+              </figure>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    {works.length > SHOWN && (
+      <div class="more-wrap">
+        {/* Without JS this is a plain link to the full archive; with JS it opens the rest of the work right here. */}
+        <a class="more" href={l('/work/')} data-more aria-controls="works-grid" aria-expanded="false" data-label-more={t('home.works.more')} data-label-less={t('home.works.less')}>{t('home.works.more')}</a>
+      </div>
+    )}
+  </div>
+</section>

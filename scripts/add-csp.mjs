@@ -56,7 +56,9 @@ let n = 0;
 for (const f of files) {
   const html = readFileSync(f, 'utf8');
   if (html.includes('http-equiv="Content-Security-Policy"')) continue;
-  const next = html.replace(/<head([^>]*)>/i, (m) => `${m}${tags}`);
+  // After the charset meta when there is one: the browser must see the charset in the first 1024 bytes, and the policy is long.
+  const charset = /<meta charset=[^>]*>/i;
+  const next = charset.test(html) ? html.replace(charset, (m) => `${m}${tags}`) : html.replace(/<head([^>]*)>/i, (m) => `${m}${tags}`);
   if (next === html) { console.error(`CSP: no <head> in ${f}`); process.exit(1); }
   writeFileSync(f, next);
   n++;

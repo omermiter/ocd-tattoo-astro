@@ -16,3 +16,6 @@ export const on = (env: Env, t: EventTarget, ev: string, fn: (e: any) => void, o
   t.addEventListener(ev, fn, opt);
   env.cleanups.push(() => t.removeEventListener(ev, fn, opt));
 };
+
+/** What the homepage needs: GSAP + ScrollTrigger only (no SplitText / Scramble, which the pixel pages use). */
+export type HomeEnv = Pick<Env, 'gsap' | 'ScrollTrigger' | 'cleanups' | 'fine'>;

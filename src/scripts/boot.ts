@@ -2,6 +2,7 @@ import { onPage } from './lifecycle';
 import { setSound, soundOn, coin } from './sound';
 import { ct } from './i18n';
 import './consent';
+import './inquiry-log';
 import './langbar';
 import './nav';
 import './search';

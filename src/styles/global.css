@@ -53,6 +53,19 @@
   font-display: swap;
   unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
 }
+/* Homepage type (self-hosted, Hebrew + Basic Latin subsets, SIL OFL): Frank Ruhl Libre Light for display, Assistant for body/UI. */
+@font-face {
+  font-family: 'Frank Ruhl Libre';
+  src: url('/fonts/FrankRuhlLibre-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Assistant';
+  src: url('/fonts/Assistant-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Rubik Pixels';
   src: url('/fonts/RubikPixels-Hebrew.woff2') format('woff2');
@@ -79,6 +92,11 @@
   --focus:         #E35336;
   --shadow:        var(--line); /* hard pixel offset shadows: --line on paper */
   --scrim:         rgb(58 34 25 / 0.6); /* brown veil behind overlays */
+
+  /* Homepage booking system (60-30-10): terracotta fills BOOKING BUTTONS ONLY on the landing page. */
+  --cta:           #E35336; /* terracotta: booking-button fill, nothing else on the homepage */
+  --cta-ink:       #1F120D; /* derived: label on --cta (4.8:1) and on the hover fill --detail */
+  --ink-deep:      #2A1A14; /* derived: the dark bands (video, mid CTA, footer); same brown as the .screen --bg */
 
   --u: 8px;
   --gutter: 16px;

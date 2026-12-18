@@ -36,7 +36,11 @@ function clicks(e: Event) {
   const a = e.target instanceof Element ? e.target.closest('a') : null;
   if (!a) return;
   const h = a.getAttribute('href') || '';
-  if (h.indexOf('wa.me') > -1) w.gtag('event', 'whatsapp_click', { page_path: location.pathname });
+  if (h.indexOf('wa.me') > -1) {
+    // The homepage booking buttons say where they are (hero | mid | about | sticky | header).
+    const pos = a.getAttribute('data-cta');
+    w.gtag('event', 'whatsapp_click', pos ? { page_path: location.pathname, cta_position: pos } : { page_path: location.pathname });
+  }
   else if (h.indexOf('instagram.com') > -1) w.gtag('event', 'instagram_click', { page_path: location.pathname });
 }
 

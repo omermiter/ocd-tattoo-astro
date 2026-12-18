@@ -8,6 +8,8 @@ const schema = z.object({
   studio_address: z.string(),
   google_reviews_url: z.string().url(),
   google_place_id: z.string().optional(),
+  google_rating: z.number().min(1).max(5).optional(), // shown on the homepage when no live Google data (update by hand: Google Maps listing)
+  google_review_count: z.number().int().positive().optional(),
   hero_tagline: z.string().min(1),
   hero_tagline_he: z.string().default(''),
   seo_title_he: z.string().default(''),
