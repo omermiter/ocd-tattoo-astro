@@ -47,7 +47,7 @@ Other fixed rules:
 - Brand assets: re-run `node scripts/make-brand-assets.mjs`. Per-design OG images are generated at build.
 
 ## Homepage (landing page) system: 60-30-10
-The homepage (`/` and `/he/`) uses the same four source colors in a stricter split. Only the booking button is terracotta, so the eye learns "terracotta = book".
+The homepage (`/` in Hebrew and `/en/` in English) uses the same four source colors in a stricter split. Only the booking button is terracotta, so the eye learns "terracotta = book".
 
 | Share | Token / value | Use |
 |---|---|---|

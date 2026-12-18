@@ -30,7 +30,7 @@ const og = image ? new URL(image, site).href : `${site}/og.png`;
 const alternates = noindex ? [] : [
   { hreflang: 'en', href: absoluteUrl('en', path) },
   { hreflang: 'he', href: absoluteUrl('he', path) },
-  { hreflang: 'x-default', href: absoluteUrl('en', path) },
+  { hreflang: 'x-default', href: absoluteUrl('he', path) },
 ];
 const ldBlocks = structuredData ? (Array.isArray(structuredData) ? structuredData : [structuredData]) : [];
 ---

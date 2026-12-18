@@ -31,6 +31,8 @@ The About section has a quiet "Prefer I get back to you? Leave your details" opt
 Worker, so a lead is never lost if one of the two fails. If both fail the visitor sees "use WhatsApp instead". It needs the same setup as above
 (the Apps Script handles both tabs; `RESEND_API_KEY` is already set). WhatsApp taps remain anonymous: people only become a named lead by using this form.
 
+If you created the **Leads** tab before this line was in the script, select its Phone column and choose Format → Number → Plain text, otherwise Sheets drops the leading 0 of phone numbers.
+
 ## Privacy
 WhatsApp taps (the **Inquiries** tab) store no IP address, cookie, name or phone number. Campaign and referrer are only sent when the visitor
 accepted analytics in the cookie panel. The **Leads** tab does store the name, phone and email the visitor typed, with their consent tick. Add a line to the Privacy Policy covering both (what is logged, why, who sees it, how long you keep it).

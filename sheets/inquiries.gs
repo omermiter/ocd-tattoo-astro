@@ -19,7 +19,9 @@ function doPost(e) {
     const sh = sheet_(ss, lead ? LEAD_SHEET : SHEET_NAME, lead ? LEAD_HEADERS : HEADERS);
     const when = Utilities.formatDate(new Date(d.time), 'Asia/Jerusalem', 'yyyy-MM-dd HH:mm:ss');
     if (lead) {
-      sh.appendRow([when, d.name, d.phone, d.email, d.lang, d.page, d.privacy_version, 'New', '']);
+      sh.appendRow([when, d.name, '', d.email, d.lang, d.page, d.privacy_version, 'New', '']);
+      // Write the phone as text AFTER appending: Sheets would otherwise turn "0501234567" into the number 501234567.
+      sh.getRange(sh.getLastRow(), 3).setNumberFormat('@').setValue(String(d.phone));
       return out_('ok');
     }
     // Status and Notes stay empty for you to fill in (e.g. "Replied", "Booked", "No answer").
@@ -36,6 +38,8 @@ function sheet_(ss, name, headers) {
     sh.appendRow(headers);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    // Keep phone numbers as text so the leading zero is not dropped (Leads: column C).
+    if (name === LEAD_SHEET) sh.getRange('C:C').setNumberFormat('@');
   }
   return sh;
 }
