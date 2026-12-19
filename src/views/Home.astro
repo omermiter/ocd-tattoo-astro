@@ -1,11 +1,10 @@
 ---
 // The homepage ("/" in Hebrew and "/en/" in English): a landing page for ads. One job: get the visitor to tap the WhatsApp button.
-// Order (set by the business advisor): promise + button, video, works, button, about + button, footer; sticky button on mobile.
+// Order: promise + button, works, button, about (with the video) + button, footer; sticky button on mobile.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHeader from '../components/home/HomeHeader.astro';
 import HomeHero from '../components/home/HomeHero.astro';
-import VideoBand from '../components/home/VideoBand.astro';
 import WorksGrid from '../components/home/WorksGrid.astro';
 import MidCta from '../components/home/MidCta.astro';
 import About from '../components/home/About.astro';
@@ -35,7 +34,6 @@ const grid = [...pool.slice(0, 6), ...pool.slice(6), ...(pool.length < ranked.le
     <HomeHeader />
     <main id="main">
       <HomeHero lead={lead} />
-      {settings.hero_video && <VideoBand />}
       <WorksGrid works={grid} />
       <MidCta />
       <About />

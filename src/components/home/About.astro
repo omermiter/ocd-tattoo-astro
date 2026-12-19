@@ -4,8 +4,10 @@ import { useI18n } from '../../i18n';
 import CtaButton from './CtaButton.astro';
 import WindowLight from './WindowLight.astro';
 import LeadForm from './LeadForm.astro';
+import VideoFrame from './VideoFrame.astro';
+import { settings } from '../../lib/settings';
 const { t } = useI18n(Astro);
-// Drop Omer's portrait at src/assets/home/omer-portrait.jpg (or .jpeg/.png/.webp). Until then a labelled placeholder shows (see TODO-CONTENT.md).
+// The studio video sits in the photo slot when it is enabled (settings.hero_video); otherwise a portrait photo. Drop Omer's portrait at src/assets/home/omer-portrait.jpg (or .jpeg/.png/.webp). Until then a labelled placeholder shows (see TODO-CONTENT.md).
 const found = import.meta.glob<{ default: ImageMetadata }>('../../assets/home/omer-portrait.{jpg,jpeg,png,webp}', { eager: true });
 const portrait = Object.values(found)[0]?.default;
 ---
@@ -13,12 +15,14 @@ const portrait = Object.values(found)[0]?.default;
   <WindowLight variant="about" />
   <div class="hc about-in">
     <div class="about-photo" data-reveal>
-      {portrait
+      {settings.hero_video
+        ? <VideoFrame />
+        : portrait
         ? <Image src={portrait} alt={t('home.portrait.alt')} widths={[360, 460, 720, 920]} quality={74} sizes="(min-width: 820px) 460px, calc(100vw - 40px)" width={920} height={1150} fit="cover" loading="lazy" decoding="async" />
         : <div class="ph" role="img" aria-label={t('home.portrait.label')}></div>}
     </div>
     <div class="about-text">
-      <span class="idx" dir="ltr" aria-hidden="true">(05)</span>
+      <span class="idx" dir="ltr" aria-hidden="true">(04)</span>
       <h2 id="about-h" data-reveal><span class="l1">{t('home.about.a')}</span><span class="l2">{t('home.about.b')}</span></h2>
       <p class="about-p" data-reveal>{t('home.about.text')}</p>
       <CtaButton position="about" />
