@@ -21,7 +21,7 @@ const switcher = [
           </>
         ))}
       </span>
-      <a class="hh-book" href="#lead" data-cta="header">{t('home.cta.header')}</a>
+      <a class="hh-book" href={curPath === '/' ? '#lead' : `${l('/')}#lead`} data-cta="header">{t('home.cta.header')}</a>
     </nav>
   </div>
 </header>

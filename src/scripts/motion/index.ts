@@ -14,6 +14,9 @@ import { home } from './home';
 export async function initMotion(): Promise<() => void> {
   const cleanups: Array<() => void> = [];
 
+  // Other landing-design pages (policies): nothing to animate, so no GSAP at all.
+  if (document.documentElement.hasAttribute('data-landing') && !document.querySelector('[data-home]')) return () => {};
+
   // Homepage (landing page): quiet reveals only. No pixel effects, cursor trail or SplitText / Scramble.
   if (document.querySelector('[data-home]')) {
     const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
