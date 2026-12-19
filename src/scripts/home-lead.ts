@@ -77,6 +77,7 @@ onPage(() => {
   dlg?.querySelector('[data-lead-dialog-close]')?.addEventListener('click', closeDlg);
   dlg?.querySelector('[data-lead-dialog-wa]')?.addEventListener('click', () => setTimeout(closeDlg, 0));
   dlg?.addEventListener('click', onDlgClick);
+  if (location.hash === '#lead' && form.hidden) { toggle(); root.scrollIntoView({ block: 'center' }); }
   open.addEventListener('click', toggle);
   form.addEventListener('submit', submit);
   return () => { ctas.forEach((a) => a.removeEventListener('click', goto)); open.removeEventListener('click', toggle); form.removeEventListener('submit', submit); };

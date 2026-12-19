@@ -1,12 +1,12 @@
 ---
 title: Terms of Use
 lang: en
-updated: 2026-11-30
+updated: 2026-12-20
 ---
 
 # Terms of Use
 
-**Last updated: 30 November 2026**
+**Last updated: 20 December 2026**
 
 Welcome to the OCD Tattoo website (the "**Site**"). The Site is operated by **[FULL LEGAL NAME]**, an Israeli registered business (Osek no. **[BUSINESS NUMBER]**), trading as **OCD Tattoo** ("**OCD Tattoo**", "**I**", "**me**"). I work out of Topa Tattoo Studio, **[STUDIO ADDRESS]**, Kfar Saba, Israel.
 
@@ -15,7 +15,7 @@ By using the Site, booking a tattoo or paying a deposit, you agree to these Term
 ## 1. Who can book
 
 - You must be **18 or older** to book a tattoo through the Site or to be tattooed by me. This is my studio policy, even where the law would allow younger clients with parental consent.
-- I may ask for photo ID at the appointment. If you're under 18, the appointment is cancelled and your deposit is refunded in full.
+- I may ask for photo ID at the appointment. If you're under 18, the appointment is cancelled and **the deposit is not refunded**.
 
 ## 2. Flash designs and the "Single Player" model
 
@@ -39,9 +39,11 @@ Custom designs are discussed directly with me. **I don't send custom designs bef
 
 **Your legal right to cancel.** Under the Israeli Consumer Protection Law, if you booked online, by phone or by message, you may cancel **within 14 days of booking, provided it's at least 2 business days before the appointment** (business days exclude Friday, Saturday and holidays). In that case I'll refund your deposit **within 14 days**, minus a cancellation fee of **5% of the transaction price or ₪100, whichever is lower**. Some customers (for example senior citizens, new immigrants and people with disabilities) may have extended cancellation rights under the law, and nothing in these Terms limits them.
 
-**Rescheduling.** You can move your appointment **once**, free of charge, if you tell me at least **48 hours** before it. Your deposit carries over to the new date, which should be within **[60] days**.
+**Rescheduling.** You can move your appointment **once only**, free of charge, if you tell me at least **72 hours** before it. Your deposit carries over to the new date, which should be within **[60] days**. After you've moved your appointment once, you can't move it again, and you can't cancel and get your deposit back.
 
-**Late cancellation or no-show.** If you cancel when your legal right to cancel no longer applies (less than 2 business days before the appointment), or you don't show up, **the deposit is not refunded** and the flash design returns to the drop for someone else, except where the law requires otherwise.
+**Cancelling and your deposit.** If you cancel at least **48 hours** before the appointment, I'll refund your deposit. This isn't available if you've already moved the appointment once.
+
+**Late cancellation, no-show or being under 18.** If you cancel less than 48 hours before the appointment, cancel after you've already moved it once, don't show up, or show up and turn out to be under 18, **the deposit is not refunded** and the flash design returns to the drop for someone else, except where the law requires otherwise.
 
 **If I cancel.** If I need to cancel (for example because of illness), you can choose a new date or get a **full refund** of your deposit.
 
