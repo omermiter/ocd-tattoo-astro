@@ -1,7 +1,7 @@
 import { onPage } from './lifecycle';
 
 /**
- * Homepage video band. The video is decoration on top of a poster, never on the critical path.
+ * Homepage studio video (in the About section). The video is decoration on top of a poster, never on the critical path.
  *  - Plays when at least half of it is in view, pauses when it leaves (and when the tab is hidden).
  *  - Reduced motion or Save-Data (or a 2g link): poster only, plays when the visitor taps.
  *  - A visible pause/play button (aria-pressed) is always there (WCAG 2.2.2). Autoplay refused: the poster stays.

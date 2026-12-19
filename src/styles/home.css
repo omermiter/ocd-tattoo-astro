@@ -141,8 +141,8 @@
 .home .band .meta, .home .band .idx { color: var(--line); }
 
 /* ── 2. Video ─────────────────────────────────────────────── */
-.home .video-band { padding-block: 88px 120px; }
-.home .vframe { position: relative; margin: 48px auto 0; width: min(100%, calc(min(80vh, 760px) * 0.8)); aspect-ratio: 4 / 5; background: var(--text); overflow: hidden; }
+.home .vframe { position: relative; width: 100%; height: 100%; background: var(--ink-deep); overflow: hidden; }
+.home .vframe :focus-visible { outline-color: var(--detail); }
 .home .vframe picture, .home .vframe .vposter, .home .vvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .home .vposter { transition: opacity 0.3s; }
 .home .vframe[data-state='playing'] .vposter { opacity: 0; }
@@ -284,8 +284,6 @@
     .home .scroll-cue { display: none; }
   .home .sub { max-width: none; margin-bottom: 24px; }
 
-  .home .video-band { padding-block: 64px; }
-  .home .vframe { margin-top: 28px; }
   .home .vring { width: 72px; height: 72px; }
   .home .vring i { border-block-width: 11px; border-inline-start-width: 18px; margin-inline-start: 4px; }
 
